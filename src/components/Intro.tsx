@@ -34,7 +34,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         />
         {!started && (
           <button type="button" className="intro-play" data-no-bgm onClick={play}>
-            <span aria-hidden="true">▶</span> 인트로 보기 <span className="mono">1분 11초 · 소리 있음</span>
+            <span aria-hidden="true">▶</span> 인트로 보기 <span className="mono">1분 19초 · 소리 있음</span>
           </button>
         )}
       </div>
