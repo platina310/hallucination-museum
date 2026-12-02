@@ -216,7 +216,8 @@ def scene(**kw):
 lit_hud = save(hud("23:47:13"), "hud1")
 dark_hud = save(hud("23:47:22"), "hud2")
 
-scene(name="s01", video=str(A / "final/c1-walk.mp4"), dur=7.6,
+# 손이 나오기 전(6.1초)까지만 쓰고 1.25배 느리게 늘린다. 클립보드 든 손이 다른 컷의 손과 생김새가 달라서
+scene(name="s01", video=str(A / "final/c1-walk.mp4"), dur=7.6, src_end=6.1, slow=1.25,
       ov=[(lit_hud, 0, 7.6), (save(dialog("나 · 야간 점검원", "여기만 보면 오늘 점검도 끝이네. 십 분이면 되겠지?"), "d01"), 1.6, 7.6)],
       vo=[("me01", 0.6)])
 scene(name="s02", video=str(A / "final/c2-blackout.mp4"), dur=6.0, ov=[(dark_hud, 0, 6)])
@@ -276,7 +277,8 @@ def render(sc):
     cmd = ["ffmpeg", "-v", "error", "-y"]
     if "video" in sc:
         cmd += ["-i", sc["video"]]
-        base = (f"[0:v]scale={SW}:{SH}:flags=lanczos,fps={FPS},setsar=1,"
+        pre = f"trim=0:{sc['src_end']},setpts={sc.get('slow', 1)}*(PTS-STARTPTS)," if sc.get("src_end") else ""
+        base = (f"[0:v]{pre}scale={SW}:{SH}:flags=lanczos,fps={FPS},setsar=1,"
                 f"tpad=stop_mode=clone:stop_duration=2,trim=duration={dur},setpts=PTS-STARTPTS,format=rgba[b0]")
     else:
         cmd += ["-loop", "1", "-framerate", str(FPS), "-t", str(dur), "-i", sc["still"]]
