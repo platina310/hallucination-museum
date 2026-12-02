@@ -229,7 +229,7 @@ GitHub 저장소의 Actions 탭에서 작업을 고르고 Run workflow를 누르
 
 | 무엇 | 파일 | 만든 도구 |
 |---|---|---|
-| 인트로 영상 | `public/video/intro.mp4` | 화면은 직접 그려 렌더링, 목소리는 ElevenLabs, 배경음은 Suno |
+| 인트로 영상 | `public/video/intro.mp4` | v2: Claude가 스튜디오 MCP로 이미지(ChatGPT Images 2.0)·영상(Seedance 2.5)·목소리(ElevenLabs)를 호출하고 편집·검수. 배경음은 Suno 곡 Empty Basement (`studio/README.md`) |
 | 배경음 「Empty Basement」 | `public/audio/empty-basement.mp3` | Suno (Pro 요금제에서 내려받음) |
 | 방별 배경음 5곡 (The Ticking Room, The Gallery That Breathes, Dusty Archive, Cold Glass Warming, Mechanical Watchfulness)과 정문 배경음 (Threshold of Exit, 영어 가사를 붙인 커버판. 가사는 직접 작성) | `public/audio/room1~5-*.mp3`, `public/audio/gate-threshold-of-exit-en.mp3` | Suno (Pro 요금제에서 내려받음). 음량은 Empty Basement에 맞춤 |
 

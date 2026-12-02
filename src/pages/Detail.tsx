@@ -36,7 +36,7 @@ const GRADING: { item: string; weight: string; show: string }[] = [
 
 // 비주얼·음성·음악과 개발 도구. 프로토타입에는 자리와 기본 동작만 넣어 두었다.
 const MEDIA: { item: string; now: string; next: string; tool: string }[] = [
-  { item: '인트로 영상', now: '수장고에 갇히는 과정을 담은 1분 11초 영상. 게임 시작 화면에서 재생', next: '없음', tool: '코드로 그린 화면, ElevenLabs 목소리, Suno 배경음' },
+  { item: '인트로 영상', now: '수장고에 갇히는 과정을 담은 1분 19초 영상. 게임 시작 화면에서 재생. Claude가 MCP로 생성 도구를 직접 호출하고 편집·검수까지 맡아 다시 제작(v2)', next: '없음', tool: 'Claude(MCP 지휘, 편집·검수), ChatGPT Images 2.0, Seedance 2.5, ElevenLabs, Suno' },
   { item: '문지기 그림', now: '도 씨, 루미, 고 선생을 장면 안에 상반신으로 배치. 상황에 따라 표정이 열 가지로 변화. 하드 모드에서는 모순을 잡을 때마다 도 씨가 한 단계씩, 네 단계로 무섭게 변화. 관장 AI는 벽 화면의 얼굴. 코드로 직접 그린 그림', next: '하드 모드의 변화를 루미와 고 선생에게도 적용. 별관 두 방의 문지기를 사람 모습으로', tool: '없음 (SVG)' },
   { item: '방 장면', now: '경비실, 전시실, 자료실, 정문 로비를 눌러서 뒤지는 장면. 형광등 깜빡임과 스치는 그림자. 깜빡임 끄기 제공', next: '방마다 다른 효과음', tool: '없음 (SVG, CSS)' },
   { item: '전시 작품', now: '환각의 방에 걸리는 작품 3점을 코드로 직접 그림. 서명 옆 연도가 기록 카드와 일치', next: '유화, 수채 질감이 나는 그림으로 교체', tool: '이미지 생성 도구 (미정)' },
