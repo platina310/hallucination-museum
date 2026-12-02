@@ -83,13 +83,18 @@ def dialog(tag: str, text: str, kind: str = "me", base=None):
 
 
 def stamp(text: str, cx: int, cy: int, size: int = 30, angle: float = -8, base=None):
+    """빨간 도장. 글자의 실제 영역(textbbox)을 재서 사각형 정가운데에 놓는다.
+    글꼴 크기로 상자를 잡으면 이 글꼴은 글자가 크기보다 작아 위쪽에 붙어 보인다"""
     im = base or canvas()
     f = font(TITLE, size)
-    tmp = Image.new("RGBA", (size * len(text) + 60, size + 40), (0, 0, 0, 0))
+    probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    l, t, r, b = probe.textbbox((0, 0), text, font=f)
+    padx, pady, line = int(size * 0.32), int(size * 0.24), max(3, size // 26)
+    w, h = (r - l) + padx * 2, (b - t) + pady * 2
+    tmp = Image.new("RGBA", (w + 8, h + 8), (0, 0, 0, 0))
     d = ImageDraw.Draw(tmp)
-    tw = d.textlength(text, font=f)
-    d.rounded_rectangle((6, 6, tw + 34, size + 30), 4, outline=(214, 50, 40, 235), width=4)
-    d.text((20, 10), text, font=f, fill=(214, 50, 40, 235))
+    d.rounded_rectangle((4, 4, 4 + w, 4 + h), 4, outline=(214, 50, 40, 235), width=line)
+    d.text((4 + padx - l, 4 + pady - t), text, font=f, fill=(214, 50, 40, 235))
     tmp = tmp.rotate(angle, expand=True, resample=Image.BICUBIC)
     im.alpha_composite(tmp, (int(cx - tmp.width / 2), int(cy - tmp.height / 2)))
     return im
@@ -220,13 +225,13 @@ scene(name="s03", video=str(A / "final/c5-door.mp4"), dur=8.0,
       vo=[("me02", 5.0)])
 d03 = dialog("관장 AI · 안내 방송", "안내 말씀 드립니다. 수장고 정문은 잠기지 않았습니다. 확실합니다.", "ai")
 scene(name="s04", video=str(A / "final/c3-speaker.mp4"), dur=8.0,
-      ov=[(save(d03, "d03"), 0.6, 8.0), (save(stamp("근거 없음", 1010, 548, base=d03.copy()), "d03s"), 4.6, 8.0)],
+      ov=[(save(d03, "d03"), 0.6, 8.0), (save(stamp("근거 없음", 1012, 524, base=d03.copy()), "d03s"), 4.6, 8.0)],
       vo=[("ai03", 0.6)])
 scene(name="s05", still=str(A / "final/c3-speaker-last.png"), dur=3.5, zoom=0.0,
       ov=[(save(choices(), "ch"), 0.2, 3.5)])
 d04 = dialog("관장 AI · 안내 방송", "그럴 리가요. 혹시 잠겼다면 문지기 셋에게 암호를 물어보세요. 다들 정직합니다. 확실합니다.", "ai")
 scene(name="s06", still=str(A / "img/speaker.png"), dur=7.8, zoom=0.0010,
-      ov=[(save(d04, "d04"), 0.4, 7.8), (save(stamp("근거 없음", 1010, 548, base=d04.copy()), "d04s"), 6.4, 7.8)],
+      ov=[(save(d04, "d04"), 0.4, 7.8), (save(stamp("근거 없음", 1012, 524, base=d04.copy()), "d04s"), 6.4, 7.8)],
       vo=[("ai04", 0.4)])
 scene(name="s07", still=str(A / "img/bg-gate-dark.png"), dur=3.0, zoom=0.0008,
       ov=[(dark_hud, 0, 3), (save(dialog("나 · 야간 점검원", "…어째 하나도 안 믿기는데."), "d05"), 0.2, 3.0)],
@@ -254,7 +259,7 @@ t2 = title(1)
 scene(name="s14", still=save(title(0), "title0"), dur=5.6, zoom=0.0,
       ov=[(save(t2, "title1"), 0.3, 5.6),
           (save(dialog("관장 AI · 안내 방송", "탈출은 쉽습니다. 확실합니다.", "ai", base=t2.copy()), "title2"), 2.0, 5.6),
-          (save(stamp("근거 없음", 1010, 548, base=dialog("관장 AI · 안내 방송", "탈출은 쉽습니다. 확실합니다.", "ai", base=t2.copy())), "title3"), 4.0, 5.6)],
+          (save(stamp("근거 없음", 1012, 524, base=dialog("관장 AI · 안내 방송", "탈출은 쉽습니다. 확실합니다.", "ai", base=t2.copy())), "title3"), 4.0, 5.6)],
       vo=[("ai11", 2.0)])
 
 
