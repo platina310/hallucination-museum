@@ -13,6 +13,7 @@ KAIST 디지털금융MBA 「금융빅데이터분석실습」 6조 팀 프로젝
 | 상세 자료 | https://hallucination-museum.vercel.app/detail | 벤치마킹, 사용성 개선 기록, 시스템 설계, 강의 조건 대조표 |
 | 서버 API 문서 | https://hallucination-museum-api.onrender.com/docs | FastAPI가 만든 주소 목록 |
 | MCP 서버 | https://hallucination-museum-api.onrender.com/mcp | 미술관 데이터를 읽는 도구 다섯 개 (Streamable HTTP) |
+| 스튜디오 MCP 서버 | https://hallucination-museum-studio.onrender.com (MCP 주소는 비공개) | 인트로 영상 제작용 생성 도구. Claude가 이미지·영상·음성을 직접 호출 (`studio/README.md`) |
 
 - 모든 주소가 로그인 없이 열림
 - 환각의 방을 뺀 네 방은 서버의 Gemini가 답변. 서버가 쉬는 중이거나 한도를 넘으면 `src/script/`의 정해진 대본으로 답변

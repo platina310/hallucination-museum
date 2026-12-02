@@ -26,3 +26,28 @@ services:
       # 발표자 우선 모드의 암호. 12자 이상. Render의 Environment 화면에서 직접 넣는다. 비워 두면 이 모드는 꺼진다
       - key: PRESENTER_KEY
         sync: false
+
+  # 인트로 영상 제작용 MCP 서버(스튜디오). 게임 서버와 따로 돈다. 키는 모두 Render 화면에 직접 넣는다
+  - type: web
+    name: hallucination-museum-studio
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: studio
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      # MCP 주소의 암호 부분(/mcp/<STUDIO_TOKEN>). 영문·숫자 24자 이상
+      - key: STUDIO_TOKEN
+        sync: false
+      # fal.ai 키. 이미지(gpt-image-2)와 영상(Seedance 2.5)
+      - key: FAL_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      # GitHub fine-grained 토큰. 이 저장소의 Contents 읽기·쓰기만
+      - key: GITHUB_TOKEN
+        sync: false
