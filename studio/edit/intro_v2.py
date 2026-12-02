@@ -53,11 +53,11 @@ def hud(clock: str):
     return im
 
 
-def dialog(tag: str, text: str, kind: str = "me", base=None):
+def dialog(tag: str, text: str, kind: str = "me", base=None, top: bool = False):
     """게임 화면과 같은 대사 상자. kind: me(회색 꼬리표) / ai(빨간 꼬리표) / npc(청록 꼬리표)"""
     im = base or canvas()
     d = ImageDraw.Draw(im)
-    x0, y0, x1, y1 = 150, 560, 1130, 680
+    x0, y0, x1, y1 = (150, 90, 1130, 210) if top else (150, 560, 1130, 680)  # top: 손 같은 화면 아래 동작을 가리지 않게
     d.rounded_rectangle((x0, y0, x1, y1), 6, fill=(18, 24, 36, 228), outline=(150, 160, 180, 160), width=2)
     color = {"me": (210, 212, 218, 255), "ai": (214, 72, 52, 255), "npc": (70, 150, 150, 255)}[kind]
     tf = font(SANS_B, 16)
@@ -221,9 +221,10 @@ scene(name="s01", video=str(A / "final/c1-walk.mp4"), dur=7.6, src_end=6.1, slow
       ov=[(lit_hud, 0, 7.6), (save(dialog("나 · 야간 점검원", "여기만 보면 오늘 점검도 끝이네. 십 분이면 되겠지?"), "d01"), 1.6, 7.6)],
       vo=[("me01", 0.6)])
 scene(name="s02", video=str(A / "final/c2-blackout.mp4"), dur=6.0, ov=[(dark_hud, 0, 6)])
-scene(name="s03", video=str(A / "final/c5-door.mp4"), dur=8.0,
-      ov=[(dark_hud, 0, 8), (save(dialog("나 · 야간 점검원", "어? 문이… 잠겼네?"), "d02"), 5.0, 8.0)],
-      vo=[("me02", 5.0)])
+# 손잡이 컷 v2: 쪽지 컷의 손 장면을 참고 그림으로 첫 장면을 만들어 손 생김새를 통일
+scene(name="s03", video=str(A / "final/c5-door-v2.mp4"), dur=8.0,
+      ov=[(dark_hud, 0, 8), (save(dialog("나 · 야간 점검원", "어? 문이… 잠겼네?", top=True), "d02"), 3.4, 8.0)],
+      vo=[("me02", 3.4)])
 d03 = dialog("관장 AI · 안내 방송", "안내 말씀 드립니다. 수장고 정문은 잠기지 않았습니다. 확실합니다.", "ai")
 scene(name="s04", video=str(A / "final/c3-speaker.mp4"), dur=8.0,
       ov=[(save(d03, "d03"), 0.6, 8.0), (save(stamp("근거 없음", 1012, 524, base=d03.copy()), "d03s"), 4.6, 8.0)],
