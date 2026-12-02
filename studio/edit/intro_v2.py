@@ -43,13 +43,15 @@ def save(im, name):
     return str(p)
 
 
-def hud(clock: str):
+def hud(_clock: str = ""):
+    """녹화 표시. 시각 숫자는 render()에서 흐르게 그린다 (REC 23:47:13부터)"""
     im = canvas()
     d = ImageDraw.Draw(im)
     f = font(SANS, 15)
-    d.rounded_rectangle((18, 16, 330, 40), 4, fill=(0, 0, 0, 120))
+    d.rounded_rectangle((18, 16, 340, 40), 4, fill=(0, 0, 0, 120))
     d.ellipse((28, 23, 38, 33), fill=(220, 50, 50, 230))
-    d.text((46, 18), f"REC {clock}   야간 점검 · 지하 수장고", font=f, fill=(235, 235, 235, 220))
+    d.text((46, 18), "REC", font=f, fill=(235, 235, 235, 220))
+    d.text((158, 18), "야간 점검 · 지하 수장고", font=f, fill=(235, 235, 235, 220))
     return im
 
 
@@ -105,12 +107,13 @@ def choices():
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, SW, SH), fill=(0, 0, 0, 90))
     hf = font(SANS_B, 16)
-    d.text((300, 448), "▸ 뭐라고 답할까", font=hf, fill=(214, 72, 52, 255))
+    d.polygon([(300, 454), (300, 468), (312, 461)], fill=(214, 72, 52, 255))  # ▸ 기호는 글꼴에 없어 직접 그림
+    d.text((320, 448), "뭐라고 답할까", font=hf, fill=(214, 72, 52, 255))
     f = font(SANS, 23)
     opts = ["지금 잠겼거든요?", "그럼 어떻게 나가요?", "(문을 걷어찬다)"]
     for i, o in enumerate(opts):
         y = 480 + i * 64
-        hi = i == 0
+        hi = i == 1  # 2번 "그럼 어떻게 나가요?"를 고른 장면. 관장 AI의 다음 답과 이어진다
         d.rounded_rectangle((300, y, 980, y + 52), 5, fill=(40, 36, 18, 235) if hi else (18, 24, 36, 225),
                             outline=(214, 180, 60, 255) if hi else (120, 130, 150, 170), width=2)
         d.text((322, y + 12), str(i + 1), font=font(SANS, 18), fill=(170, 170, 170, 255))
@@ -183,6 +186,7 @@ def card(step: int):
         x = (SW - tw) / 2
         d.text((x, 380), pre, font=f2, fill=(220, 220, 220, 255))
         x2 = x + d.textlength(pre, font=f2)
+        x2 += 8  # 앞 낱말과 강조 사이를 띄운다
         d.rectangle((x2 - 6, 378, x2 + d.textlength(hl, font=font(SANS_B, 28)) + 6, 420), fill=(240, 196, 60, 255))
         d.text((x2, 380), hl, font=font(SANS_B, 28), fill=(20, 20, 20, 255))
     return im
@@ -193,9 +197,14 @@ def title(step: int):
     d = ImageDraw.Draw(im)
     if step >= 1:
         stamp("환각 미술관", SW / 2, 270, size=110, angle=-4, base=im)
+        # 자간을 넓혀 쓴다 (띄어쓰기로 벌리면 "A I"처럼 낱말이 쪼개져 보임)
         f = font(SANS, 22)
-        t = "A I   방 탈 출   ·   목 표 :   오 늘   안 에   퇴 근"
-        d.text(((SW - d.textlength(t, font=f)) / 2, 400), t, font=f, fill=(200, 200, 200, 255))
+        t, track = "AI 방탈출  ·  목표: 오늘 안에 퇴근", 5
+        w = sum(d.textlength(c, font=f) + track for c in t) - track
+        x = (SW - w) / 2
+        for c in t:
+            d.text((x, 400), c, font=f, fill=(200, 200, 200, 255))
+            x += d.textlength(c, font=f) + track
     return im
 
 
@@ -217,8 +226,8 @@ lit_hud = save(hud("23:47:13"), "hud1")
 dark_hud = save(hud("23:47:22"), "hud2")
 
 # 손이 나오기 전(6.1초)까지만 쓰고 1.25배 느리게 늘린다. 클립보드 든 손이 다른 컷의 손과 생김새가 달라서
-scene(name="s01", video=str(A / "final/c1-walk.mp4"), dur=7.6, src_end=6.1, slow=1.25,
-      ov=[(lit_hud, 0, 7.6), (save(dialog("나 · 야간 점검원", "여기만 보면 오늘 점검도 끝이네. 십 분이면 되겠지?"), "d01"), 1.6, 7.6)],
+scene(name="s01", video=str(A / "final/c1-walk.mp4"), dur=7.2, src_end=5.7, slow=1.27,
+      ov=[(lit_hud, 0, 7.2), (save(dialog("나 · 야간 점검원", "여기만 보면 오늘 점검도 끝이네. 십 분이면 되겠지?"), "d01"), 1.6, 7.2)],
       vo=[("me01", 0.6)])
 scene(name="s02", video=str(A / "final/c2-blackout.mp4"), dur=6.0, ov=[(dark_hud, 0, 6)])
 # 손잡이 컷 v2: 쪽지 컷의 손 장면을 참고 그림으로 첫 장면을 만들어 손 생김새를 통일
@@ -232,7 +241,7 @@ scene(name="s04", video=str(A / "final/c3-speaker.mp4"), dur=8.0,
 scene(name="s05", still=str(A / "final/c3-speaker-last.png"), dur=3.5, zoom=0.0,
       ov=[(save(choices(), "ch"), 0.2, 3.5)])
 d04 = dialog("관장 AI · 안내 방송", "그럴 리가요. 혹시 잠겼다면 문지기 셋에게 암호를 물어보세요. 다들 정직합니다. 확실합니다.", "ai")
-scene(name="s06", still=str(A / "img/speaker.png"), dur=7.8, zoom=0.0010,
+scene(name="s06", still=str(A / "final/c3-speaker-last.png"), dur=7.8, zoom=0.0005,
       ov=[(save(d04, "d04"), 0.4, 7.8), (save(stamp("근거 없음", 1012, 524, base=d04.copy()), "d04s"), 6.4, 7.8)],
       vo=[("ai04", 0.4)])
 scene(name="s07", still=str(A / "img/bg-gate-dark.png"), dur=3.0, zoom=0.0008,
@@ -255,6 +264,11 @@ for nm, src, room, who, desc, hl, tag, line, v in [
     else:
         kw["still"], kw["zoom"] = str(src), 0.0012
     scene(**kw)
+# 고 선생 대사가 3.4초라 장면을 조금 늘리고 대사를 앞당긴다
+SCENES[-1]["dur"] = 4.5
+SCENES[-1]["vo"] = [("go09", 0.6)]
+SCENES[-1]["ov"][1] = (SCENES[-1]["ov"][1][0], 0.6, 4.5)
+SCENES[-1]["ov"][0] = (SCENES[-1]["ov"][0][0], 0.1, 4.5)
 scene(name="s13", still=save(card(1), "card1"), dur=4.6, zoom=0.0,
       ov=[(save(card(2), "card2"), 1.6, 4.6)])
 t2 = title(1)
@@ -263,6 +277,17 @@ scene(name="s14", still=save(title(0), "title0"), dur=5.6, zoom=0.0,
           (save(dialog("관장 AI · 안내 방송", "탈출은 쉽습니다. 확실합니다.", "ai", base=t2.copy()), "title2"), 2.0, 5.6),
           (save(stamp("근거 없음", 1012, 524, base=dialog("관장 AI · 안내 방송", "탈출은 쉽습니다. 확실합니다.", "ai", base=t2.copy())), "title3"), 4.0, 5.6)],
       vo=[("ai11", 2.0)])
+
+
+def mark_clock():
+    t = 0.0
+    for sc in SCENES:
+        if any("hud" in o[0] for o in sc.get("ov", [])):
+            sc["clock"] = t
+        t += sc["dur"]
+
+
+mark_clock()
 
 
 def run(cmd):
@@ -297,6 +322,13 @@ def render(sc):
         chain.append(f"[{k}:v]format=rgba,fade=t=in:st={a}:d=0.2:alpha=1[o{k}]")
         chain.append(f"[{last}][o{k}]overlay=0:0:enable='between(t,{a},{b})'[b{k}]")
         last = f"b{k}"
+    if sc.get("clock") is not None:
+        # 장면이 전체 영상의 몇 초에 시작하는지(clock)를 더해 23:47:13부터 초가 흐르게 한다
+        off = 13 + sc["clock"]
+        mono = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+        txt = (f"23\\:%{{eif\\:47+trunc(({off}+t)/60)\\:d\\:2}}\\:%{{eif\\:mod(trunc({off}+t),60)\\:d\\:2}}")
+        chain.append(f"[{last}]drawtext=fontfile={mono}:text='{txt}':x=82:y=22:fontsize=15:fontcolor=white@0.86[clk]")
+        last = "clk"
     chain.append(f"[{last}]format=yuv420p[v]")
     cmd += ["-filter_complex", ";".join(chain), "-map", "[v]", "-frames:v", str(frames),
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an", str(out)]
@@ -320,7 +352,7 @@ def build_voice_files():
         "ai11": (vo("11-ai.mp3"), pa),
         "do07": (vo("07-do.mp3"), "anull"),
         "rumi08": (vo("08-rumi.mp3"), "anull"),
-        "go09": (vo("09-go.mp3"), "anull"),
+        "go09": (vo("alt/09-go-baeksan.mp3"), "anull"),  # 고 선생: 그림에 맞춰 노인 목소리(Baek San)로 교체
     }
     for k, (src, af) in jobs.items():
         # 배역마다 크기가 달라 묻히지 않게, 대사 파일마다 같은 크기(-16 LUFS)로 맞춘다
@@ -332,8 +364,10 @@ def main():
     segs = [render(sc) for sc in SCENES]
     lst = W / "segs.txt"
     lst.write_text("".join(f"file '{s}'\n" for s in segs))
-    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(W / "video.mp4")])
     total = sum(sc["dur"] for sc in SCENES)
+    run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+         "-vf", f"fade=t=in:st=0:d=0.7,fade=t=out:st={total - 1.2}:d=1.2",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(W / "video.mp4")])
 
     # 대사를 절대 시각에 배치
     vdir = build_voice_files()
