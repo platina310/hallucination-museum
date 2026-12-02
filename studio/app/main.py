@@ -12,9 +12,12 @@ MCP 주소: /mcp/<STUDIO_TOKEN>  (돈이 드는 도구라서 주소 자체를 �
 """
 from __future__ import annotations
 
+import functools
 import json
 import logging
 from contextlib import asynccontextmanager
+
+import httpx
 
 from fastapi import FastAPI
 
@@ -25,9 +28,35 @@ log = logging.getLogger("studio")
 
 try:
     from mcp.server.mcpserver import MCPServer
+    from mcp.server.mcpserver.exceptions import ToolError
     from mcp.server.transport_security import TransportSecuritySettings
 except ImportError:  # pragma: no cover
     MCPServer = None  # type: ignore[assignment]
+    ToolError = RuntimeError  # type: ignore[assignment,misc]
+
+
+def _explain(fn):
+    """도구가 실패하면 이유를 Claude에게 그대로 보여 준다 (MCP는 기본으로 실패 이유를 숨긴다).
+
+    키 값은 오류 문구에 들어가지 않는다. 바깥 서비스의 응답 앞부분과 주소(키 없음)만 담는다.
+    """
+
+    @functools.wraps(fn)
+    async def wrapper(*args, **kwargs):
+        try:
+            return await fn(*args, **kwargs)
+        except ToolError:
+            raise
+        except httpx.HTTPStatusError as exc:
+            r = exc.response
+            where = str(r.request.url).split("?")[0]
+            log.warning("%s 실패: %s %s %s", fn.__name__, r.status_code, where, r.text[:300])
+            raise ToolError(f"{r.status_code} {where}: {r.text[:500]}") from exc
+        except Exception as exc:  # noqa: BLE001
+            log.exception("%s 실패", fn.__name__)
+            raise ToolError(f"{type(exc).__name__}: {exc}") from exc
+
+    return wrapper
 
 
 def _ref(asset: str) -> str:
@@ -267,7 +296,7 @@ def build():
         version="0.1.0",
     )
     for fn in TOOLS:
-        server.tool()(fn)
+        server.tool()(_explain(fn))
     http = server.streamable_http_app(
         streamable_http_path=f"/mcp/{config.STUDIO_TOKEN}",
         json_response=True,

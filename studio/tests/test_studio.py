@@ -100,3 +100,13 @@ def test_mcp_mounted_on_secret_path():
         names = {t["name"] for t in r.json()["result"]["tools"]}
         assert {"make_image", "make_video", "speak", "check_job"} <= names
         assert c.post("/mcp/wrong", json={}).status_code == 404
+        # 실패 이유가 Claude에게 보인다
+        r = c.post("/mcp/" + "t" * 32, json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "make_video", "arguments": {"prompt": "x", "name": "c", "start_image": "a.png", "duration": 99}}},
+                   headers={"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-06-18"})
+        res = r.json()["result"]
+        assert res["isError"] is True
+        assert "duration" in res["content"][0]["text"]
+        tools = c.post("/mcp/" + "t" * 32, json={"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}},
+                       headers={"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-06-18"}).json()["result"]["tools"]
+        speak = [t for t in tools if t["name"] == "speak"][0]
+        assert set(speak["inputSchema"]["required"]) == {"text", "name", "voice_id"}
