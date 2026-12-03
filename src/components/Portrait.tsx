@@ -61,7 +61,7 @@ function pick(who: Who, face: Face): Face {
   return NEAR[face].find((f) => DRAWN[who].includes(f)) ?? 'calm'
 }
 
-export function artOf(who: Who, face: Face, dread: Dread = 0): string {
+function artOf(who: Who, face: Face, dread: Dread = 0): string {
   if (dread >= 2 && who !== 'go') return `/art/chars/${who}-dread${dread}.webp`
   return `/art/chars/${who}-${pick(who, face)}.webp`
 }
