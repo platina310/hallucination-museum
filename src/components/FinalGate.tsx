@@ -7,6 +7,7 @@ import { GATE_IDS } from '../game/rooms'
 import { useClues } from '../game/clues'
 import { DIRECTOR_LINES, NOTICES } from '../mock/final'
 import { Coach } from './Guide'
+import VoiceLine from './VoiceLine'
 
 // 로비에서 살펴볼 곳. 자리는 그림 크기에 대한 백분율이다.
 interface Spot {
@@ -394,6 +395,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                 </>
               ) : (
                 <>
+                  <VoiceLine text={open ? '' : line.a} />
                   <span className="dlg-name">관장 AI</span>
                   {line.q && <p className="dlg-q">나: {line.q}</p>}
                   <p>{line.a}</p>

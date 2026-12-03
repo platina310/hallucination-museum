@@ -8,6 +8,7 @@ import { ROUNDS } from '../mock/room2'
 import Artwork from './Artwork'
 import { Coach, Mission } from './Guide'
 import Portrait, { Figure } from './Portrait'
+import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
 
 const MAX_WARNINGS = 3
@@ -285,6 +286,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
 
             {/* 검수: 루미의 설명을 한 건씩 넘겨 보며 통과시키거나 반려한다 */}
             <div className="dlg" role="status">
+              <VoiceLine text={claim.text} />
               <span className="dlg-name">
                 도슨트 루미 · 설명 {cur + 1}/{current.claims.length}
               </span>

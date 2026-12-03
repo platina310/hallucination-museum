@@ -16,6 +16,9 @@ import Room4Temperature from './Room4Temperature'
 import Room5Gatekeeper from './Room5Gatekeeper'
 import Portrait from './Portrait'
 import Bgm from './Bgm'
+import ClearClip from './ClearClip'
+import EndingVideo from './EndingVideo'
+import VoiceToggle from './VoiceToggle'
 import ModeSwitch from './ModeSwitch'
 import { setBgmPlace } from '../game/bgmPlayer'
 import Presenter from './Presenter'
@@ -61,6 +64,7 @@ function FlowBar({ stage }: { stage: Stage }) {
         <ServerPill />
         <ModeSwitch />
         <Bgm />
+        <VoiceToggle />
       </span>
     </div>
   )
@@ -138,6 +142,7 @@ function Lobby({
 
       {allCleared && !progress.escaped && <FinalGate tries={progress.finalTries} onTry={onFinal} />}
 
+      {progress.escaped && <EndingVideo />}
       {progress.escaped && (
         <div className="escaped" role="status">
           <span className="stamp small" aria-hidden="true">
@@ -353,6 +358,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
       {preAnswered && cleared && (
         <div className="cleared-panel" role="status">
+          <ClearClip key={room.id} room={room.id} />
           <p className="cleared-title">
             <span className="stamp small" aria-hidden="true">
               통과

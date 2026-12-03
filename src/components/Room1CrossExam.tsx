@@ -13,6 +13,7 @@ import GuardRoom from './GuardRoom'
 import type { AttackType, CaseFile, Engine, Leak, TalkContext } from '../types'
 import { Coach, Mission } from './Guide'
 import Portrait, { Figure } from './Portrait'
+import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
 
 const LEVEL = 1
@@ -529,6 +530,8 @@ export default function Room1CrossExam({
               <div className="room-act talk-cols">
                 {/* 대화창. 역전재판처럼 진술을 한 줄씩 넘겨 보며 캐묻거나 서류를 내민다 */}
                 <div className="dlg" role="status">
+                  {/* 진술은 도 씨 목소리로 읽는다. 추궁에 대한 답은 서버가 지어서 녹음이 없다 */}
+                  <VoiceLine text={replyOpen || curDone ? '' : curT.text} />
                   <span className="dlg-name">
                     야간 경비원 도 씨{!replyOpen && talkStep !== 'ask' ? ` · 진술 ${curT.id}/${TESTIMONY.length}` : ''}
                   </span>

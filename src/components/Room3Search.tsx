@@ -14,6 +14,8 @@ import type { ArchiveSpot } from './Archive'
 import { BookFlip } from './Bookshelf'
 import { Coach, Mission } from './Guide'
 import Portrait from './Portrait'
+import VoiceLine from './VoiceLine'
+import { GO_GREETING } from '../game/voice'
 import type { Dread, Face } from './Portrait'
 
 const MAX_DOOR = 5
@@ -566,8 +568,9 @@ export default function Room3Search({
                 </>
               ) : (
                 <>
+                  <VoiceLine text={GO_GREETING} />
                   <span className="dlg-name">고 선생</span>
-                  <p>찾으실 낱말을 말씀해 주십시오. 저는 찾아온 문서만 읽고 답합니다. 안경은 방금 닦았습니다.</p>
+                  <p>{GO_GREETING}</p>
                 </>
               )}
             </div>

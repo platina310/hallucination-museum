@@ -941,3 +941,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .figure.art.dread-3 img,.portrait.art.dread-3 img{filter:saturate(.75) brightness(.86) contrast(1.08)}
 .figure.art.egg.dread-2 img,.figure.art.egg.dread-3 img,.portrait.art.egg.dread-2 img,.portrait.art.egg.dread-3 img{filter:none}
 @media (prefers-reduced-motion:reduce){.portrait.art .pop,.figure.art .pop{animation:none}}
+
+/* 방 통과 영상: 문지기의 반응 4초 */
+.clear-clip{margin:0 0 12px;max-width:560px;border:1px solid var(--rule);background:#0b0e13;line-height:0;aspect-ratio:16/9;overflow:hidden}
+.clear-clip video{width:100%;height:100%;display:block;object-fit:cover}
+.ending{align-self:stretch;border:1.5px solid var(--ink);background:#06080b;padding:0;margin:0}
