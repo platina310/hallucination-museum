@@ -624,7 +624,7 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:640px){.gallery-stage{padding:0 4px}.gallery-lumi{flex-basis:27%}.gallery-stage .art-frame svg{height:clamp(120px,36vw,200px)}}
 /* 서가의 방: 자료실 수색, 낱말 쪽지, 서가 그림 */
 .archive .doc{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
-.archive .doc.given{transform:translateY(-16px)}
+.archive .doc.given{transform:translateY(-8px)}
 .archive .docs.busy .doc{animation:rummage .5s ease-in-out infinite alternate}
 .archive .spot.guard.jolt{animation:tremble .4s 3}
 .archive .burst{left:30%;top:8%}

@@ -17,12 +17,13 @@ export interface ArchiveSpot {
 }
 
 // 책등 높이와 색. 보기 좋게 들쭉날쭉하게 둔다.
-const HEIGHTS = [116, 131, 106, 135, 122, 110, 133, 117, 137, 112, 126, 131]
+// 윗단의 그려진 바인더와 같은 크기(고 선생 키에 맞춘 실제 바인더 크기)
+const HEIGHTS = [56, 63, 51, 65, 59, 53, 64, 57, 66, 54, 61, 63]
 // 그림 속 윗단 바인더와 같은 바랜 색
 const TONES = ['#3e4a4c', '#5a5a4c', '#2f3a3d', '#4d4634']
-const DOC_X = 377
+const DOC_X = 379
 const DOC_PITCH = 31
-const DOC_W = 27
+const DOC_W = 24
 const DOC_BOTTOM = 283
 
 /** 문서 번호(D01 ~ D12)를 책장 칸 번호(0 ~ 11)로 바꾼다 */
@@ -47,9 +48,9 @@ const WRAITHS: Record<Dread, { x: number; y: number; s: number; where: 'aisle' |
     { x: 786, y: 172, s: 0.7, where: 'aisle' },
   ],
   3: [
-    { x: 178, y: 196, s: 1.75, where: 'desk' },
-    { x: 276, y: 168, s: 2.05, where: 'desk' },
-    { x: 326, y: 194, s: 1.75, where: 'desk' },
+    { x: 174, y: 150, s: 1.6, where: 'desk' },
+    { x: 274, y: 128, s: 1.9, where: 'desk' },
+    { x: 330, y: 152, s: 1.6, where: 'desk' },
   ],
 }
 const DREAD_SCENE = [
@@ -152,6 +153,14 @@ export default function Archive({
           <stop offset="0" stopColor="#fff6cf" stopOpacity=".5" />
           <stop offset="1" stopColor="#fff6cf" stopOpacity="0" />
         </radialGradient>
+        {/* 책상 뒤 그림자는 책상 높이에 닿기 전에 연기처럼 사라진다 */}
+        <linearGradient id="desk-fade" gradientUnits="userSpaceOnUse" x1="0" y1="232" x2="0" y2="282">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id="desk-fade-m" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="450">
+          <rect width="800" height="450" fill="url(#desk-fade)" />
+        </mask>
         <clipPath id="photo-in">
           <rect x="226" y="66" width="77" height="49" />
         </clipPath>
@@ -191,11 +200,20 @@ export default function Archive({
         </g>
 
         {/* 그림자 셋이 고 선생 뒤에 선다. 대출대가 아랫몸을 가린다 */}
-        {wraiths.map((w, i) => w.where === 'desk' && <Wraith key={`${dread}-${i}`} {...w} look={i} />)}
+        <g mask="url(#desk-fade-m)">
+          {wraiths.map((w, i) => w.where === 'desk' && <Wraith key={`${dread}-${i}`} {...w} look={i} />)}
+        </g>
         {/* 대출대는 그림에서 오려 그림자 앞에 다시 놓는다 */}
         <image href="/art/bg/archive-desk.webp" x="145" y="263.125" width="213.125" height="176.25" preserveAspectRatio="none" />
         <text x="248.500" y="339" textAnchor="middle" fontFamily="sans-serif" fontSize="14" fontWeight="700" fill="#2a2118" opacity=".88">대출 · 검색</text>
 
+        {/* 아랫단이 비어 보이지 않게 그림의 윗단 바인더 줄과 선반 판을 오려 가운데 칸에 한 줄 더 놓는다 */}
+        {/* 좌우를 뒤집어 윗단과 똑같은 줄이 반복돼 보이지 않게 한다 */}
+        <g transform="translate(1114 0) scale(-1 1)">
+          <svg x="362" y="136" width="390" height="78" viewBox="362 56 390 78" preserveAspectRatio="none" aria-hidden="true">
+            <image href="/art/bg/archive.webp" width="800" height="450" preserveAspectRatio="none" />
+          </svg>
+        </g>
         {/* 서가 아랫단의 12권이 검색되는 문서다 */}
         <g className={busy ? 'docs busy' : 'docs'} filter="url(#paint-grain)">
           {Array.from({ length: count }, (_, i) => {
@@ -218,12 +236,12 @@ export default function Archive({
                 {!isCut && <rect x={x} y={DOC_BOTTOM - h} width={DOC_W} height={h} rx="2" fill="url(#spine)" />}
                 {order < 0 && !isCut && (
                   <>
-                    <rect x={x + 5} y={DOC_BOTTOM - h + 12} width={DOC_W - 10} height="15" rx="1" fill="#d8ccab" opacity=".78" />
-                    <circle cx={x + DOC_W / 2} cy={DOC_BOTTOM - 22} r="3.200" fill="#120e09" opacity=".7" />
+                    <rect x={x + 5} y={DOC_BOTTOM - h + 7} width={DOC_W - 10} height="9" rx="1" fill="#d8ccab" opacity=".78" />
+                    <circle cx={x + DOC_W / 2} cy={DOC_BOTTOM - 12} r="2.300" fill="#120e09" opacity=".7" />
                   </>
                 )}
                 {order >= 0 && (
-                  <text x={x + DOC_W / 2} y={DOC_BOTTOM - 10} textAnchor="middle" fontFamily="sans-serif" fontSize="20" fontWeight="700" fill="#fff">
+                  <text x={x + DOC_W / 2} y={DOC_BOTTOM - 22} textAnchor="middle" fontFamily="sans-serif" fontSize="15" fontWeight="700" fill="#fff">
                     {order + 1}
                   </text>
                 )}
