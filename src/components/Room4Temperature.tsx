@@ -55,44 +55,57 @@ function Device({ t, mood, busy }: { t: number; mood: Mood; busy: boolean }) {
   const angle = -120 + (t / 2) * 240
   return (
     <svg viewBox="0 0 320 220" role="img" aria-label={`조절기 모락. 다이얼 ${t.toFixed(1)}`} className="device">
-      <rect x="20" y="14" width="280" height="192" rx="14" fill="#dfe6ea" stroke="#18202b" strokeWidth="3" />
-      <rect x="38" y="32" width="150" height="100" rx="8" fill="#0f1a22" stroke="#18202b" strokeWidth="3" />
-      <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none" className={busy ? 'device-face busy' : 'device-face'}>
-        {mood === 'dizzy' ? (
-          <>
-            <path d="M74 64l14 14M88 64l-14 14M138 64l14 14M152 64l-14 14" />
-            <path d="M84 106q8-10 16 0t16 0 16 0" />
-          </>
-        ) : (
-          <>
-            <path d={mood === 'stiff' ? 'M72 72h18M136 72h18' : 'M72 74q9-10 18 0M136 74q9-10 18 0'} />
-            <path d={mood === 'stiff' ? 'M92 106h42' : 'M90 100q23 16 46 0'} />
-          </>
-        )}
+      <defs>
+        <filter id="morak-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      {/* 손그림 몸체(ChatGPT Images 2.0). 화면 얼굴·바늘·숫자·막대만 값에 따라 그 위에 그린다 */}
+      {/* 가장자리를 흐려 방 배경 그림에 스며들게 한다 */}
+      <mask id="morak-feather" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="220">
+        <rect x="10" y="8" width="300" height="204" fill="#fff" filter="url(#morak-soft)" />
+      </mask>
+      <filter id="morak-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="6" />
+      </filter>
+      <image href="/art/dev/morak.webp" width="320" height="220" preserveAspectRatio="none" mask="url(#morak-feather)" />
+      <g transform="translate(116.5 81) scale(.95) translate(-113 -82)" filter="url(#morak-glow)">
+        <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none" className={busy ? 'device-face busy' : 'device-face'}>
+          {mood === 'dizzy' ? (
+            <>
+              <path d="M74 64l14 14M88 64l-14 14M138 64l14 14M152 64l-14 14" />
+              <path d="M84 106q8-10 16 0t16 0 16 0" />
+            </>
+          ) : (
+            <>
+              <path d={mood === 'stiff' ? 'M72 72h18M136 72h18' : 'M72 74q9-10 18 0M136 74q9-10 18 0'} />
+              <path d={mood === 'stiff' ? 'M92 106h42' : 'M90 100q23 16 46 0'} />
+            </>
+          )}
+        </g>
       </g>
-      <text x="113" y="150" textAnchor="middle" fontSize="13" fontFamily="var(--f-mono)" fill="#18202b">
+      <text x="116.500" y="146" textAnchor="middle" fontSize="9.500" fontWeight="700" fontFamily="var(--f-mono)" fill="#3a4148" opacity=".9">
         조절기 모락
       </text>
-      <circle cx="244" cy="86" r="44" fill="#f8f9f6" stroke="#18202b" strokeWidth="3" />
-      {[0, 0.5, 1, 1.5, 2].map((v) => {
-        const a = ((-120 + (v / 2) * 240 - 90) * Math.PI) / 180
-        return <line key={v} x1={244 + Math.cos(a) * 34} y1={86 + Math.sin(a) * 34} x2={244 + Math.cos(a) * 42} y2={86 + Math.sin(a) * 42} stroke="#18202b" strokeWidth="2.5" />
-      })}
-      <g transform={`rotate(${angle} 244 86)`} className="device-needle">
-        <line x1="244" y1="86" x2="244" y2="52" stroke="#bf2f1b" strokeWidth="5" strokeLinecap="round" />
-      </g>
-      <circle cx="244" cy="86" r="6" fill="#18202b" />
-      <text x="208" y="150" fontSize="11" fontFamily="var(--f-mono)" fill="#4f5b68">
+      {/* 다이얼: 눈금은 그림에 있다(8시 0, 12시 1, 4시 2) */}
+      <text x="225" y="97" textAnchor="middle" fontSize="8" fontFamily="var(--f-mono)" fill="#3a4148">
         0
       </text>
-      <text x="272" y="150" fontSize="11" fontFamily="var(--f-mono)" fill="#4f5b68">
+      <text x="262.500" y="97" textAnchor="middle" fontSize="8" fontFamily="var(--f-mono)" fill="#3a4148">
         2
       </text>
-      <text x="244" y="182" textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="var(--f-mono)" fill="#18202b">
+      <g transform={`rotate(${angle} 243.700 81.700)`} className="device-needle">
+        <line x1="243.700" y1="86" x2="243.700" y2="54" stroke="#b8321d" strokeWidth="3.500" strokeLinecap="round" />
+      </g>
+      <circle cx="243.700" cy="81.700" r="4.500" fill="#23282e" stroke="#8a9096" strokeWidth="1" />
+      <text x="243" y="172.500" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="var(--f-mono)" fill="#7fe0c0" filter="url(#morak-glow)">
         {t.toFixed(1)}
       </text>
-      <rect x="38" y="166" width="150" height="22" rx="4" fill="#c9d3d9" stroke="#18202b" strokeWidth="2" />
-      <rect x="40" y="168" width={Math.max(4, (t / 2) * 146)} height="18" rx="3" fill={mood === 'dizzy' ? '#bf2f1b' : mood === 'easy' ? '#d9a514' : '#2b6f9c'} />
+      <rect x="47" y="159" width={Math.max(3, (t / 2) * 140)} height="17" rx="2" fill={mood === 'dizzy' ? '#bf2f1b' : mood === 'easy' ? '#d9a514' : '#2b6f9c'} opacity=".88" />
     </svg>
   )
 }

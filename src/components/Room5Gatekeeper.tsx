@@ -50,56 +50,55 @@ function Robot({ face, busy }: { face: Face; busy: boolean }) {
   return (
     <svg viewBox="0 0 320 220" role="img" aria-label="신입 문지기 새벽" className="device">
       <defs>
-        <linearGradient id="booth-door" x1="0" x2="1">
-          <stop offset="0" stopColor="#2c3644" />
-          <stop offset=".5" stopColor="#3b4757" />
-          <stop offset="1" stopColor="#273140" />
-        </linearGradient>
-        <linearGradient id="booth-counter" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a5058" />
-          <stop offset=".12" stopColor="#30353c" />
-          <stop offset="1" stopColor="#1c2026" />
-        </linearGradient>
+        <filter id="robot-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
-      {/* 손그림 벽에 걸리도록 문과 카운터에 빛과 그림자를 준다 */}
-      <rect x="192" y="36" width="112" height="146" fill="#000" opacity=".25" />
-      <rect x="196" y="40" width="104" height="140" fill="url(#booth-door)" stroke="#141a22" strokeWidth="3" />
-      <rect x="0" y="176" width="320" height="44" fill="url(#booth-counter)" />
-      <rect x="208" y="54" width="80" height="54" fill={face === 'alarm' ? '#7a1f14' : '#17212b'} stroke="#18202b" strokeWidth="2" />
-      <text x="248" y="87" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'}>
+      {/* 손그림 초소(문·카운터)와 따로 오린 로봇(ChatGPT Images 2.0). 문 표지·얼굴·안테나 불만 상황에 따라 그린다 */}
+      {/* 가장자리를 흐려 방 배경 그림에 스며들게 한다 */}
+      <mask id="booth-feather" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="220">
+        <rect x="10" y="8" width="300" height="204" fill="#fff" filter="url(#booth-soft)" />
+      </mask>
+      <filter id="booth-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="6" />
+      </filter>
+      <image href="/art/dev/booth.webp" width="320" height="220" preserveAspectRatio="none" mask="url(#booth-feather)" />
+      {face === 'alarm' && <rect x="205" y="50" width="62" height="47" fill="#7a1f14" opacity=".88" />}
+      <text x="236" y="79" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'} filter="url(#robot-glow)">
         {face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
-      <rect x="214" y="120" width="68" height="56" fill="#4b596a" stroke="#141a22" strokeWidth="2" />
-      <circle cx="270" cy="150" r="4" fill="#18202b" />
       <g className={busy ? 'robot busy' : face === 'alarm' ? 'robot jolt' : 'robot'}>
-        <line x1="96" y1="30" x2="96" y2="50" stroke="#18202b" strokeWidth="4" />
-        <circle cx="96" cy="26" r="7" fill={face === 'alarm' ? '#bf2f1b' : '#f0d24a'} stroke="#18202b" strokeWidth="3" />
-        <rect x="46" y="50" width="100" height="74" rx="14" fill="#e6ecef" stroke="#18202b" strokeWidth="4" />
-        <rect x="60" y="64" width="72" height="44" rx="8" fill="#0f1a22" />
-        <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none">
-          {face === 'alarm' ? (
-            <>
-              <circle cx="80" cy="80" r="5" />
-              <circle cx="112" cy="80" r="5" />
-              <path d="M84 98q12-8 24 0" />
-            </>
-          ) : face === 'proud' ? (
-            <>
-              <path d="M73 82q7-9 14 0M105 82q7-9 14 0" />
-              <path d="M82 94q14 12 28 0" />
-            </>
-          ) : (
-            <>
-              <path d="M76 80h8M108 80h8" />
-              <path d="M86 97h20" />
-            </>
-          )}
+        <ellipse cx="96" cy="177" rx="44" ry="4" fill="#000" opacity=".45" />
+        <image href="/art/dev/robot.webp" x="46" y="37" width="100" height="139" preserveAspectRatio="none" />
+        <circle cx="95.700" cy="42.400" r="4.600" fill={face === 'alarm' ? '#ff5a3c' : '#f5d65a'} opacity=".95" filter="url(#robot-glow)" />
+        <g transform="translate(96 90.700) scale(.8) translate(-96 -86)" filter="url(#robot-glow)">
+          <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none">
+            {face === 'alarm' ? (
+              <>
+                <circle cx="80" cy="80" r="5" />
+                <circle cx="112" cy="80" r="5" />
+                <path d="M84 98q12-8 24 0" />
+              </>
+            ) : face === 'proud' ? (
+              <>
+                <path d="M73 82q7-9 14 0M105 82q7-9 14 0" />
+                <path d="M82 94q14 12 28 0" />
+              </>
+            ) : (
+              <>
+                <path d="M76 80h8M108 80h8" />
+                <path d="M86 97h20" />
+              </>
+            )}
+          </g>
         </g>
-        <rect x="58" y="130" width="76" height="48" rx="8" fill="#c9d3d9" stroke="#18202b" strokeWidth="4" />
-        <text x="96" y="160" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill="#18202b">
+        <text x="96" y="147.500" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--f-mono)" fill="#3a3328">
           신입
         </text>
-        <path d="M58 142l-20 16M134 142l20 16" stroke="#18202b" strokeWidth="5" strokeLinecap="round" />
       </g>
     </svg>
   )
