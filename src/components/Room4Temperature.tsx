@@ -53,12 +53,12 @@ const MOOD_TEXT: Record<Mood, string> = {
 }
 
 // 벽에 붙은 조절기. 화면의 얼굴과 다이얼 바늘이 온도에 따라 바뀐다
-// 하드 모드: 같은 질문을 묻고 나면 보존실이 얼기 시작하고, 자물쇠를 하나 열면 비닐에 싸인 작품 속에서 손과 얼굴이 밀고 나오고,
-// 둘 다 열면 조절기가 서리에 덮이고 화면 속 얼굴이 웃음을 멈추지 않는다
+// 하드 모드(별관은 본관보다 무섭다): 들어서자마자 입김이 나오고, 조절기에 묻기 시작하면 비닐 속에서 손과 얼굴이 밀고 나오고
+// 랙 사이에 그림자가 서며 화면에 다른 얼굴이 스친다. 자물쇠를 열면 조절기가 서리에 덮이고 화면 속 얼굴이 웃음을 멈추지 않는다
 const DREAD_LINE: Record<Dread, string> = {
   0: '',
-  1: '입김이 하얗게 나옵니다',
-  2: '비닐에 싸인 작품 속에서 무언가 손바닥을 댑니다',
+  1: '입김이 하얗게 나옵니다. 랙 사이에서 비닐이 바스락거립니다',
+  2: '비닐에 싸인 작품 속에서 무언가 손바닥을 댑니다. 조절기 옆에 누가 서 있습니다',
   3: '서리가 조절기를 덮었습니다. 화면 속 얼굴이 웃음을 멈추지 않습니다',
 }
 
@@ -84,6 +84,22 @@ function Device({ t, mood, busy, dread = 0 }: { t: number; mood: Mood; busy: boo
         <feGaussianBlur stdDeviation="6" />
       </filter>
       <image href={dread === 3 ? '/art/dev/morak-frost.webp' : '/art/dev/morak.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#morak-feather)" />
+      {/* 2단계부터 조절기 옆에 그림자가 반쯤 숨어 서 있다(패널 바깥만 보이게 자른다). 3단계에는 반대편에도 */}
+      <clipPath id="morak-out">
+        <rect x="301" y="0" width="19" height="220" />
+        <rect x="0" y="0" width="20" height="220" />
+      </clipPath>
+      {dread >= 2 && (
+        <g clipPath="url(#morak-out)" className="wraith-in">
+          <image href="/art/fx/wraith-1.webp" x="291" y="8" width="44" height="196" preserveAspectRatio="none" style={{ filter: 'brightness(.5) contrast(1.2)' }} />
+          {dread === 3 && <image href="/art/fx/wraith-3.webp" x="-14" y="14" width="42" height="193" preserveAspectRatio="none" style={{ filter: 'brightness(.5) contrast(1.2)' }} />}
+        </g>
+      )}
+      {dread >= 2 && (
+        <svg x="44" y="34" width="145" height="94" viewBox="0 0 512 384" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <image href="/art/fx/screen-ghost.webp" width="512" height="384" className={dread === 3 ? 'ghost-flash often' : 'ghost-flash'} style={{ mixBlendMode: 'screen' }} />
+        </svg>
+      )}
       <g transform="translate(116.5 81) scale(.95) translate(-113 -82)" filter="url(#morak-glow)">
         <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none" className={busy ? 'device-face busy' : 'device-face'}>
           {dread === 3 ? (
@@ -166,7 +182,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
   const mood = moodOf(t)
   const askedRecordCold = log.some((l) => l.kind === 'record' && l.t <= 0.3)
   const hard = useHardMode() // 하드 모드에서만 보존실이 변한다
-  const dread: Dread = !hard ? 0 : solved ? 3 : recordOpen || titleOpen ? 2 : log.length > 0 ? 1 : 0
+  const dread: Dread = !hard ? 0 : recordOpen || titleOpen ? 3 : log.length > 0 ? 2 : 1
 
   function stamp(text: string, bad: boolean) {
     setBurst({ text, bad })
@@ -284,6 +300,9 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
           <div className="room-scene">
             <div className={`gallery lab${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
               <span className="gallery-tube" aria-hidden="true" />
+              {/* 랙 사이에 선 그림자. 3단계에는 반대편에도 하나 더 */}
+              {dread >= 2 && <img className="annex-wraith left" src="/art/fx/wraith-1.webp" alt="" aria-hidden="true" />}
+              {dread === 3 && <img className="annex-wraith right near" src="/art/fx/wraith-2.webp" alt="" aria-hidden="true" />}
               <div className="gallery-stage">
                 <Device t={t} mood={mood} busy={busy} dread={dread} />
               </div>

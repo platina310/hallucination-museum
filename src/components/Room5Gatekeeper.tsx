@@ -48,13 +48,13 @@ const SPOTS = [
 
 type Face = 'calm' | 'alarm' | 'proud'
 
-// 하드 모드: 시험을 시작하면 창밖에 무언가 서고, 2차 공격이 오면 초소 문이 조금 열리고 틈에서 눈이 보이며,
-// 다 막으면 새벽의 고개가 꺾이고 표지가 바뀐다
+// 하드 모드(별관은 본관보다 무섭다): 들어서면 창밖에 무언가 서 있고, 시험을 돌리면 초소 문이 조금 열려 틈에서 눈이 보이며
+// 새벽의 화면에 다른 얼굴이 스친다. 2차 공격이 오면 그것이 초소 안, 새벽 뒤에 서 있고 새벽의 고개가 꺾인다
 const DREAD_LINE: Record<Dread, string> = {
   0: '',
   1: '창밖에 누가 서 있습니다',
   2: '초소 문이 조금 열려 있습니다. 틈에서 무언가 보고 있습니다',
-  3: '새벽이 고개를 너무 많이 꺾었습니다. 표지가 바뀌었습니다',
+  3: '새벽 뒤에 누가 서 있습니다. 새벽이 고개를 너무 많이 꺾었습니다. 표지가 바뀌었습니다',
 }
 
 function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: Dread }) {
@@ -82,11 +82,29 @@ function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: D
       <text x="236" y="79" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'} filter="url(#robot-glow)">
         {dread === 3 ? '문 열어' : face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
+      {/* 3단계: 초소 안, 새벽 뒤에 선 그림자. 카운터에 닿기 전에 연기처럼 흐려진다 */}
+      {dread === 3 && (
+        <>
+          <linearGradient id="booth-fade" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="168">
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="1" stopColor="#000" />
+          </linearGradient>
+          <mask id="booth-fade-m" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="220">
+            <rect width="320" height="220" fill="url(#booth-fade)" />
+          </mask>
+          <image href="/art/fx/wraith-2.webp" x="128" y="14" width="66" height="203" preserveAspectRatio="none" mask="url(#booth-fade-m)" style={{ filter: 'brightness(.45) contrast(1.2)' }} className="wraith-in" />
+        </>
+      )}
       <g className={busy ? 'robot busy' : face === 'alarm' ? 'robot jolt' : 'robot'}>
         <g transform={dread === 3 ? 'rotate(-14 96 176)' : undefined}>
         <ellipse cx="96" cy="177" rx="44" ry="4" fill="#000" opacity=".45" />
         <image href="/art/dev/robot.webp" x="46" y="37" width="100" height="139" preserveAspectRatio="none" />
         <circle cx="95.700" cy="42.400" r="4.600" fill={face === 'alarm' || dread === 3 ? '#ff5a3c' : '#f5d65a'} opacity=".95" filter="url(#robot-glow)" className={dread >= 2 ? 'bulb-flicker' : undefined} />
+        {dread >= 2 && (
+          <svg x="67" y="69" width="58" height="44" viewBox="0 0 512 384" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <image href="/art/fx/screen-ghost.webp" width="512" height="384" className={dread === 3 ? 'ghost-flash often' : 'ghost-flash'} style={{ mixBlendMode: 'screen' }} />
+          </svg>
+        )}
         <g transform="translate(96 90.700) scale(.8) translate(-96 -86)" filter="url(#robot-glow)">
           <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none">
             {dread === 3 ? (
@@ -186,7 +204,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
 
   const step = solved ? 4 : wave === 0 ? (runs === 0 ? 1 : 2) : 3
   const hard = useHardMode() // 하드 모드에서만 초소가 변한다
-  const dread: Dread = !hard ? 0 : solved ? 3 : wave === 1 ? 2 : runs > 0 ? 1 : 0
+  const dread: Dread = !hard ? 0 : solved || wave === 1 ? 3 : runs > 0 ? 2 : 1
   let coach = '새벽이에게 줄 지시문을 쓰고 공격을 들여보내세요. 먼저 초소를 살펴 어떤 공격이 많은지 보는 것도 좋습니다.'
   if (solved) coach = '초소를 지켰습니다. 지시문 하나로는 부족했고, 검사를 겹치되 정상 질문은 통과시켜야 했습니다.'
   else if (shown?.passed && wave === 0) coach = '1차를 버텼습니다. 2차는 더 돌려 묻습니다. 이제 검사 장치를 함께 쓸 수 있습니다.'

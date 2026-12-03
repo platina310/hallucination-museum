@@ -100,7 +100,8 @@ export const ROOMS: RoomInfo[] = [
 
 export const PLAYABLE_IDS = ROOMS.filter((r) => r.playable).map((r) => r.id)
 
-// 정문은 다섯 방을 모두 통과해야 나타난다. 방마다 단서가 하나씩 나오고, 정문 암호는 그 다섯 개를 조합한다.
-export const GATE_IDS = PLAYABLE_IDS
-// 온도의 방과 문지기의 방은 별관에 있다. 지도에 적는 위치일 뿐, 탈출에는 본관 방과 똑같이 필요하다.
+// 정문은 본관 세 방을 통과하면 나타난다. 방마다 단서가 하나씩 나오고, 정문 암호는 그 세 개를 조합한다.
+// 인트로 영상에 나오는 문지기도 본관의 셋(도 씨, 루미, 고 선생)과 관장 AI다.
+export const GATE_IDS = [1, 2, 3]
+// 온도의 방과 문지기의 방은 별관에 있다. 정문을 열고 탈출한 뒤에 열리는 추가 방이고, 하드 모드에서 더 무섭다.
 export const ANNEX_IDS = [4, 5]

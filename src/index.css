@@ -844,11 +844,11 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 /* 모드 고르기에 이름표 */
 .seg.mode{align-items:stretch}
 .seg-label{display:inline-flex;align-items:center;padding:0 9px;font-family:var(--f-mono);font-size:.74rem;color:var(--ink-soft);border-right:1px solid var(--rule);background:var(--sheet)}
-/* 수장고 지도: 넓은 화면에서는 본관 셋을 윗줄, 별관 둘을 아랫줄에 */
+/* 수장고 지도: 넓은 화면에서는 본관 셋을 한 줄, 별관 둘을 그 아래 한 줄에 */
 @media (min-width:900px){
   .doors{grid-template-columns:repeat(6,minmax(0,1fr))}
   .doors .door{grid-column:span 2}
-  .doors .door:nth-child(n+4){grid-column:span 3}
+  .wing.annex .doors .door{grid-column:span 3}
 }
 /* 좁은 화면: 임무의 단계는 지금 단계만 글로 보이고 나머지는 번호만 */
 @media (max-width:640px){
@@ -956,3 +956,20 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 @keyframes bulbflick{0%,62%,70%,100%{opacity:.95}64%,68%{opacity:.15}}
 .gallery.calm .bulb-flicker,.gallery.calm .needle-shiver{animation:none}
 @media (prefers-reduced-motion:reduce){.bulb-flicker,.needle-shiver{animation:none!important}}
+/* 수장고 지도: 본관과 별관을 나눈다. 별관은 탈출 뒤에 열린다 */
+.wing{align-self:stretch;width:100%}
+.wing.annex{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--rule)}
+.wing-head h3{margin:0 0 4px;font-size:1.05rem}
+.wing-head p{margin:0 0 10px;font-size:.88rem}
+/* 별관 하드 모드 추가 연출: 화면에 다른 얼굴이 스치고, 방 안에 그림자가 선다. 번쩍이지 않고 천천히 떠올랐다 사라진다 */
+.ghost-flash{opacity:0;animation:ghostrise 11s ease-in-out infinite}
+.ghost-flash.often{animation-duration:6s}
+@keyframes ghostrise{0%,72%,100%{opacity:0}80%,86%{opacity:.7}}
+.gallery .annex-wraith{position:absolute;bottom:24%;height:50%;width:auto;pointer-events:none;z-index:0;filter:brightness(.45) contrast(1.2);opacity:.9;animation:wraith 2.4s ease-out both}
+.gallery .annex-wraith.left{left:1%}
+.gallery .annex-wraith.right{right:0}
+.gallery .annex-wraith.near{height:64%;bottom:16%}
+.wraith-in{animation:wraith 2.4s ease-out both}
+.gallery.calm .ghost-flash,.gallery.calm .annex-wraith,.gallery.calm .wraith-in{animation:none}
+.gallery.calm .ghost-flash{opacity:0}
+@media (prefers-reduced-motion:reduce){.ghost-flash{animation:none;opacity:0}.gallery .annex-wraith,.wraith-in{animation:none}}

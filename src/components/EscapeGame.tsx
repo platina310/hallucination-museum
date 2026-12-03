@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ensureClues, track, usingMock } from '../api'
 import { PROTOTYPE_URL } from '../content/shared'
-import { ANNEX_IDS, GATE_IDS, PLAYABLE_IDS, ROOMS } from '../game/rooms'
+import { ANNEX_IDS, GATE_IDS, ROOMS } from '../game/rooms'
 import type { RoomInfo } from '../game/rooms'
 import { starsOf, starText, useProgress } from '../game/progress'
 import type { Progress, RoomStats } from '../game/progress'
@@ -86,11 +86,13 @@ function Lobby({
   onFinal: (correct: boolean) => void
 }) {
   const [copied, setCopied] = useState<'idle' | 'done' | 'manual'>('idle')
-  const playable = ROOMS.filter((r) => r.playable)
+  // 결과는 탈출에 필요한 본관 세 방 기준. 별관은 탈출 뒤의 추가 방이라 따로 센다
+  const playable = ROOMS.filter((r) => r.playable && GATE_IDS.includes(r.id))
+  const annexCleared = ANNEX_IDS.filter((id) => progress.cleared.includes(id)).length
   const clearedCount = GATE_IDS.filter((id) => progress.cleared.includes(id)).length
   const allCleared = clearedCount === GATE_IDS.length
-  const tries = PLAYABLE_IDS.reduce((n, id) => n + (progress.stats[id]?.tries ?? 0), 0) + progress.finalTries
-  const hints = PLAYABLE_IDS.reduce((n, id) => n + (progress.stats[id]?.hints ?? 0), 0)
+  const tries = GATE_IDS.reduce((n, id) => n + (progress.stats[id]?.tries ?? 0), 0) + progress.finalTries
+  const hints = GATE_IDS.reduce((n, id) => n + (progress.stats[id]?.hints ?? 0), 0)
   const preRight = playable.filter((r) => quizCorrect(r, progress.pre)).length
   const postRight = playable.filter((r) => quizCorrect(r, progress.post)).length
   const postDone = playable.filter((r) => progress.post[r.id] !== undefined).length
@@ -101,6 +103,7 @@ function Lobby({
     ...playable.map((r) => `${r.name} ${starText(starsOf(r.id, progress.stats[r.id]))}`),
     `시도 ${tries}회 · 힌트 ${hints}개`,
     postDone === playable.length ? `퀴즈 ${preRight}/${playable.length} → ${postRight}/${playable.length}` : '',
+    annexCleared > 0 ? `별관 ${annexCleared}/${ANNEX_IDS.length}` : '',
     GAME_URL,
   ]
     .filter((l) => l !== '')
@@ -124,10 +127,12 @@ function Lobby({
         </p>
         <p className="mission-why">
           야간 점검을 나왔다가 수장고 문이 잠겼습니다. 방마다 AI가 문을 지킵니다. 다행히 AI에게는 허점이 있고, 그 허점이 곧 이
-          게임에서 배울 내용입니다. 어느 방부터 들어가도 됩니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 다섯 개를 모두 써야 열립니다.
+          게임에서 배울 내용입니다. 본관의 세 방은 어느 방부터 들어가도 됩니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 세 개를 모두 써야 열립니다.
+          탈출하고 나면 잠겨 있던 별관이 열립니다.
         </p>
         <p className="mission-mode">
-          <b>하드 모드</b> 화면 위쪽에서 켜면, 맞힐 때마다 문지기나 방이 조금씩 무섭게 변합니다. 문제와 음악은 일반 모드와 같습니다.
+          <b>하드 모드</b> 기본으로 켜져 있어, 맞힐 때마다 문지기나 방이 조금씩 무섭게 변합니다. 무서운 것이 싫으면 화면 위쪽에서 일반 모드로
+          바꾸세요. 문제와 음악은 같습니다.
         </p>
         <div className="meter" role="img" aria-label={`방 ${GATE_IDS.length}개 중 ${clearedCount}개 통과${progress.escaped ? ', 정문 통과' : ''}`}>
           {GATE_IDS.map((id) => (
@@ -169,6 +174,9 @@ function Lobby({
                 <b>정문</b> AI가 아는 것은 학습한 시점까지. 그 뒤에 바뀐 것은 최근 문서로 확인
               </li>
             </ul>
+            <p className="annex-open">
+              <b>별관이 열렸습니다.</b> 아래 지도에서 온도의 방과 문지기의 방에 들어갈 수 있습니다. 본관보다 무섭습니다.
+            </p>
             <div className="cta">
               <button className="btn" type="button" onClick={() => void copy()}>
                 {copied === 'done' ? '복사했습니다' : '결과 복사해서 자랑하기'}
@@ -181,12 +189,25 @@ function Lobby({
         </div>
       )}
 
+      {[GATE_IDS, ANNEX_IDS].map((ids, wing) => (
+        <section key={wing} className={wing ? 'wing annex' : 'wing'} aria-label={wing ? '별관' : '본관'}>
+          {wing === 1 && (
+            <div className="wing-head">
+              <h3>별관 {progress.escaped ? '· 열림' : '· 잠김'}</h3>
+              <p className="muted">
+                {progress.escaped
+                  ? '탈출한 사람에게만 열리는 추가 점검. 본관보다 어둡고 춥습니다. 하드 모드에서는 끝까지 혼자가 아닙니다.'
+                  : '정문을 열고 탈출하면 별관 열쇠가 생깁니다.'}
+              </p>
+            </div>
+          )}
       <ol className="doors">
-        {ROOMS.map((r) => {
+        {ROOMS.filter((r) => ids.includes(r.id)).map((r) => {
           const cleared = progress.cleared.includes(r.id)
           const stars = starsOf(r.id, progress.stats[r.id])
+          const locked = wing === 1 && !progress.escaped
           return (
-            <li key={r.id} className={cleared ? 'door cleared' : r.playable ? 'door' : 'door closed'}>
+            <li key={r.id} className={cleared ? 'door cleared' : r.playable && !locked ? 'door' : 'door closed'}>
               <div className="door-head">
                 <span className="mono">
                   방 {r.id} · {ANNEX_IDS.includes(r.id) ? '별관' : '본관'}
@@ -195,6 +216,8 @@ function Lobby({
                   <span className="pill ok" aria-label={`통과, 별 ${stars}개`}>
                     통과 {starText(stars)}
                   </span>
+                ) : locked ? (
+                  <span className="pill need">잠김</span>
                 ) : r.playable ? (
                   <span className="pill plan">도전 가능</span>
                 ) : (
@@ -207,7 +230,9 @@ function Lobby({
                 {r.guard}
               </p>
               <p className="door-concept">{r.concept}</p>
-              {r.playable ? (
+              {locked ? (
+                <p className="muted door-note">문에 "관계자 외 출입 금지. 탈출한 점검원만"이라고 적혀 있습니다.</p>
+              ) : r.playable ? (
                 <button className={cleared ? 'btn ghost' : 'btn'} type="button" onClick={() => onEnter(r.id)}>
                   {cleared ? (stars < 3 ? '별 3개에 도전' : '다시 들어가기') : '들어가기'}
                 </button>
@@ -218,6 +243,8 @@ function Lobby({
           )
         })}
       </ol>
+        </section>
+      ))}
 
       {(progress.cleared.length > 0 || Object.keys(progress.pre).length > 0) && (
         <button className="btn ghost small" type="button" onClick={onReset}>
@@ -274,7 +301,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   const room = ROOMS.find((r) => r.id === roomId)
 
-  // 방에 들어가면 그 방의 곡으로, 지도로 나오면 원래 곡으로 바꾼다. 다섯 방을 다 통과해 정문이 나타나면 정문의 곡
+  // 방에 들어가면 그 방의 곡으로, 지도로 나오면 원래 곡으로 바꾼다. 본관 세 방을 다 통과해 정문이 나타나면 정문의 곡
   const atGate = roomId === null && !showIntro && !progress.escaped && GATE_IDS.every((id) => progress.cleared.includes(id))
   useEffect(() => {
     setBgmPlace(atGate ? 'gate' : roomId)
@@ -295,7 +322,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
               onFinal={(correct) => {
                 tryFinal(correct)
                 if (correct) {
-                  const done = PLAYABLE_IDS.filter((id) => progress.stats[id])
+                  const done = GATE_IDS.filter((id) => progress.stats[id])
                   track({
                     kind: 'escape',
                     room: 0,
@@ -327,8 +354,10 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   const cleared = progress.cleared.includes(room.id)
   const preAnswered = quiz === undefined || progress.pre[room.id] !== undefined
   const postAnswered = quiz === undefined || progress.post[room.id] !== undefined
-  // 아직 통과하지 않은 방이 있으면 그 방으로, 다 통과했으면 정문으로 안내한다
-  const nextId = GATE_IDS.find((id) => id !== room.id && !progress.cleared.includes(id))
+  // 본관: 아직 통과하지 않은 방이 있으면 그 방으로, 다 통과했으면 정문으로 안내한다. 별관: 남은 별관 방으로, 없으면 지도로
+  const annex = ANNEX_IDS.includes(room.id)
+  const wingIds = annex ? ANNEX_IDS : GATE_IDS
+  const nextId = wingIds.find((id) => id !== room.id && !progress.cleared.includes(id))
   const stars = starsOf(room.id, progress.stats[room.id])
 
   function solved(stats: RoomStats) {
@@ -368,9 +397,15 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
           <p className="cleared-lesson">
             <b>이 방에서 배운 것</b> {room.lesson}
           </p>
-          <p className="cleared-clue">
-            <b>단서 수첩에 적음</b> {clues[room.id] ?? '…'} <span className="muted">정문 암호에 쓰입니다.</span>
-          </p>
+          {annex ? (
+            <p className="cleared-clue">
+              <b>점검 기록에 적음</b> {clues[room.id] ?? '…'}
+            </p>
+          ) : (
+            <p className="cleared-clue">
+              <b>단서 수첩에 적음</b> {clues[room.id] ?? '…'} <span className="muted">정문 암호에 쓰입니다.</span>
+            </p>
+          )}
           {quiz && !postAnswered && <Quiz quiz={quiz} mode="post" onAnswer={(c) => {
                 answerPost(room.id, c)
                 track({ kind: 'quiz', room: room.id, phase: 'post', choice: c })
@@ -388,7 +423,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
               </button>
             )}
             <button className={nextId === undefined ? 'btn' : 'btn ghost'} type="button" onClick={() => enter(null)}>
-              {nextId === undefined ? '정문으로 가기' : '지도로 돌아가기'}
+              {nextId === undefined && !annex ? '정문으로 가기' : '지도로 돌아가기'}
             </button>
           </div>
         </div>

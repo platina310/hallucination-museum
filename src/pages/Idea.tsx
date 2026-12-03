@@ -121,7 +121,7 @@ export default function Idea() {
                 </div>
                 <div className="row">
                   <div className="k">구성</div>
-                  <div className="v">본관 방 3개, 별관 방 2개, 정문. 탈출에는 방 5개와 정문이 모두 필요</div>
+                  <div className="v">본관 방 3개와 정문으로 탈출. 탈출하면 별관 방 2개가 추가로 열림</div>
                 </div>
                 <div className="row">
                   <div className="k">플레이어</div>
@@ -458,7 +458,7 @@ export default function Idea() {
               </div>
               <h2>지금 바로 해 볼 수 있는 탈출</h2>
               <p>
-                방 다섯 개(본관 셋, 별관 둘)와 정문까지 플레이 가능. 지시의 방, 서가의 방, 온도의 방, 문지기의 방은 서버의 Gemini가
+                본관 방 셋과 정문, 탈출 뒤에 열리는 별관 방 둘까지 플레이 가능. 지시의 방, 서가의 방, 온도의 방, 문지기의 방은 서버의 Gemini가
                 답변. 서버가 쉬는 중이거나 한도를 넘으면 정해진 대본으로 답하고, 어느 쪽이 답했는지 화면에 표시
               </p>
             </div>
@@ -577,7 +577,7 @@ export default function Idea() {
                 <ul>
                   <li>입력, 로딩, 오류, 응답, 출처 표시. 빈 결과는 "근거 없음"으로 표시</li>
                   <li>화면 위쪽에 AI 서버 상태 표시. 연결됨, 깨우는 중, 쉬는 중</li>
-                  <li>방을 나올 때마다 단서가 하나씩 수첩에 기록. 정문 암호는 다섯 방의 단서를 모두 조합한 다섯 자리</li>
+                  <li>본관 방을 나올 때마다 단서가 하나씩 수첩에 기록. 정문 암호는 세 단서를 조합한 세 자리</li>
                 </ul>
               </div>
             </div>
