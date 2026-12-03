@@ -607,7 +607,7 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .figure .pop{transform-box:fill-box;transform-origin:50% 62%;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
 .figure.sweat,.figure.startled{animation:tremble .4s infinite}
 .talk-who{left:50%;bottom:12%;width:27%}
-.talk-desk{position:absolute;left:0;right:0;bottom:0;height:23.8%;z-index:1;background:url(/art/bg/talk-desk.webp) center/100% 100% no-repeat}
+.talk-desk{position:absolute;left:0;right:0;bottom:0;height:23.8%;z-index:1;background:url(/art/bg/talk-desk.webp) center bottom/auto 100% no-repeat}
 .talk-mood{z-index:2}
 .spot.guard{align-items:end}
 .spot.guard .figure{width:100%;height:100%}

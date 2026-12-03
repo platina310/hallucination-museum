@@ -207,10 +207,11 @@ GitHub 저장소의 Actions 탭에서 작업을 고르고 Run workflow를 누르
 
 | 요소 | 지금 | 이후 |
 |---|---|---|
-| 문지기 초상 | `src/components/Portrait.tsx`. 도 씨, 루미, 고 선생의 얼굴과 표정 10가지. 하드 모드(`src/game/mode.ts`)에서는 모순을 잡을 때마다 도 씨가 한 단계씩, 네 단계로 무섭게 변화. 환각의 방의 루미는 좀비가 아니라 달걀귀신으로, 라운드를 통과할 때마다 눈썹, 한쪽 눈 순서로 얼굴이 지워져 끝에는 입만 남음. 검수를 끝내면 그림(`src/components/Artwork.tsx`)에 피가 흘러내림. 서가의 방(`src/components/Archive.tsx`)은 고 선생 대신 방이 변해, 개관 기념 사진 속 세 사람이 한 명씩 사라지고 그만큼 검은 그림자가 통로에서 나와 다가옴 | 별관 두 방(온도의 방, 문지기의 방)과 정문에도 하드 모드 변화 적용 |
-| 전시 작품 | `src/components/Artwork.tsx`. 환각의 방 작품 3점을 코드로 그린 그림 | 유화, 수채 질감의 그림으로 교체 |
+| 문지기 그림 | `public/art/chars/`. 도 씨·루미·고 선생의 상반신 표정 그림을 ChatGPT Images 2.0으로 그려 배경을 지우고 표정끼리 위치를 맞춤(`src/components/Portrait.tsx`). 하드 모드 2·3단계는 전용 그림, 1단계는 색 보정. 환각의 방의 루미는 달걀귀신으로, 라운드를 통과할 때마다 얼굴빛이 바래고, 눈코가 지워져 입만 남고, 끝에는 얼굴이 매끈하게 지워짐. 서가의 방은 고 선생 대신 방이 변해, 개관 기념 사진 속 세 사람이 한 명씩 사라지고 그만큼 검은 그림자가 다가옴 | 별관 두 방(온도의 방, 문지기의 방)과 정문에도 하드 모드 변화 적용 |
+| 장면 배경 | `public/art/bg/`. 경비실·심문·자료실·로비·전시실·보존실·초소를 인트로와 같은 손그림으로. 기존 장면을 배치 참고 그림으로 넣어 물건 자리를 그대로 유지. 열린 서랍·문 상태·사진·문서·관장 화면처럼 바뀌는 것만 위에 겹침 | 없음 |
+| 전시 작품 | `public/art/works/`. 환각의 방 작품 3점(유화·수채·아크릴)을 원화로. 서명 옆 연도는 단서라 글자로 겹침 | 없음 |
 | 서가 | `src/components/Archive.tsx`. 자료실 장면과, 전달된 책과 잘린 책을 보여 주는 서가. 문서별 유사도 점수 표시 | 없음 |
-| 목소리 | 인트로 영상의 목소리는 ElevenLabs. 게임 안 답변 읽기(브라우저 기본 음성)는 기계적으로 들려 제거 | 게임 안에서도 문지기마다 다른 목소리 |
+| 목소리 | ElevenLabs. 인트로·엔딩 영상과, 게임 안 정해진 대사 27줄(도 씨 진술, 루미 설명, 고 선생 인사, 관장 AI 대사)을 배역별 목소리로(`public/voice/`, `src/game/voice.ts`). 서버·Gemini가 지은 답은 녹음 없음. 이용 흐름 표시줄의 단추로 끄기 | 서버 대본 답변도 녹음 |
 | 배경음·효과음 | Suno로 만든 배경음 7곡. 수장고 지도는 `empty-basement.mp3`, 방 다섯 개는 `public/audio/room1~5-*.mp3`, 정문은 `gate-threshold-of-exit-en.mp3`. 곡 전환은 `src/game/bgmPlayer.ts`. 효과음은 없음 | 방마다 다른 효과음 |
 
 소리는 끌 수 있고, 글만으로 모든 기능 사용 가능
@@ -230,9 +231,14 @@ GitHub 저장소의 Actions 탭에서 작업을 고르고 Run workflow를 누르
 | 무엇 | 파일 | 만든 도구 |
 |---|---|---|
 | 인트로 영상 | `public/video/intro.mp4` | v2: Claude가 스튜디오 MCP로 이미지(ChatGPT Images 2.0)·영상(Seedance 2.5)·목소리(ElevenLabs)를 호출하고 편집·검수. 배경음은 Suno 곡 Empty Basement (`studio/README.md`) |
+| 엔딩 영상 (27초) | `public/video/ending.mp4` | 정문이 열리고, 새벽 계단으로 나가고, 문지기 셋이 배웅. Seedance 2.5 컷 3개(720p), 대사 ElevenLabs, 음악은 정문 곡의 끝부분. 편집 `studio/edit/ending.py` |
+| 방 통과 영상 (4초 × 5) | `public/video/clear-1~5.mp4` | 손그림 배경과 표정 그림을 합성한 첫 장면을 Seedance 2.5로 움직임(480p, 소리 없음) |
+| 문지기 대사 27줄 | `public/voice/*.mp3` | ElevenLabs (Eleven v3 연기 지시). 받아쓰기로 전부 대본과 대조 |
 | 배경음 「Empty Basement」 | `public/audio/empty-basement.mp3` | Suno (Pro 요금제에서 내려받음) |
 | 방별 배경음 5곡 (The Ticking Room, The Gallery That Breathes, Dusty Archive, Cold Glass Warming, Mechanical Watchfulness)과 정문 배경음 (Threshold of Exit, 영어 가사를 붙인 커버판. 가사는 직접 작성) | `public/audio/room1~5-*.mp3`, `public/audio/gate-threshold-of-exit-en.mp3` | Suno (Pro 요금제에서 내려받음). 음량은 Empty Basement에 맞춤 |
 
 - 인트로는 처음 온 사람에게만 먼저 재생. 수장고 지도의 "인트로 다시 보기"로 다시 재생
+- 엔딩은 정문을 나선 뒤 결과 위에서 눌러 재생. 방 통과 영상은 소리 없이 저절로 재생, 움직임 줄이기 설정이면 마지막 장면만
+- 문지기 대사 목소리는 배경음 단추 옆 "목소리" 단추로 끄기. 목소리가 나오는 동안 배경음은 작게
 - 배경음은 첫 조작부터 재생. 이용 흐름 표시줄 옆 단추로 끄기
 - 방 세 개와 정문은 장면을 눌러 단서를 찾고, 아래쪽 대화창에서 캐묻거나 판정하는 방식. 형광등 깜빡임은 "깜빡임 끄기"로 끄기
