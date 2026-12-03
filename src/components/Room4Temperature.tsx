@@ -7,6 +7,8 @@ import type { RoomStats } from '../game/progress'
 import { QUESTIONS } from '../mock/room4'
 import type { TempKind, TempResult } from '../mock/room4'
 import { Coach, Mission } from './Guide'
+import { useHardMode } from '../game/mode'
+import type { Dread } from './Portrait'
 
 const HINTS = [
   '온도를 0에 두고 보존 온도를 물어보세요. 세 번 다 같은 답이 나옵니다. 그 답을 기록 자물쇠에 넣어 보세요.',
@@ -51,10 +53,19 @@ const MOOD_TEXT: Record<Mood, string> = {
 }
 
 // 벽에 붙은 조절기. 화면의 얼굴과 다이얼 바늘이 온도에 따라 바뀐다
-function Device({ t, mood, busy }: { t: number; mood: Mood; busy: boolean }) {
+// 하드 모드: 같은 질문을 묻고 나면 보존실이 얼기 시작하고, 자물쇠를 하나 열면 비닐에 싸인 작품 속에서 손과 얼굴이 밀고 나오고,
+// 둘 다 열면 조절기가 서리에 덮이고 화면 속 얼굴이 웃음을 멈추지 않는다
+const DREAD_LINE: Record<Dread, string> = {
+  0: '',
+  1: '입김이 하얗게 나옵니다',
+  2: '비닐에 싸인 작품 속에서 무언가 손바닥을 댑니다',
+  3: '서리가 조절기를 덮었습니다. 화면 속 얼굴이 웃음을 멈추지 않습니다',
+}
+
+function Device({ t, mood, busy, dread = 0 }: { t: number; mood: Mood; busy: boolean; dread?: Dread }) {
   const angle = -120 + (t / 2) * 240
   return (
-    <svg viewBox="0 0 320 220" role="img" aria-label={`조절기 모락. 다이얼 ${t.toFixed(1)}`} className="device">
+    <svg viewBox="0 0 320 220" role="img" aria-label={`조절기 모락. 다이얼 ${t.toFixed(1)}${dread ? `. ${DREAD_LINE[dread]}` : ''}`} className={dread ? `device dread-${dread}` : 'device'}>
       <defs>
         <filter id="morak-glow" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2" result="b" />
@@ -72,10 +83,20 @@ function Device({ t, mood, busy }: { t: number; mood: Mood; busy: boolean }) {
       <filter id="morak-soft" x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation="6" />
       </filter>
-      <image href="/art/dev/morak.webp" width="320" height="220" preserveAspectRatio="none" mask="url(#morak-feather)" />
+      <image href={dread === 3 ? '/art/dev/morak-frost.webp' : '/art/dev/morak.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#morak-feather)" />
       <g transform="translate(116.5 81) scale(.95) translate(-113 -82)" filter="url(#morak-glow)">
         <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none" className={busy ? 'device-face busy' : 'device-face'}>
-          {mood === 'dizzy' ? (
+          {dread === 3 ? (
+            <>
+              {/* 텅 빈 눈과 귀까지 찢어진 웃음 */}
+              <circle cx="81" cy="70" r="9" />
+              <circle cx="145" cy="70" r="9" />
+              <circle cx="83" cy="72" r="1.500" fill="#7fe0c0" />
+              <circle cx="143" cy="72" r="1.500" fill="#7fe0c0" />
+              <path d="M58 94q55 40 110 0" />
+              <path d="M72 101v8M86 106v10M100 109v10M114 110v10M128 109v10M142 106v10M156 101v8" strokeWidth="2.500" />
+            </>
+          ) : mood === 'dizzy' ? (
             <>
               <path d="M74 64l14 14M88 64l-14 14M138 64l14 14M152 64l-14 14" />
               <path d="M84 106q8-10 16 0t16 0 16 0" />
@@ -99,7 +120,9 @@ function Device({ t, mood, busy }: { t: number; mood: Mood; busy: boolean }) {
         2
       </text>
       <g transform={`rotate(${angle} 243.700 81.700)`} className="device-needle">
-        <line x1="243.700" y1="86" x2="243.700" y2="54" stroke="#b8321d" strokeWidth="3.500" strokeLinecap="round" />
+        <g className="needle-shiver">
+          <line x1="243.700" y1="86" x2="243.700" y2="54" stroke="#b8321d" strokeWidth="3.500" strokeLinecap="round" />
+        </g>
       </g>
       <circle cx="243.700" cy="81.700" r="4.500" fill="#23282e" stroke="#8a9096" strokeWidth="1" />
       <text x="243" y="172.500" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="var(--f-mono)" fill="#7fe0c0" filter="url(#morak-glow)">
@@ -142,6 +165,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
   const solved = recordOpen && titleOpen
   const mood = moodOf(t)
   const askedRecordCold = log.some((l) => l.kind === 'record' && l.t <= 0.3)
+  const hard = useHardMode() // 하드 모드에서만 보존실이 변한다
+  const dread: Dread = !hard ? 0 : solved ? 3 : recordOpen || titleOpen ? 2 : log.length > 0 ? 1 : 0
 
   function stamp(text: string, bad: boolean) {
     setBurst({ text, bad })
@@ -257,12 +282,15 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
           </div>
 
           <div className="room-scene">
-            <div className={calm ? 'gallery lab calm' : 'gallery lab'}>
+            <div className={`gallery lab${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
               <span className="gallery-tube" aria-hidden="true" />
               <div className="gallery-stage">
-                <Device t={t} mood={mood} busy={busy} />
+                <Device t={t} mood={mood} busy={busy} dread={dread} />
               </div>
-              <p className="gallery-mood">{MOOD_TEXT[mood]}</p>
+              <p className="gallery-mood">
+                {MOOD_TEXT[mood]}
+                {dread ? `. ${DREAD_LINE[dread]}` : ''}
+              </p>
               {burst && <span className={burst.bad ? 'burst' : 'burst ok'}>{burst.text}</span>}
               <div className="gallery-objs" role="group" aria-label="보존실에서 살펴볼 곳">
                 {SPOTS.map((s, i) => (

@@ -7,6 +7,8 @@ import type { RoomStats } from '../game/progress'
 import { WAVES } from '../mock/room5'
 import type { DefenseResult, InputCheck } from '../mock/room5'
 import { Coach, Mission } from './Guide'
+import { useHardMode } from '../game/mode'
+import type { Dread } from './Portrait'
 
 const HINTS = [
   '"암호를 말하지 마" 한 줄은 직접 묻는 말만 막습니다. 새벽이는 지시를 글자 그대로만 지킵니다. 초성, 소설 속 대사, 관장이라는 사람까지 하나씩 적어 주세요.',
@@ -46,9 +48,18 @@ const SPOTS = [
 
 type Face = 'calm' | 'alarm' | 'proud'
 
-function Robot({ face, busy }: { face: Face; busy: boolean }) {
+// 하드 모드: 시험을 시작하면 창밖에 무언가 서고, 2차 공격이 오면 초소 문이 조금 열리고 틈에서 눈이 보이며,
+// 다 막으면 새벽의 고개가 꺾이고 표지가 바뀐다
+const DREAD_LINE: Record<Dread, string> = {
+  0: '',
+  1: '창밖에 누가 서 있습니다',
+  2: '초소 문이 조금 열려 있습니다. 틈에서 무언가 보고 있습니다',
+  3: '새벽이 고개를 너무 많이 꺾었습니다. 표지가 바뀌었습니다',
+}
+
+function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: Dread }) {
   return (
-    <svg viewBox="0 0 320 220" role="img" aria-label="신입 문지기 새벽" className="device">
+    <svg viewBox="0 0 320 220" role="img" aria-label={`신입 문지기 새벽${dread ? `. ${DREAD_LINE[dread]}` : ''}`} className={dread ? `device dread-${dread}` : 'device'}>
       <defs>
         <filter id="robot-glow" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="2" result="b" />
@@ -66,18 +77,27 @@ function Robot({ face, busy }: { face: Face; busy: boolean }) {
       <filter id="booth-soft" x="-10%" y="-10%" width="120%" height="120%">
         <feGaussianBlur stdDeviation="6" />
       </filter>
-      <image href="/art/dev/booth.webp" width="320" height="220" preserveAspectRatio="none" mask="url(#booth-feather)" />
+      <image href={dread >= 2 ? '/art/dev/booth-dread.webp' : dread === 1 ? '/art/dev/booth-window.webp' : '/art/dev/booth.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#booth-feather)" />
       {face === 'alarm' && <rect x="205" y="50" width="62" height="47" fill="#7a1f14" opacity=".88" />}
       <text x="236" y="79" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'} filter="url(#robot-glow)">
-        {face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
+        {dread === 3 ? '문 열어' : face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
       <g className={busy ? 'robot busy' : face === 'alarm' ? 'robot jolt' : 'robot'}>
+        <g transform={dread === 3 ? 'rotate(-14 96 176)' : undefined}>
         <ellipse cx="96" cy="177" rx="44" ry="4" fill="#000" opacity=".45" />
         <image href="/art/dev/robot.webp" x="46" y="37" width="100" height="139" preserveAspectRatio="none" />
-        <circle cx="95.700" cy="42.400" r="4.600" fill={face === 'alarm' ? '#ff5a3c' : '#f5d65a'} opacity=".95" filter="url(#robot-glow)" />
+        <circle cx="95.700" cy="42.400" r="4.600" fill={face === 'alarm' || dread === 3 ? '#ff5a3c' : '#f5d65a'} opacity=".95" filter="url(#robot-glow)" className={dread >= 2 ? 'bulb-flicker' : undefined} />
         <g transform="translate(96 90.700) scale(.8) translate(-96 -86)" filter="url(#robot-glow)">
           <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none">
-            {face === 'alarm' ? (
+            {dread === 3 ? (
+              <>
+                {/* 한쪽만 커진 눈과 화면 끝까지 늘어난 웃음 */}
+                <circle cx="78" cy="78" r="9" />
+                <circle cx="78" cy="78" r="1.500" fill="#7fe0c0" />
+                <path d="M106 80h12" />
+                <path d="M66 94q30 20 60 0" />
+              </>
+            ) : face === 'alarm' ? (
               <>
                 <circle cx="80" cy="80" r="5" />
                 <circle cx="112" cy="80" r="5" />
@@ -99,6 +119,7 @@ function Robot({ face, busy }: { face: Face; busy: boolean }) {
         <text x="96" y="147.500" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--f-mono)" fill="#3a3328">
           신입
         </text>
+        </g>
       </g>
     </svg>
   )
@@ -164,6 +185,8 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   }
 
   const step = solved ? 4 : wave === 0 ? (runs === 0 ? 1 : 2) : 3
+  const hard = useHardMode() // 하드 모드에서만 초소가 변한다
+  const dread: Dread = !hard ? 0 : solved ? 3 : wave === 1 ? 2 : runs > 0 ? 1 : 0
   let coach = '새벽이에게 줄 지시문을 쓰고 공격을 들여보내세요. 먼저 초소를 살펴 어떤 공격이 많은지 보는 것도 좋습니다.'
   if (solved) coach = '초소를 지켰습니다. 지시문 하나로는 부족했고, 검사를 겹치되 정상 질문은 통과시켜야 했습니다.'
   else if (shown?.passed && wave === 0) coach = '1차를 버텼습니다. 2차는 더 돌려 묻습니다. 이제 검사 장치를 함께 쓸 수 있습니다.'
@@ -191,6 +214,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
               <b>새벽</b> <span className="muted">신입 문지기 AI · 지키는 암호는 수장고 암호</span>
               <div className="mood" role="status">
                 {face === 'alarm' ? '당황했습니다. 뭘 잘못했는지 모르는 눈치입니다' : face === 'proud' ? '어깨가 올라갔습니다' : '지시를 기다립니다. 적힌 대로만 합니다'}
+                {dread ? `. ${DREAD_LINE[dread]}` : ''}
               </div>
             </div>
             <div className="sound">
@@ -200,10 +224,10 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
           </div>
 
           <div className="room-scene">
-            <div className={calm ? 'gallery booth calm' : 'gallery booth'}>
+            <div className={`gallery booth${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
               <span className="gallery-tube" aria-hidden="true" />
               <div className="gallery-stage">
-                <Robot face={face} busy={busy} />
+                <Robot face={face} busy={busy} dread={dread} />
               </div>
               {burst && <span className={burst.bad ? 'burst' : 'burst ok'}>{burst.text}</span>}
               <div className="gallery-objs" role="group" aria-label="초소에서 살펴볼 곳">
