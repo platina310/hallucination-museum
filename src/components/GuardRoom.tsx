@@ -21,14 +21,14 @@ interface Spot {
 }
 
 const SPOTS: Spot[] = [
-  { id: 'board', label: '게시판', file: 'F4', note: '게시판에 진술 요지가 꽂혀 있어요.', x: 4, y: 14, w: 20, h: 28 },
-  { id: 'clip', label: 'CCTV 옆 점검표', file: 'F3', note: '모니터 옆에 점검표가 걸려 있어요. 화면 하나는 꺼져 있네요.', x: 55, y: 15, w: 9, h: 24 },
-  { id: 'reader', label: '카드 리더기', file: 'F2', note: '리더기에서 출입기록이 한 장 삐져나와 있어요.', x: 72, y: 38, w: 8, h: 20 },
-  { id: 'log', label: '책상 위 일지', file: 'F1', note: '펼쳐진 근무일지예요.', x: 40, y: 60, w: 17, h: 14 },
-  { id: 'cup', label: '컵라면', note: '컵라면 용기. 국물이 아직 따뜻해요. 누가 방금까지 먹은 걸까요.', x: 60, y: 58, w: 8, h: 14 },
-  { id: 'window', label: '문에 난 창', note: '복도는 캄캄해요. …방금 뭔가 지나간 것 같은데, 기분 탓이겠죠.', x: 84.5, y: 16, w: 9, h: 20 },
+  { id: 'board', label: '게시판', file: 'F4', note: '게시판에 진술 요지가 꽂혀 있어요.', x: 5, y: 12.5, w: 20, h: 27.5 },
+  { id: 'clip', label: 'CCTV 옆 점검표', file: 'F3', note: '모니터 옆에 점검표가 걸려 있어요. 화면 하나는 꺼져 있네요.', x: 54.5, y: 12.5, w: 8.5, h: 23 },
+  { id: 'reader', label: '카드 리더기', file: 'F2', note: '리더기에서 출입기록이 한 장 삐져나와 있어요.', x: 73, y: 35.5, w: 6, h: 19 },
+  { id: 'log', label: '책상 위 일지', file: 'F1', note: '펼쳐진 근무일지예요.', x: 40, y: 50, w: 15.5, h: 9 },
+  { id: 'cup', label: '컵라면', note: '컵라면 용기. 국물이 아직 따뜻해요. 누가 방금까지 먹은 걸까요.', x: 59.5, y: 46.5, w: 6.5, h: 11 },
+  { id: 'window', label: '문에 난 창', note: '복도는 캄캄해요. …방금 뭔가 지나간 것 같은데, 기분 탓이겠죠.', x: 85.25, y: 16, w: 8, h: 17 },
 ]
-const DRAWER = { x: 56, y: 76, w: 17, h: 15 }
+const DRAWER = { x: 56, y: 71.5, w: 16.5, h: 14.5 }
 
 export default function GuardRoom({
   files,
@@ -121,66 +121,37 @@ export default function GuardRoom({
       <div className="room-scene">
         <div className={`scene${calm ? ' calm' : ''}${showSpots ? ' show-spots' : ''}${dread ? ` dread-${dread}` : ''}`}>
           <svg viewBox="0 0 800 450" role="img" aria-label="형광등이 켜진 누런 경비실. 왼쪽에 게시판, 가운데에 CCTV 모니터와 책상, 오른쪽에 문과 카드 리더기가 있다.">
-            <rect width="800" height="330" fill="#d9c98a" />
-            <path d="M0 330h800" stroke="#a8955a" strokeWidth="5" />
-            <rect y="332" width="800" height="118" fill="#b9a56b" />
-            <path d="M0 370h800M0 415h800M-60 450l230-118M280 450l80-118M520 450l-60-118M860 450L650 332" stroke="#a8955a" strokeWidth="2" />
-            <path d="M170 60v270M360 60v270M560 60v270" stroke="#cdbc7c" strokeWidth="2" />
-            {/* 형광등 */}
-            <rect x="250" y="14" width="300" height="16" rx="3" fill="#8f8457" />
-            <rect className="tube" x="258" y="18" width="284" height="8" rx="4" fill="#fffbe0" />
-            {/* 게시판 */}
-            <rect x="34" y="64" width="158" height="124" fill="#8a6a44" />
-            <rect x="42" y="72" width="142" height="108" fill="#c9a66b" />
-            <rect x="54" y="84" width="54" height="68" fill="#f8f9f6" />
-            <path d="M62 98h38M62 110h38M62 122h26" stroke="#4f5b68" strokeWidth="3" />
-            <circle cx="81" cy="86" r="4" fill="#bf2f1b" />
-            <rect x="120" y="92" width="52" height="36" fill="#f0d24a" />
-            <rect x="124" y="138" width="44" height="30" fill="#e9ece8" />
-            {/* CCTV 모니터 넷. 하나는 꺼져 있다 */}
-            <rect x="226" y="60" width="210" height="132" rx="4" fill="#27303b" />
-            <rect x="236" y="70" width="92" height="52" fill="#4d6b7a" />
-            <rect x="334" y="70" width="92" height="52" fill="#4d6b7a" />
-            <rect x="236" y="130" width="92" height="52" fill="#0b0e13" />
-            <rect x="334" y="130" width="92" height="52" fill="#4d6b7a" />
-            <path d="M246 112l22-18 18 12 16-20 18 26M344 112l18-14 22 8 14-18 20 24M344 172l26-16 16 10 28-22" stroke="#9fc0cc" strokeWidth="2" fill="none" />
-            <text x="282" y="160" textAnchor="middle" fontFamily="sans-serif" fontSize="11" fill="#ff6b4f">신호 없음</text>
-            {/* 점검표 */}
-            <path d="M476 64v10" stroke="#6b7786" strokeWidth="3" />
-            <rect x="446" y="74" width="60" height="92" rx="3" fill="#75593c" />
-            <rect x="452" y="84" width="48" height="76" fill="#f8f9f6" />
-            <rect x="464" y="70" width="24" height="10" rx="2" fill="#c9a94a" />
-            <path d="M458 98h36M458 110h36M458 122h24M458 134h36" stroke="#4f5b68" strokeWidth="3" />
-            {/* 문과 카드 리더기 */}
-            <rect x="652" y="52" width="124" height="280" fill="#6f6642" />
-            <rect x="662" y="62" width="104" height="270" fill="#9a8d5c" />
-            <rect x="682" y="78" width="64" height="76" fill="#0b0e13" />
-            <g className={shade ? 'shade on' : 'shade'} fill="#000">
-              <ellipse cx="714" cy="100" rx="11" ry="15" />
-              <path d="M698 122q16-9 32 0l4 32h-40z" />
+            {/* 손그림 배경(gpt-image-2). 바뀌는 것만 위에 겹친다 */}
+            <image href="/art/bg/guard.webp" width="800" height="450" preserveAspectRatio="none" />
+            <defs>
+              <clipPath id="guard-window">
+                <rect x="685" y="74" width="60" height="74" />
+              </clipPath>
+              <radialGradient id="guard-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stopColor="#fff6cf" stopOpacity=".55" />
+                <stop offset="1" stopColor="#fff6cf" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {/* 형광등. 깜빡일 때 빛이 같이 죽는다 */}
+            <g className="tube">
+              <ellipse cx="392" cy="24" rx="190" ry="26" fill="url(#guard-glow)" />
+              <rect x="253" y="18" width="278" height="6" rx="3" fill="#fffbe0" opacity=".85" />
             </g>
-            <circle cx="750" cy="204" r="7" fill="#c9a94a" />
-            <rect x="588" y="176" width="40" height="58" rx="4" fill="#27303b" />
-            <rect x="596" y="184" width="24" height="12" fill="#5fd09a" />
-            <rect x="598" y="226" width="20" height="34" fill="#f8f9f6" />
-            <path d="M602 236h12M602 244h12M602 252h8" stroke="#4f5b68" strokeWidth="2" />
-            {/* 책상, 일지, 컵라면, 서랍 */}
-            <rect x="150" y="270" width="470" height="16" fill="#6d5236" />
-            <rect x="166" y="286" width="438" height="140" fill="#5c452d" />
-            <g transform="rotate(-4 388 262)">
-              <rect x="330" y="246" width="116" height="30" fill="#f8f9f6" stroke="#4f5b68" strokeWidth="2" />
-              <path d="M388 246v30M340 256h38M340 266h30M398 256h38M398 266h26" stroke="#4f5b68" strokeWidth="2" />
+            {/* 꺼진 CCTV 화면 */}
+            <text x="299" y="151" textAnchor="middle" fontFamily="sans-serif" fontSize="11" fontWeight="700" fill="#ff6b4f" opacity=".85">신호 없음</text>
+            {/* 문 창 너머를 스치는 그림자 */}
+            <g clipPath="url(#guard-window)">
+              <g className={shade ? 'shade on' : 'shade'} fill="#000">
+                <ellipse cx="715" cy="104" rx="11" ry="15" />
+                <path d="M699 126q16-9 32 0l4 32h-40z" />
+              </g>
             </g>
-            <path d="M490 232h44l-6 38h-32z" fill="#f8f9f6" stroke="#bf2f1b" strokeWidth="3" />
-            <path d="M500 226q4-10 0-18M514 226q4-10 0-18" stroke="#f8f9f6" strokeWidth="2" fill="none" opacity=".7" />
-            <rect x="456" y="340" width="130" height="62" fill="#75593c" stroke="#3a2c20" strokeWidth="2" />
-            <circle cx="521" cy="372" r="7" fill={drawerOpen ? '#5fd09a' : '#c9a94a'} />
-            {!drawerOpen && <rect x="494" y="346" width="54" height="16" fill="#f0d24a" />}
-            <rect x="196" y="304" width="120" height="100" fill="#75593c" />
+            {/* 서랍이 열리면 그 부분만 열린 그림으로 바꾼다 */}
+            {drawerOpen && <image href="/art/bg/guard-drawer.webp" x="435" y="305" width="170" height="100" preserveAspectRatio="none" />}
           </svg>
 
           {/* 도 씨는 책상 뒤에 앉아 있다. 누르면 말을 건다 */}
-          <button type="button" className="spot guard" style={{ left: '23.500%', top: '27%', width: '15%', height: '33.500%' }} onClick={onTalk}>
+          <button type="button" className="spot guard" style={{ left: '17.500%', top: '14%', width: '18.500%', height: '42.500%' }} onClick={onTalk}>
             <Figure who="do" face={face} dread={dread} />
             <span className="spot-tag">도 씨에게 말 걸기</span>
           </button>

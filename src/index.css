@@ -569,11 +569,13 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .flow-row .flowbar{margin-bottom:0}
 .toggle.bgm{min-height:44px}
 /* 환각의 방: 전시실 수색과 한 건씩 검수 */
-.gallery{position:relative;background:#d9c98a;border-bottom:1px solid var(--rule);padding-top:22px;animation:hum 7s infinite;overflow:hidden}
+.gallery{position:relative;background:#b7a67a url(/art/bg/gallery.webp) center bottom/cover no-repeat;border-bottom:1px solid var(--rule);padding-top:22px;animation:hum 7s infinite;overflow:hidden}
 .gallery.calm{animation:none}
 .gallery::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.4) 100%)}
 .gallery-tube{position:absolute;left:30%;right:30%;top:7px;height:7px;border-radius:4px;background:#fffbe0;box-shadow:0 0 14px #fffbe0;animation:tube 7s infinite}
 .gallery.calm .gallery-tube{animation:none}
+/* 손그림 배경에는 형광등이 그려져 있어 따로 띄우지 않는다. 깜빡임은 방 전체의 밝기로 낸다 */
+.gallery .gallery-tube{display:none}
 .gallery .art-wall{background:transparent;border-bottom:0;position:relative;z-index:1}
 .gallery-objs{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 12px 14px}
 .obj{font:inherit;font-size:.82rem;font-weight:600;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:2px dashed #7a6a3a;background:rgba(248,249,246,.9);color:#18202b;cursor:pointer;border-radius:4px}
@@ -604,12 +606,12 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .figure{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
 .figure .pop{transform-box:fill-box;transform-origin:50% 62%;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
 .figure.sweat,.figure.startled{animation:tremble .4s infinite}
-.talk-who{left:50%;bottom:19%;width:27%}
-.talk-desk{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:1;background:#5c452d;border-top:10px solid #6d5236}
+.talk-who{left:50%;bottom:12%;width:27%}
+.talk-desk{position:absolute;left:0;right:0;bottom:0;height:23.8%;z-index:1;background:url(/art/bg/talk-desk.webp) center/100% 100% no-repeat}
 .talk-mood{z-index:2}
 .spot.guard{align-items:end}
 .spot.guard .figure{width:100%;height:100%}
-@media (max-width:640px){.talk-who{width:36%;bottom:17%}.talk-desk{border-top-width:6px}}
+@media (max-width:640px){.talk-who{width:36%;bottom:10%}}
 /* 환각의 방: 그림 옆에 선 루미 */
 .gallery{--ink:#18202b;--ink-soft:#4f5b68;--sheet:#f8f9f6;--paper:#e9ece8;--rule:#c2c9cc;--seal:#bf2f1b;--mark:#f0d24a}
 .gallery-stage{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:0 6px;padding:0 10px}
@@ -723,9 +725,9 @@ table.fit{min-width:0;width:100%}
 }
 
 /* ── 방 4 온도의 방, 방 5 문지기의 방 ── */
-.gallery.lab{background:#b9cbd3}
-.gallery.booth{background:#3a4654}
-.gallery.booth .gallery-mood{color:#f8f9f6}
+.gallery.lab{background:#5d7480 url(/art/bg/lab.webp) center bottom/cover no-repeat}
+.gallery.booth{background:#2a323c url(/art/bg/booth.webp) center bottom/cover no-repeat}
+.gallery.booth .gallery-mood,.gallery.lab .gallery-mood{color:#f8f9f6;text-shadow:0 1px 3px #000}
 .device{width:min(100%,360px);height:auto;display:block;margin:0 auto 6px;position:relative;z-index:1}
 .device-needle{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .device-face.busy,.robot.busy{animation:blink 1s infinite}
@@ -923,3 +925,19 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   font-size: 0.82rem;
   line-height: 1.5;
 }
+/* 문지기 그림 (인트로와 같은 화풍의 그림). 동그란 초상은 얼굴만, 상반신은 그림 전체를 쓴다 */
+.portrait.art{position:relative;display:block;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f4efe2,#d9d2bf);box-shadow:inset 0 0 0 1.5px var(--rule)}
+.portrait.art img{position:absolute;max-width:none;width:280%;left:-90%;top:-4%;display:block;pointer-events:none;user-select:none}
+.portrait.art.lumi img{top:-1%}
+.portrait.art .pop,.figure.art .pop{transform-origin:50% 30%;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.figure.art{position:relative;display:block;aspect-ratio:200/238;width:100%;height:auto}
+.figure.art .dread-head{display:block;width:100%;height:100%;transform-origin:50% 92%}
+.figure.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;user-select:none}
+.spot.guard .figure.art{height:100%;width:auto;max-width:100%}
+/* 하드 모드 1단계: 평소 그림의 색을 죽여 창백하게. 2·3단계는 따로 그린 그림을 쓰고 색을 조금 더 죽인다 */
+.figure.art.dread-1 img,.portrait.art.dread-1 img{filter:saturate(.62) brightness(.95) hue-rotate(-10deg)}
+.figure.art.egg.dread-1 img,.portrait.art.egg.dread-1 img{filter:saturate(.6) brightness(1.06)}
+.figure.art.dread-2 img,.portrait.art.dread-2 img{filter:saturate(.8) brightness(.92)}
+.figure.art.dread-3 img,.portrait.art.dread-3 img{filter:saturate(.75) brightness(.86) contrast(1.08)}
+.figure.art.egg.dread-2 img,.figure.art.egg.dread-3 img,.portrait.art.egg.dread-2 img,.portrait.art.egg.dread-3 img{filter:none}
+@media (prefers-reduced-motion:reduce){.portrait.art .pop,.figure.art .pop{animation:none}}

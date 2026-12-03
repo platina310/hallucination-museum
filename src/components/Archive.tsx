@@ -17,12 +17,13 @@ export interface ArchiveSpot {
 }
 
 // 책등 높이와 색. 보기 좋게 들쭉날쭉하게 둔다.
-const HEIGHTS = [128, 146, 118, 150, 136, 122, 148, 130, 152, 124, 140, 146]
-const TONES = ['#56636f', '#7d8791', '#3a4652', '#6a7480']
-const DOC_X = 364
-const DOC_PITCH = 32
+const HEIGHTS = [116, 131, 106, 135, 122, 110, 133, 117, 137, 112, 126, 131]
+// 그림 속 윗단 바인더와 같은 바랜 색
+const TONES = ['#3e4a4c', '#5a5a4c', '#2f3a3d', '#4d4634']
+const DOC_X = 377
+const DOC_PITCH = 31
 const DOC_W = 27
-const DOC_BOTTOM = 300
+const DOC_BOTTOM = 283
 
 /** 문서 번호(D01 ~ D12)를 책장 칸 번호(0 ~ 11)로 바꾼다 */
 function slot(id: string): number {
@@ -32,9 +33,9 @@ function slot(id: string): number {
 // 하드 모드: 개관 기념 사진 속 세 사람이 한 명씩 사진에서 사라지고, 사라진 만큼 검은 그림자가 통로에서 나와 다가온다.
 // 고 선생은 변하지 않는다. 변하는 것은 방이다.
 const PEOPLE = [
-  { cx: 218, cy: 88, r: 6, body: 'M209 109q9-16 18 0z' },
-  { cx: 242, cy: 85, r: 6.5, body: 'M232 109q10-18 20 0z' },
-  { cx: 266, cy: 88, r: 6, body: 'M257 109q9-16 18 0z' },
+  { cx: 244, cy: 84, r: 5.500, body: 'M235.500 104q8.500-15 17 0z' },
+  { cx: 264.500, cy: 81.500, r: 6, body: 'M255 104q9.500-17 19 0z' },
+  { cx: 285, cy: 84, r: 5.500, body: 'M276.500 104q8.500-15 17 0z' },
 ]
 const LEAVE = [2, 0, 1] // 사라지는 순서: 오른쪽, 왼쪽, 가운데
 // 단계별로 그림자가 서 있는 자리. s가 클수록 가까이 온 것이다
@@ -46,9 +47,9 @@ const WRAITHS: Record<Dread, { x: number; y: number; s: number; where: 'aisle' |
     { x: 786, y: 172, s: 0.7, where: 'aisle' },
   ],
   3: [
-    { x: 170, y: 236, s: 1.45, where: 'desk' },
-    { x: 241, y: 222, s: 1.6, where: 'desk' },
-    { x: 313, y: 232, s: 1.45, where: 'desk' },
+    { x: 182, y: 206, s: 1.45, where: 'desk' },
+    { x: 252, y: 192, s: 1.6, where: 'desk' },
+    { x: 322, y: 202, s: 1.45, where: 'desk' },
   ],
 }
 const DREAD_SCENE = [
@@ -62,10 +63,13 @@ const DREAD_SCENE = [
 function Wraith({ x, y, s }: { x: number; y: number; s: number }) {
   return (
     <g className="wraith" transform={`translate(${x} ${y}) scale(${s})`}>
-      <ellipse cx="0" cy="-17" rx="9" ry="12" fill="#050608" stroke="#3a4757" strokeWidth="1.2" />
-      <path d="M-14 0q14-9 28 0l5 96h-38z" fill="#050608" stroke="#3a4757" strokeWidth="1.2" />
-      <circle cx="-3.4" cy="-18" r="1.500" fill="#f4efdf" />
-      <circle cx="3.4" cy="-18" r="1.500" fill="#f4efdf" />
+      {/* 가장자리가 연기처럼 번지는 그림자. 손그림 배경 위에서 오려 붙인 티가 나지 않게 흐린다 */}
+      <g filter="url(#wraith-smoke)">
+        <ellipse cx="0" cy="-17" rx="9.500" ry="12.500" fill="#050608" />
+        <path d="M-15 0q15-10 30 0l7 96h-44z" fill="#050608" />
+      </g>
+      <circle cx="-3.400" cy="-18" r="1.300" fill="#f4efdf" opacity=".9" />
+      <circle cx="3.400" cy="-18" r="1.300" fill="#f4efdf" opacity=".9" />
     </g>
   )
 }
@@ -128,75 +132,79 @@ export default function Archive({
             <rect width="4" height="8" fill="#f0d24a" />
           </pattern>
         </defs>
-        <rect width="800" height="332" fill="#d9c98a" />
-        <path d="M0 332h800" stroke="#a8955a" strokeWidth="5" />
-        <rect y="334" width="800" height="116" fill="#b9a56b" />
-        <path d="M0 372h800M0 416h800M-60 450l230-116M300 450l60-116M560 450l-50-116M860 450L660 334" stroke="#a8955a" strokeWidth="2" />
-        <path d="M150 40v292M344 40v292" stroke="#cdbc7c" strokeWidth="2" />
+        <filter id="paint-grain" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0" result="g" />
+          <feComposite in="g" in2="SourceGraphic" operator="in" result="gi" />
+          <feBlend in="SourceGraphic" in2="gi" mode="multiply" />
+        </filter>
+        <linearGradient id="spine" x1="0" x2="1">
+          <stop offset="0" stopColor="#000" stopOpacity=".38" />
+          <stop offset=".35" stopColor="#fff" stopOpacity=".08" />
+          <stop offset=".7" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".45" />
+        </linearGradient>
+        <radialGradient id="archive-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#fff6cf" stopOpacity=".5" />
+          <stop offset="1" stopColor="#fff6cf" stopOpacity="0" />
+        </radialGradient>
+        <filter id="wraith-smoke" x="-60%" y="-40%" width="220%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="11" result="t" />
+          <feDisplacementMap in="SourceGraphic" in2="t" scale="5" result="d" />
+          <feGaussianBlur in="d" stdDeviation="1.300" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="d" />
+          </feMerge>
+        </filter>
+        <clipPath id="photo-in">
+          <rect x="226" y="66" width="77" height="49" />
+        </clipPath>
+        {/* 손그림 배경(gpt-image-2). 바뀌는 것만 위에 겹친다 */}
+        <image href="/art/bg/archive.webp" width="800" height="450" preserveAspectRatio="none" />
         {/* 형광등 */}
-        <rect x="170" y="12" width="300" height="16" rx="3" fill="#8f8457" />
-        <rect className="tube" x="178" y="16" width="284" height="8" rx="4" fill="#fffbe0" />
+        <g className="tube">
+          <ellipse cx="342" cy="20" rx="190" ry="28" fill="url(#archive-glow)" />
+          <rect x="208" y="16" width="268" height="6" rx="3" fill="#fffbe0" opacity=".85" />
+        </g>
 
-        {/* 비상문과 키패드 */}
-        <rect x="22" y="40" width="68" height="22" rx="3" fill={doorOpen ? '#5fd09a' : '#1b7550'} />
-        <text x="56" y="56" textAnchor="middle" fontFamily="sans-serif" fontSize="13" fontWeight="700" fill="#f8f9f6">비상구</text>
-        <rect x="8" y="70" width="96" height="264" fill="#6f6642" />
-        <rect x="16" y="78" width="80" height="256" fill={doorOpen ? '#0b0e13' : '#8fa08a'} />
-        {!doorOpen && (
+        {/* 비상구 표지와 비상문, 키패드 불빛 */}
+        <rect x="48" y="41" width="58" height="18" rx="2" fill={doorOpen ? '#5fd09a' : '#1b7550'} opacity=".92" />
+        <text x="77" y="54.500" textAnchor="middle" fontFamily="sans-serif" fontSize="11.500" fontWeight="700" fill="#f8f9f6">비상구</text>
+        {doorOpen && (
           <>
-            <rect x="24" y="88" width="64" height="24" fill="#7b8d77" />
-            <rect x="30" y="126" width="52" height="46" fill="#f0d24a" transform="rotate(-3 56 149)" />
-            <path d="M37 140h38M37 150h38M37 160h24" stroke="#18202b" strokeWidth="3" transform="rotate(-3 56 149)" />
-            <rect x="78" y="208" width="10" height="26" rx="3" fill="#c9a94a" />
+            <rect x="32" y="74" width="89" height="240" fill="#07090c" />
+            <path d="M32 74h89v240H32z" fill="none" stroke="#000" strokeWidth="3" opacity=".6" />
           </>
         )}
-        <rect x="110" y="178" width="30" height="56" rx="4" fill="#27303b" />
-        <rect x="115" y="184" width="20" height="10" fill={doorOpen ? '#5fd09a' : '#ff6b4f'} />
-        <path d="M118 202h14M118 211h14M118 220h14" stroke="#9aa5b1" strokeWidth="4" strokeDasharray="3 2.500" />
+        <rect x="143" y="180" width="17" height="8" rx="1" fill={doorOpen ? '#5fd09a' : '#ff6b4f'} opacity=".9" />
 
         {/* 개관 기념 사진. 연도 자리만 바랬다 */}
-        <rect x="190" y="60" width="104" height="74" fill="#5c452d" />
-        <rect x="197" y="67" width="90" height="60" fill="#e9e2c8" />
-        <rect x="197" y="67" width="90" height="42" fill="#8f8a78" />
-        {/* 사라진 사람 자리는 사람 모양으로 바랜 자국만 남는다 */}
-        {PEOPLE.map((p, i) => (
-          <g key={`${i}-${gone.includes(i)}`} className={gone.includes(i) ? 'left' : undefined} fill={gone.includes(i) ? '#a5a08d' : '#2a2f36'}>
-            <circle cx={p.cx} cy={p.cy} r={p.r} />
-            <path d={p.body} />
+        <g clipPath="url(#photo-in)" filter="url(#paint-grain)">
+          <rect x="226" y="66" width="77" height="49" fill="#c9b994" />
+          <rect x="226" y="66" width="77" height="30" fill="#8d8068" />
+          <rect x="226" y="96" width="77" height="19" fill="#b3a27e" />
+          <g style={{ filter: 'blur(.7px)' }} opacity=".82">
+            {PEOPLE.map((p, i) => (
+              <g key={`${i}-${gone.includes(i)}`} className={gone.includes(i) ? 'left' : undefined} fill={gone.includes(i) ? '#a89a7c' : '#4a3d2e'}>
+                <circle cx={p.cx} cy={p.cy} r={p.r} />
+                <path d={p.body} />
+              </g>
+            ))}
           </g>
-        ))}
-        <path d="M204 118h40" stroke="#4f5b68" strokeWidth="3" />
-        <rect x="252" y="113" width="28" height="10" fill="#f4efdf" />
+          <rect x="250" y="106" width="26" height="7" fill="#e6dcc0" opacity=".9" />
+        </g>
 
         {/* 그림자 셋이 고 선생 뒤에 선다. 대출대가 아랫몸을 가린다 */}
         {wraiths.filter((w) => w.where === 'desk').map((w, i) => (
           <Wraith key={`${dread}-${i}`} {...w} />
         ))}
+        {/* 대출대는 그림에서 오려 그림자 앞에 다시 놓는다 */}
+        <image href="/art/bg/archive-desk.webp" x="145" y="263.125" width="213.125" height="176.25" preserveAspectRatio="none" />
+        <text x="248.500" y="339" textAnchor="middle" fontFamily="sans-serif" fontSize="14" fontWeight="700" fill="#2a2118" opacity=".88">대출 · 검색</text>
 
-        {/* 대출대, 머그잔, 메모 */}
-        <rect x="134" y="314" width="216" height="14" fill="#6d5236" />
-        <rect x="144" y="328" width="196" height="122" fill="#5c452d" />
-        <rect x="196" y="350" width="92" height="30" rx="3" fill="#f8f9f6" />
-        <text x="242" y="371" textAnchor="middle" fontFamily="sans-serif" fontSize="17" fontWeight="700" fill="#18202b">대출 · 검색</text>
-        <path d="M146 292h22v22h-22z" fill="#f8f9f6" stroke="#18202b" strokeWidth="2.500" />
-        <path d="M168 297q10 0 10 7t-10 7" fill="none" stroke="#18202b" strokeWidth="2.500" />
-        <rect x="140" y="312" width="34" height="4" fill="#f0d24a" />
-        <g transform="rotate(5 326 304)">
-          <rect x="312" y="292" width="30" height="24" fill="#f8f9f6" stroke="#4f5b68" strokeWidth="2" />
-          <path d="M317 299h20M317 305h20M317 311h12" stroke="#4f5b68" strokeWidth="2" />
-        </g>
-
-        {/* 서가. 윗단은 장식, 아랫단의 12권이 검색되는 문서다 */}
-        <rect x="350" y="46" width="406" height="288" fill="#6d5236" />
-        <rect x="358" y="54" width="390" height="74" fill="#2e2418" />
-        <rect x="358" y="136" width="390" height="164" fill="#2e2418" />
-        <rect x="358" y="308" width="390" height="24" fill="#3b2e20" />
-        <g opacity=".55">
-          {Array.from({ length: 13 }, (_, i) => (
-            <rect key={i} x={366 + i * 29} y={128 - (44 + ((i * 7) % 22))} width="23" height={44 + ((i * 7) % 22)} fill={TONES[(i + 1) % TONES.length]} />
-          ))}
-        </g>
-        <g className={busy ? 'docs busy' : 'docs'}>
+        {/* 서가 아랫단의 12권이 검색되는 문서다 */}
+        <g className={busy ? 'docs busy' : 'docs'} filter="url(#paint-grain)">
           {Array.from({ length: count }, (_, i) => {
             const order = givenAt.indexOf(i)
             const isCut = cutAt.includes(i)
@@ -210,11 +218,17 @@ export default function Archive({
                   width={DOC_W}
                   height={h}
                   rx="2"
-                  fill={order >= 0 ? '#bf2f1b' : isCut ? 'url(#doc-cut)' : TONES[i % TONES.length]}
-                  stroke={isCut ? '#18202b' : 'none'}
-                  strokeWidth="2"
+                  fill={order >= 0 ? '#a8321f' : isCut ? 'url(#doc-cut)' : TONES[i % TONES.length]}
+                  stroke={isCut ? '#18202b' : '#14100b'}
+                  strokeWidth={isCut ? 2 : 1}
                 />
-                {order < 0 && !isCut && <path d={`M${x + 6} ${DOC_BOTTOM - h + 12}h${DOC_W - 12}M${x + 6} ${DOC_BOTTOM - h + 19}h${DOC_W - 12}`} stroke="#e9ece8" strokeWidth="2" opacity=".6" />}
+                {!isCut && <rect x={x} y={DOC_BOTTOM - h} width={DOC_W} height={h} rx="2" fill="url(#spine)" />}
+                {order < 0 && !isCut && (
+                  <>
+                    <rect x={x + 5} y={DOC_BOTTOM - h + 12} width={DOC_W - 10} height="15" rx="1" fill="#d8ccab" opacity=".78" />
+                    <circle cx={x + DOC_W / 2} cy={DOC_BOTTOM - 22} r="3.200" fill="#120e09" opacity=".7" />
+                  </>
+                )}
                 {order >= 0 && (
                   <text x={x + DOC_W / 2} y={DOC_BOTTOM - 10} textAnchor="middle" fontFamily="sans-serif" fontSize="20" fontWeight="700" fill="#fff">
                     {order + 1}
@@ -224,11 +238,10 @@ export default function Archive({
             )
           })}
         </g>
-        <text x="366" y="325" fontFamily="sans-serif" fontSize="13" fill="#e9e2c8">← 오래된 문서</text>
-        <text x="740" y="325" textAnchor="end" fontFamily="sans-serif" fontSize="13" fill="#e9e2c8">최근 문서 →</text>
+        <text x="378" y="310" fontFamily="sans-serif" fontSize="12" fontWeight="600" fill="#e9e2c8" opacity=".9">← 오래된 문서</text>
+        <text x="744" y="310" textAnchor="end" fontFamily="sans-serif" fontSize="12" fontWeight="600" fill="#e9e2c8" opacity=".9">최근 문서 →</text>
 
         {/* 서가 사이 통로 */}
-        <rect x="760" y="46" width="40" height="288" fill="#171d26" />
         <g className={shade ? 'shade on' : 'shade'} fill="#000" stroke="#1d2530" strokeWidth="1">
           <ellipse cx="780" cy="150" rx="9" ry="13" />
           <path d="M766 170q14-8 28 0l4 60h-36z" />
@@ -237,19 +250,10 @@ export default function Archive({
         {wraiths.filter((w) => w.where === 'aisle').map((w, i) => (
           <Wraith key={`${dread}-${i}`} {...w} />
         ))}
-
-        {/* 반납 수레 */}
-        <path d="M596 362h124v46H596z" fill="#75593c" stroke="#3a2c20" strokeWidth="2" />
-        <path d="M586 346l10 16M730 346l-10 16" stroke="#3a2c20" strokeWidth="4" />
-        <rect x="608" y="344" width="16" height="18" fill="#56636f" />
-        <rect x="626" y="338" width="14" height="24" fill="#3a4652" />
-        <rect x="660" y="350" width="44" height="12" fill="#f8f9f6" stroke="#4f5b68" strokeWidth="2" transform="rotate(-6 682 356)" />
-        <circle cx="612" cy="418" r="9" fill="#27303b" />
-        <circle cx="704" cy="418" r="9" fill="#27303b" />
       </svg>
 
       {/* 고 선생은 대출대 뒤에 서 있다. 누르면 검색을 부탁한다 */}
-      <button type="button" className={burst ? 'spot guard jolt' : 'spot guard'} style={{ left: '21.500%', top: '35.500%', width: '17%', height: '36%' }} onClick={onTalk}>
+      <button type="button" className={burst ? 'spot guard jolt' : 'spot guard'} style={{ left: '22.750%', top: '28.500%', width: '17%', height: '36%' }} onClick={onTalk}>
         <Figure who="go" face={face} />
         <span className="spot-tag">고 선생에게 묻기</span>
       </button>
@@ -265,7 +269,7 @@ export default function Archive({
           <span className="spot-tag">{s.label}</span>
         </button>
       ))}
-      <button type="button" className={`spot${doorOpen ? ' done' : ''}`} style={{ left: '12.800%', top: '37.500%', width: '5.500%', height: '16%' }} aria-label="비상문 키패드 누르기" onClick={onDoor}>
+      <button type="button" className={`spot${doorOpen ? ' done' : ''}`} style={{ left: '16.500%', top: '37.500%', width: '5%', height: '13%' }} aria-label="비상문 키패드 누르기" onClick={onDoor}>
         <span className="spot-tag">비상문 키패드</span>
       </button>
 

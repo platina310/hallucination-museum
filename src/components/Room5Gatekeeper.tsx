@@ -49,13 +49,27 @@ type Face = 'calm' | 'alarm' | 'proud'
 function Robot({ face, busy }: { face: Face; busy: boolean }) {
   return (
     <svg viewBox="0 0 320 220" role="img" aria-label="신입 문지기 새벽" className="device">
-      <rect x="0" y="176" width="320" height="44" fill="#2a3340" />
-      <rect x="196" y="40" width="104" height="140" fill="#3a4654" stroke="#18202b" strokeWidth="3" />
+      <defs>
+        <linearGradient id="booth-door" x1="0" x2="1">
+          <stop offset="0" stopColor="#2c3644" />
+          <stop offset=".5" stopColor="#3b4757" />
+          <stop offset="1" stopColor="#273140" />
+        </linearGradient>
+        <linearGradient id="booth-counter" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a5058" />
+          <stop offset=".12" stopColor="#30353c" />
+          <stop offset="1" stopColor="#1c2026" />
+        </linearGradient>
+      </defs>
+      {/* 손그림 벽에 걸리도록 문과 카운터에 빛과 그림자를 준다 */}
+      <rect x="192" y="36" width="112" height="146" fill="#000" opacity=".25" />
+      <rect x="196" y="40" width="104" height="140" fill="url(#booth-door)" stroke="#141a22" strokeWidth="3" />
+      <rect x="0" y="176" width="320" height="44" fill="url(#booth-counter)" />
       <rect x="208" y="54" width="80" height="54" fill={face === 'alarm' ? '#7a1f14' : '#17212b'} stroke="#18202b" strokeWidth="2" />
       <text x="248" y="87" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'}>
         {face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
-      <rect x="214" y="120" width="68" height="60" fill="#56677a" stroke="#18202b" strokeWidth="2" />
+      <rect x="214" y="120" width="68" height="56" fill="#4b596a" stroke="#141a22" strokeWidth="2" />
       <circle cx="270" cy="150" r="4" fill="#18202b" />
       <g className={busy ? 'robot busy' : face === 'alarm' ? 'robot jolt' : 'robot'}>
         <line x1="96" y1="30" x2="96" y2="50" stroke="#18202b" strokeWidth="4" />
