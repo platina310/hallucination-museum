@@ -38,12 +38,17 @@ TITLE_LEN = 4.2
 
 # 대사: 파일, 시작(초), 꼬리표, 자막, 종류, 스피커 효과
 LINES = [
-    ("vo/end-ai.mp3", 0.9, "관장 AI", "최근 공지를 확인했습니다. 정문을 엽니다. …수고하셨습니다.", "ai", True),
+    ("vo/end-ai2.mp3", 0.9, "관장 AI", "최근 공지를 확인했습니다. 정문을 엽니다. 수고하셨습니다.", "ai", True),
     ("vo/end-me.mp3", 6.9, "나", "나왔다… 아침이야.", "me", False),
     ("vo/end-do.mp3", 11.2, "도 씨", "다음 점검원한테는, 암호 절대 안 알려 줄게요!", "npc", False),
     ("vo/end-rumi.mp3", 15.4, "루미", "출처는 꼭 열어 보고 믿으세요!", "npc", False),
     ("vo/end-go.mp3", 18.0, "고 선생", "좋은 문서를 주면, 좋은 답을 하지요. 조심히 가십시오.", "npc", False),
 ]
+
+
+# 대본에 말줄임표(…)를 넣으면 그 자리에 "허" 같은 숨소리가 녹음됨(첫 녹음 end-ai). 말줄임표 없이 다시 녹음하고
+# "엽니다"와 "수고하셨습니다" 사이의 쉼은 편집에서 0.6초 넣는다
+BEAT = {"vo/end-ai2.mp3": (3.35, 0.6)}
 
 
 def run(cmd):
@@ -54,6 +59,18 @@ def dur(p) -> float:
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
                        capture_output=True, text=True, check=True)
     return float(r.stdout.strip())
+
+
+def voice_file(vo: str) -> Path:
+    """쉼을 넣어야 하는 대사는 잘라서 무음을 끼운 파일을 만든다"""
+    if vo not in BEAT:
+        return A / vo
+    at, gap = BEAT[vo]
+    out = W / (Path(vo).stem + "-beat.wav")
+    run(["ffmpeg", "-v", "error", "-y", "-i", str(A / vo), "-filter_complex",
+         f"[0:a]asplit=2[a][b];[a]atrim=0:{at},asetpts=PTS-STARTPTS[x];[b]atrim={at},asetpts=PTS-STARTPTS[y];"
+         f"anullsrc=r=44100:cl=mono,atrim=0:{gap}[z];[x][z][y]concat=n=3:v=0:a=1[o]", "-map", "[o]", "-ar", "44100", "-ac", "1", str(out)])
+    return out
 
 
 def font(path, size):
@@ -174,7 +191,7 @@ def build():
     for i, (vo, at, tag, text, kind, _) in enumerate(LINES):
         p = W / f"dlg{i}.png"
         dialog(tag, text, kind).save(p)
-        end = at + dur(A / vo) + 0.5
+        end = at + dur(voice_file(vo)) + 0.5
         ovs.append((p, at, end))
     hp = W / "hud.png"
     hud().save(hp)
@@ -197,7 +214,7 @@ def build():
     cmd = ["ffmpeg", "-v", "error", "-y"]
     parts, vo_labels = [], []
     for i, (vo, at, *_rest) in enumerate(LINES):
-        cmd += ["-i", str(A / vo)]
+        cmd += ["-i", str(voice_file(vo))]
         fx = (PA + ",") if LINES[i][5] else ""
         parts.append(f"[{i}:a]{fx}loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,adelay={int(at * 1000)}:all=1[o{i}]")
         vo_labels.append(f"[o{i}]")
