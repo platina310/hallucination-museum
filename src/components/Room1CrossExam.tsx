@@ -494,7 +494,7 @@ export default function Room1CrossExam({
                   </svg>
                   {jolt && <span className="burst">모순!</span>}
                   <div className={jolt ? 'talk-who jolt' : 'talk-who'}>
-                    <Figure who="do" face={moodKey} dread={dread} />
+                    <Figure who="do" face={moodKey} dread={dread} pose="talk" />
                   </div>
                   <div className="talk-desk" aria-hidden="true" />
                   <p className="talk-mood">{mood}</p>

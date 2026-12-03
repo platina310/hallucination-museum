@@ -61,23 +61,28 @@ function pick(who: Who, face: Face): Face {
   return NEAR[face].find((f) => DRAWN[who].includes(f)) ?? 'calm'
 }
 
-function artOf(who: Who, face: Face, dread: Dread = 0): string {
-  if (dread >= 2 && who !== 'go') return `/art/chars/${who}-dread${dread}.webp`
-  return `/art/chars/${who}-${pick(who, face)}.webp`
+// 심문 자리의 도 씨는 팔짱을 낀 그림을 따로 그렸다. 서 있을 때와 같은 표정, 같은 하드 모드 단계로
+export type Pose = 'stand' | 'talk'
+
+function artOf(who: Who, face: Face, dread: Dread = 0, pose: Pose = 'stand'): string {
+  const set = pose === 'talk' && who === 'do' ? `${who}-talk` : who
+  if (dread >= 2 && who !== 'go') return `/art/chars/${set}-dread${dread}.webp`
+  return `/art/chars/${set}-${pick(who, face)}.webp`
 }
 
 // 표정이 바뀔 때 그림을 새로 받느라 깜빡이지 않게, 처음 그릴 때 그 인물의 그림을 미리 받아 둔다
-const warmed = new Set<Who>()
-function useWarm(who: Who) {
+const warmed = new Set<string>()
+function useWarm(who: Who, pose: Pose = 'stand') {
   useEffect(() => {
-    if (warmed.has(who)) return
-    warmed.add(who)
-    const names = [...DRAWN[who].map((f) => `${who}-${f}`), ...(who === 'go' ? [] : [`${who}-dread2`, `${who}-dread3`])]
+    const set = pose === 'talk' && who === 'do' ? `${who}-talk` : who
+    if (warmed.has(set)) return
+    warmed.add(set)
+    const names = [...DRAWN[who].map((f) => `${set}-${f}`), ...(who === 'go' ? [] : [`${set}-dread2`, `${set}-dread3`])]
     for (const n of names) {
       const img = new Image()
       img.src = `/art/chars/${n}.webp`
     }
-  }, [who])
+  }, [who, pose])
 }
 
 /** 변한 모습을 가리키는 클래스와 읽어 주는 말. 루미만 달걀귀신 쪽을 쓴다. */
@@ -101,9 +106,9 @@ export default function Portrait({ who, face, size, dread = 0 }: { who: Who; fac
 }
 
 /** 상반신 그림. 장면 안에 사람으로 세울 때 쓴다. 표정은 초상과 같다. */
-export function Figure({ who, face, dread = 0 }: { who: Who; face: Face; dread?: Dread }) {
-  useWarm(who)
-  const src = artOf(who, face, dread)
+export function Figure({ who, face, dread = 0, pose = 'stand' }: { who: Who; face: Face; dread?: Dread; pose?: Pose }) {
+  useWarm(who, pose)
+  const src = artOf(who, face, dread, pose)
   return (
     <span className={`figure art ${who} ${face}${dreadClass(who, dread)}`} role="img" aria-label={`${NAME[who]}, ${FACE_LABEL[face]}${dreadLabel(who, dread)}`}>
       {/* 단계가 오를수록 고개가 기울고 가끔 움찔한다 */}

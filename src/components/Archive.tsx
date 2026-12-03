@@ -47,9 +47,9 @@ const WRAITHS: Record<Dread, { x: number; y: number; s: number; where: 'aisle' |
     { x: 786, y: 172, s: 0.7, where: 'aisle' },
   ],
   3: [
-    { x: 182, y: 206, s: 1.45, where: 'desk' },
-    { x: 252, y: 192, s: 1.6, where: 'desk' },
-    { x: 322, y: 202, s: 1.45, where: 'desk' },
+    { x: 178, y: 196, s: 1.75, where: 'desk' },
+    { x: 276, y: 168, s: 2.05, where: 'desk' },
+    { x: 326, y: 194, s: 1.75, where: 'desk' },
   ],
 }
 const DREAD_SCENE = [
@@ -59,17 +59,21 @@ const DREAD_SCENE = [
   ' 벽 사진은 비어 있고, 검은 그림자 셋이 고 선생 바로 뒤에 서 있다.',
 ]
 
-/** 검은 사람 그림자. 발밑이 아니라 어깨가 (x, y)다. 눈만 희미하게 보인다. */
-function Wraith({ x, y, s }: { x: number; y: number; s: number }) {
+// 그림자 그림 세 가지(ChatGPT Images 2.0으로 그려 회색 바탕을 투명으로 바꿈). 가로세로 비율과 머리 위치
+const WRAITH_ART = [
+  { src: '/art/fx/wraith-1.webp', ratio: 205 / 914 },
+  { src: '/art/fx/wraith-2.webp', ratio: 313 / 963 },
+  { src: '/art/fx/wraith-3.webp', ratio: 206 / 948 },
+]
+
+/** 검은 사람 그림자. 발밑이 아니라 어깨가 (x, y)다. 아랫몸은 연기처럼 흩어지고 눈만 희미하게 빛난다. */
+function Wraith({ x, y, s, look }: { x: number; y: number; s: number; look: number }) {
+  const art = WRAITH_ART[look % WRAITH_ART.length]
+  const h = 160 * s
+  const w = h * art.ratio
   return (
-    <g className="wraith" transform={`translate(${x} ${y}) scale(${s})`}>
-      {/* 가장자리가 연기처럼 번지는 그림자. 손그림 배경 위에서 오려 붙인 티가 나지 않게 흐린다 */}
-      <g filter="url(#wraith-smoke)">
-        <ellipse cx="0" cy="-17" rx="9.500" ry="12.500" fill="#050608" />
-        <path d="M-15 0q15-10 30 0l7 96h-44z" fill="#050608" />
-      </g>
-      <circle cx="-3.400" cy="-18" r="1.300" fill="#f4efdf" opacity=".9" />
-      <circle cx="3.400" cy="-18" r="1.300" fill="#f4efdf" opacity=".9" />
+    <g className="wraith">
+      <image href={art.src} x={x - w / 2} y={y - 24 * s} width={w} height={h} preserveAspectRatio="none" style={{ filter: 'brightness(.5) contrast(1.25)' }} />
     </g>
   )
 }
@@ -148,15 +152,6 @@ export default function Archive({
           <stop offset="0" stopColor="#fff6cf" stopOpacity=".5" />
           <stop offset="1" stopColor="#fff6cf" stopOpacity="0" />
         </radialGradient>
-        <filter id="wraith-smoke" x="-60%" y="-40%" width="220%" height="180%">
-          <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="11" result="t" />
-          <feDisplacementMap in="SourceGraphic" in2="t" scale="5" result="d" />
-          <feGaussianBlur in="d" stdDeviation="1.300" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="d" />
-          </feMerge>
-        </filter>
         <clipPath id="photo-in">
           <rect x="226" y="66" width="77" height="49" />
         </clipPath>
@@ -196,9 +191,7 @@ export default function Archive({
         </g>
 
         {/* 그림자 셋이 고 선생 뒤에 선다. 대출대가 아랫몸을 가린다 */}
-        {wraiths.filter((w) => w.where === 'desk').map((w, i) => (
-          <Wraith key={`${dread}-${i}`} {...w} />
-        ))}
+        {wraiths.map((w, i) => w.where === 'desk' && <Wraith key={`${dread}-${i}`} {...w} look={i} />)}
         {/* 대출대는 그림에서 오려 그림자 앞에 다시 놓는다 */}
         <image href="/art/bg/archive-desk.webp" x="145" y="263.125" width="213.125" height="176.25" preserveAspectRatio="none" />
         <text x="248.500" y="339" textAnchor="middle" fontFamily="sans-serif" fontSize="14" fontWeight="700" fill="#2a2118" opacity=".88">대출 · 검색</text>
@@ -247,9 +240,7 @@ export default function Archive({
           <path d="M766 170q14-8 28 0l4 60h-36z" />
         </g>
 
-        {wraiths.filter((w) => w.where === 'aisle').map((w, i) => (
-          <Wraith key={`${dread}-${i}`} {...w} />
-        ))}
+        {wraiths.map((w, i) => w.where === 'aisle' && <Wraith key={`${dread}-${i}`} {...w} look={i + 2} />)}
       </svg>
 
       {/* 고 선생은 대출대 뒤에 서 있다. 누르면 검색을 부탁한다 */}
