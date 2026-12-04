@@ -52,7 +52,7 @@ const SPOTS: ArchiveSpot[] = [
     label: '머그잔',
     note: '식은 커피예요. 잔 밑에 쪽지가 깔려 있어요. "휴게실 간식 채워 둠." 고 선생도 간식은 먹나 봐요.',
     word: '휴게실',
-    x: 20.5,
+    x: 16.6,
     y: 58,
     w: 5,
     h: 7.5,
@@ -62,9 +62,9 @@ const SPOTS: ArchiveSpot[] = [
     label: '대출대 위 메모',
     note: `고 선생의 근무 수칙이에요. "찾아온 문서는 검색어와 가까운 순서로 줄 세워 앞의 ${TOP_K}건만 읽을 것. 나머지는 읽지 않음."`,
     memo: `고 선생은 검색어와 가까운 순서로 앞의 ${TOP_K}건만 읽는다. 나머지는 읽지 않는다.`,
-    x: 39.3,
+    x: 41.3,
     y: 58.5,
-    w: 5,
+    w: 4.2,
     h: 7,
   },
   {
@@ -387,8 +387,8 @@ export default function Room3Search({
       )}
 
       <div className="proto-body">
-        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
-        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} />
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="go" face={face} />

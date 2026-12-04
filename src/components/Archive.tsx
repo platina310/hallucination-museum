@@ -204,7 +204,7 @@ export default function Archive({
           {wraiths.map((w, i) => w.where === 'desk' && <Wraith key={`${dread}-${i}`} {...w} look={i} />)}
         </g>
         {/* 대출대는 그림에서 오려 그림자 앞에 다시 놓는다 */}
-        <image href="/art/bg/archive-desk.webp" x="145" y="263.125" width="213.125" height="176.25" preserveAspectRatio="none" />
+        <image href="/art/bg/archive-desk.webp" x="113.75" y="263.125" width="260.625" height="176.25" preserveAspectRatio="none" />
         <text x="248.500" y="339" textAnchor="middle" fontFamily="sans-serif" fontSize="14" fontWeight="700" fill="#2a2118" opacity=".88">대출 · 검색</text>
 
         {/* 아랫단이 비어 보이지 않게 그림의 윗단 바인더 줄과 선반 판을 오려 가운데 칸에 한 줄 더 놓는다 */}

@@ -16,45 +16,44 @@ type Drip = {
 const DRIPS: Record<1 | 2 | 3, Drip[]> = {
   // 두 칸 사이 경계선(오른쪽 칸 너비 300px)을 타고 흐르는 줄기는 x가 calc(...)이고, 칸이 위아래로 쌓이는 좁은 화면에서는 숨긴다
   1: [
-    { x: '4%', w: 8, len: '24px', ooze: 0 },
-    { x: '17%', w: 7, len: '16px', ooze: 3.2 },
-    { x: '33%', w: 8, len: '32px', ooze: 1.4 },
-    { x: '58%', w: 7, len: '20px', ooze: 2.4 },
-    { x: '74%', w: 9, len: '44px', ooze: 0.6 },
-    { x: '91%', w: 9, len: '36px', ooze: 1.1 },
+    { x: '6%', w: 8, len: '24px', ooze: 0 },
+    { x: '41%', w: 7, len: '18px', ooze: 2.4 },
+    { x: '88%', w: 9, len: '38px', ooze: 1.1 },
   ],
   2: [
-    { x: '3%', w: 9, len: '64px', ooze: 0, drop: 1.2, fall: 260 },
-    { x: '11%', w: 6, len: '24px', ooze: 3.1 },
-    { x: '24%', w: 7, len: '46px', ooze: 1.6 },
-    { x: '37%', w: 5, len: '20px', ooze: 4.2 },
-    { x: '49%', w: 10, len: '120px', ooze: 0.7, drop: 3.4, fall: 340 },
-    { x: '63%', w: 6, len: '34px', ooze: 2.2 },
-    { x: 'calc(100% - 300px)', w: 8, len: '150px', ooze: 1.9, drop: 5.6, fall: 300 },
-    { x: '86%', w: 6, len: '28px', ooze: 3.6 },
-    { x: '95%', w: 9, len: '82px', ooze: 0.4 },
+    { x: '4%', w: 9, len: '70px', ooze: 0, drop: 1.2, fall: 260 },
+    { x: '27%', w: 7, len: '36px', ooze: 1.6 },
+    { x: '52%', w: 10, len: '110px', ooze: 0.7, drop: 3.4, fall: 340 },
+    { x: 'calc(100% - 300px)', w: 8, len: '140px', ooze: 1.9 },
+    { x: '93%', w: 9, len: '76px', ooze: 0.4, drop: 5.6, fall: 300 },
   ],
   3: [
-    { x: '1.2%', w: 11, len: 'min(62%, 820px)', ooze: 0 },
-    { x: '5%', w: 7, len: '70px', ooze: 2.8, drop: 0.6, fall: 420 },
-    { x: '13%', w: 9, len: '118px', ooze: 1.4 },
-    { x: '19%', w: 5, len: '36px', ooze: 3.9 },
-    { x: '28%', w: 8, len: '96px', ooze: 0.9, drop: 2.6, fall: 380 },
-    { x: '36%', w: 6, len: '44px', ooze: 4.4 },
-    { x: '44%', w: 11, len: '150px', ooze: 1.8, drop: 4.1, fall: 360 },
-    { x: '52%', w: 6, len: '30px', ooze: 2.1 },
-    { x: '60%', w: 9, len: '120px', ooze: 0.3, drop: 6.2, fall: 400 },
-    { x: 'calc(100% - 302px)', w: 10, len: 'min(78%, 1100px)', ooze: 1.2 },
-    { x: '79%', w: 7, len: '60px', ooze: 3.3, drop: 1.9, fall: 330 },
-    { x: '87%', w: 9, len: '110px', ooze: 2.5 },
-    { x: '93%', w: 6, len: '40px', ooze: 0.8 },
-    { x: '98%', w: 10, len: 'min(48%, 640px)', ooze: 1.6, drop: 3.0, fall: 460 },
+    { x: '1.4%', w: 11, len: 'min(55%, 720px)', ooze: 0 },
+    { x: '14%', w: 9, len: '120px', ooze: 1.4, drop: 0.6, fall: 380 },
+    { x: '33%', w: 8, len: '70px', ooze: 0.9 },
+    { x: '47%', w: 12, len: '160px', ooze: 1.8, drop: 4.1, fall: 360 },
+    { x: 'calc(100% - 302px)', w: 10, len: 'min(70%, 980px)', ooze: 1.2 },
+    { x: '84%', w: 9, len: '110px', ooze: 2.5, drop: 1.9, fall: 330 },
+    { x: '97.5%', w: 10, len: 'min(42%, 560px)', ooze: 1.6 },
   ],
 }
 
+// 방을 풀고 난 뒤(하드 모드): 굵은 줄기가 화면 글자를 덮을 만큼 쏟아져 내린다
+const SOAK: Drip[] = [
+  { x: '1.2%', w: 30, len: 'min(80%, 1200px)', ooze: 0 },
+  { x: '11%', w: 40, len: 'min(48%, 700px)', ooze: 1.2, drop: 2.2, fall: 480 },
+  { x: '24%', w: 22, len: '220px', ooze: 2.6 },
+  { x: '37%', w: 44, len: 'min(60%, 900px)', ooze: 0.9 },
+  { x: '52%', w: 26, len: '300px', ooze: 0.2, drop: 1.1, fall: 460 },
+  { x: 'calc(100% - 300px)', w: 34, len: 'min(85%, 1300px)', ooze: 0.7 },
+  { x: '80%', w: 38, len: 'min(50%, 760px)', ooze: 1.1 },
+  { x: '91%', w: 20, len: '180px', ooze: 0.4, drop: 3.6, fall: 500 },
+  { x: '98.6%', w: 30, len: 'min(70%, 1000px)', ooze: 1.6 },
+]
+
 // 위쪽 테두리에 맺힌 핏방울. 겹친 동그라미가 끈적하게 엉겨 붙어 울퉁불퉁한 띠가 된다
-function rimBeads(level: 1 | 2 | 3): { x: number; r: number }[] {
-  const n = level === 1 ? 26 : level === 2 ? 44 : 60
+function rimBeads(level: 1 | 2 | 3 | 4): { x: number; r: number }[] {
+  const n = level === 1 ? 20 : level === 2 ? 32 : level === 3 ? 44 : 56
   const out: { x: number; r: number }[] = []
   let seed = 7 + level * 31
   const rnd = () => {
@@ -63,16 +62,20 @@ function rimBeads(level: 1 | 2 | 3): { x: number; r: number }[] {
   }
   for (let i = 0; i < n; i++) {
     const x = (i / n) * 100 + rnd() * (100 / n)
-    out.push({ x, r: (level === 1 ? 3 : level === 2 ? 4 : 5) + rnd() * (level * 2.4) })
+    out.push({ x, r: (level === 1 ? 4 : level === 2 ? 5 : level === 3 ? 7 : 11) + rnd() * (level * 2.8) })
   }
   return out
 }
 
-export default function RoomDread({ level, calm }: { level: Dread; calm: boolean }) {
+// 줄기 굵기 배율. 처음 그린 굵기는 너무 가늘다는 의견으로 키웠다
+const THICK = 1.45
+
+export default function RoomDread({ level, calm, soaked = false }: { level: Dread; calm: boolean; soaked?: boolean }) {
   if (!level) return null
-  const lv = level as 1 | 2 | 3
+  const lv = (soaked ? 4 : level) as 1 | 2 | 3 | 4
+  const drips = lv === 4 ? SOAK : DRIPS[lv].map((d) => ({ ...d, w: Math.round(d.w * THICK) }))
   return (
-    <div className={`room-dread lv-${lv}${calm ? ' still' : ''}`} aria-hidden="true">
+    <div className={`room-dread lv-${lv}${lv === 4 ? ' lv-3' : ''}${calm ? ' still' : ''}`} aria-hidden="true">
       <svg className="bd-defs" width="0" height="0" focusable="false">
         <defs>
           {/* 흐릿하게 번진 뒤 가장자리를 다시 세워, 줄기와 방울이 엉겨 붙은 액체처럼 보이게 한다 */}
@@ -105,19 +108,19 @@ export default function RoomDread({ level, calm }: { level: Dread; calm: boolean
             <i key={`b${i}`} className="bd-bead" style={{ left: `${b.x}%`, width: b.r * 2, height: b.r * 2, marginLeft: -b.r, top: -b.r * 0.5 }} />
           ))}
         </div>
-        {DRIPS[lv].map((d, i) => (
+        {drips.map((d, i) => (
           <i
             key={`d${i}`}
             className={d.x.startsWith('calc') ? 'bd-drip seam' : 'bd-drip'}
-            style={{ left: d.x, width: d.w, marginLeft: -d.w / 2, height: d.len, animationDelay: `${-d.ooze}s` }}
+            style={{ left: d.x, width: `calc(var(--k) * ${d.w}px)`, marginLeft: `calc(var(--k) * ${-d.w / 2}px)`, height: d.len, animationDelay: `${-d.ooze}s` }}
           >
             <b className="bd-stem" />
             {/* 긴 줄기는 중간에 한 번 뭉친다 */}
-            {i % 3 === 1 && <b className="bd-mid" style={{ width: d.w * 1.05, height: d.w * 1.6 }} />}
-            <b className="bd-tip" style={{ width: d.w * 1.3, height: d.w * 1.55 }} />
+            {i % 3 === 1 && <b className="bd-mid" style={{ width: `calc(var(--k) * ${d.w * 1.05}px)`, height: `calc(var(--k) * ${d.w * 1.6}px)` }} />}
+            <b className="bd-tip" style={{ width: `calc(var(--k) * ${d.w * 1.3}px)`, height: `calc(var(--k) * ${d.w * 1.55}px)` }} />
           </i>
         ))}
-        {DRIPS[lv]
+        {drips
           .filter((d) => d.drop !== undefined)
           .map((d, i) => (
             <i
@@ -127,7 +130,7 @@ export default function RoomDread({ level, calm }: { level: Dread; calm: boolean
             />
           ))}
       </div>
-      {lv === 3 && (
+      {lv >= 3 && (
         <svg className="bd-hand" viewBox="0 0 100 150" focusable="false">
           {/* 피 묻은 손바닥을 짚었다가 아래로 끌어내린 자국 */}
           <g filter="url(#bd-rough)" fill="#6d0907">

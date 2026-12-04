@@ -284,8 +284,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
       />
 
       <div className="proto-body cards-first">
-        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
-        <RoomDread level={dread} calm={calm} />
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={dread} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">

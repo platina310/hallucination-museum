@@ -19,6 +19,8 @@ import Bgm from './Bgm'
 import ClearClip from './ClearClip'
 import EndingVideo from './EndingVideo'
 import VoiceToggle from './VoiceToggle'
+import HardFinale from './HardFinale'
+import { useHardMode } from '../game/mode'
 import ModeSwitch from './ModeSwitch'
 import { setBgmPlace } from '../game/bgmPlayer'
 import Presenter from './Presenter'
@@ -281,6 +283,9 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   }
   const [runKey, setRunKey] = useState(0)
   const topRef = useRef<HTMLDivElement>(null)
+  const hard = useHardMode()
+  // 하드 모드에서 방을 풀면 통과 화면을 띄우기 전에 무서운 장면을 먼저 보여 준다(HardFinale). 그동안 통과 기록을 잠시 들고 있는다
+  const [finale, setFinale] = useState<RoomStats | null>(null)
 
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
@@ -360,11 +365,22 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   const nextId = wingIds.find((id) => id !== room.id && !progress.cleared.includes(id))
   const stars = starsOf(room.id, progress.stats[room.id])
 
-  function solved(stats: RoomStats) {
+  function finish(stats: RoomStats) {
     if (!room) return
     clearRoom(room.id, stats)
     track({ kind: 'clear', room: room.id, tries: stats.tries, hints: stats.hints, stars: starsOf(room.id, stats) })
     toTop()
+  }
+
+  function solved(stats: RoomStats) {
+    if (!room) return
+    if (!hard) {
+      finish(stats)
+      return
+    }
+    // 변한 방이 화면에 보이게 장면 쪽으로 옮긴 뒤 연출을 시작한다
+    topRef.current?.querySelector('.room-scene')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    setFinale(stats)
   }
 
   return (
@@ -434,6 +450,16 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
       {preAnswered && room.id === 3 && <Room3Search key={runKey} solvedBefore={false} demoControls={demoControls} onSolved={solved} />}
       {preAnswered && room.id === 4 && <Room4Temperature key={runKey} onSolved={solved} />}
       {preAnswered && room.id === 5 && <Room5Gatekeeper key={runKey} onSolved={solved} />}
+      {finale && (
+        <HardFinale
+          room={room.id}
+          onDone={() => {
+            const s = finale
+            setFinale(null)
+            finish(s)
+          }}
+        />
+      )}
     </div>
   )
 }
