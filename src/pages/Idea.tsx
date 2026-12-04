@@ -1,8 +1,8 @@
 // 팀 페이지. 5주차 아이디어 공유로 시작해 8주차 기말 발표까지 쓰는 발표 URL이 이 화면이다.
-// 제출 안내의 순서대로 주제, 대상 사용자와 문제, 데이터, AI 활용 계획을 요약하고 프로토타입으로 이어 준다.
+// 제출 안내의 순서대로 주제, 대상 사용자와 문제, 데이터, AI 활용 계획을 요약하고 게임으로 이어 준다.
 // 8주차까지 쌓아 가는 자세한 내용은 Detail.tsx(/detail)에 있다.
 import { Pill } from '../components/Marks'
-import { DATASETS, IDEA_URL, PROTOTYPE_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
+import { DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import { ATTACK_TYPES, CHECKED_ON, CLEANING, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
 import { ROOMS } from '../game/rooms'
@@ -24,12 +24,12 @@ export default function Idea() {
             <a href="#problem">사용자·문제</a>
             <a href="#data">데이터</a>
             <a href="#ai">AI 활용</a>
-            <a href="#prototype">프로토타입</a>
+            <a href="#play">게임</a>
             <a href="#trials">시행착오</a>
             <a href="#plan">일정</a>
             <a href="/stats">분석</a>
-            <a href="/prototype" className="nav-game">
-              프로토타입 열기
+            <a href="/game" className="nav-game">
+              게임 하기
             </a>
           </nav>
         </div>
@@ -49,8 +49,8 @@ export default function Idea() {
             </p>
             <p className="tagline">이 미술관의 AI들은 막힘 없이 말합니다. 전부 맞는 말은 아닙니다.</p>
             <div className="cta">
-              <a className="btn" href="/prototype">
-                프로토타입 열기
+              <a className="btn" href="/game">
+                게임 하기
               </a>
               <a className="btn ghost" href="/detail">
                 상세 자료
@@ -91,9 +91,9 @@ export default function Idea() {
               </div>
             </div>
             <div className="row">
-              <div className="k">프로토타입 URL</div>
+              <div className="k">게임 URL</div>
               <div className="v">
-                <a href={PROTOTYPE_URL}>{PROTOTYPE_URL}</a>
+                <a href={GAME_URL}>{GAME_URL}</a>
               </div>
             </div>
           </div>
@@ -450,11 +450,11 @@ export default function Idea() {
           </div>
         </section>
 
-        <section id="prototype">
+        <section id="play">
           <div className="wrap">
             <div className="sec-head">
               <div className="eyebrow step">
-                <b>05</b> UI 프로토타입
+                <b>05</b> 게임
               </div>
               <h2>지금 바로 해 볼 수 있는 탈출</h2>
               <p>
@@ -463,8 +463,8 @@ export default function Idea() {
               </p>
             </div>
             <div className="cta">
-              <a className="btn" href="/prototype">
-                프로토타입 열기
+              <a className="btn" href="/game">
+                게임 하기
               </a>
             </div>
 
@@ -573,7 +573,7 @@ export default function Idea() {
                 </ul>
               </div>
               <div className="card">
-                <h3>프로토타입에서 확인할 수 있는 상태</h3>
+                <h3>게임에서 확인할 수 있는 상태</h3>
                 <ul>
                   <li>입력, 로딩, 오류, 응답, 출처 표시. 빈 결과는 "근거 없음"으로 표시</li>
                   <li>화면 위쪽에 AI 서버 상태 표시. 연결됨, 깨우는 중, 쉬는 중</li>
@@ -658,7 +658,7 @@ export default function Idea() {
                     발표 URL: <a href={IDEA_URL}>{IDEA_URL}</a>
                   </li>
                   <li>
-                    프로토타입 URL: <a href={PROTOTYPE_URL}>{PROTOTYPE_URL}</a>
+                    게임 URL: <a href={GAME_URL}>{GAME_URL}</a>
                   </li>
                   <li>
                     GitHub 저장소: <a href={REPO_URL}>{REPO_URL}</a>
@@ -669,10 +669,10 @@ export default function Idea() {
                 </ul>
               </div>
               <div className="card">
-                <h3>기능을 줄여야 할 때의 순서</h3>
+                <h3>기능 우선순위와 결과</h3>
                 <ul>
-                  <li>여유가 있을 때만: 게임 안 문지기 목소리, 방마다 다른 효과음</li>
-                  <li>끝까지 지킬 것: 방 5개와 정문, 코드 판정, 로그, 퀴즈, 분석 페이지, 배포</li>
+                  <li>여유가 있을 때만 하기로 한 것: 게임 안 문지기 목소리는 정해진 대사 27줄 녹음 완료. 방마다 다른 효과음은 미적용</li>
+                  <li>끝까지 지킬 것: 본관 방 3개와 정문, 별관 방 2개, 코드 판정, 로그, 퀴즈, 분석 페이지, 배포. 모두 완료</li>
                 </ul>
               </div>
             </div>

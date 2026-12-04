@@ -240,8 +240,8 @@ export default function Stats() {
             <a href="#plays">플레이 기록</a>
             <a href="#source">출처</a>
             <a href="/">팀 페이지</a>
-            <a href="/prototype" className="nav-game">
-              프로토타입 열기
+            <a href="/game" className="nav-game">
+              게임 하기
             </a>
           </nav>
         </div>

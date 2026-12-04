@@ -1,11 +1,11 @@
-// 아이디어 공유, 프로토타입, 상세 자료 세 화면이 함께 쓰는 내용. 여기만 고치면 세 화면에 같이 반영된다.
+// 팀 페이지, 게임, 상세 자료 세 화면이 함께 쓰는 내용. 여기만 고치면 세 화면에 같이 반영된다.
 
 export type Status = 'ok' | 'plan' | 'need'
 
-// 5주차 LMS에 제출하는 주소 두 개와 발표 자료에 넣을 주소
+// 발표 자료에 넣을 주소. 5주차 LMS에는 프로토타입 URL로 /prototype을 냈고, 지금은 /game으로 이어진다
 export const SITE = 'https://hallucination-museum.vercel.app'
 export const IDEA_URL = SITE
-export const PROTOTYPE_URL = `${SITE}/prototype`
+export const GAME_URL = `${SITE}/game`
 export const REPO_URL = 'https://github.com/platina310/hallucination-museum'
 export const API_URL = 'https://hallucination-museum-api.onrender.com'
 export const SWAGGER_URL = `${API_URL}/docs`
@@ -62,7 +62,7 @@ export const SCHEDULE: { week: number; topic: string; done: string; todo: string
   {
     week: 7,
     topic: 'MCP와 품질 개선',
-    done: '품질 점검 7건(11월 27일): 응답 속도를 구간별로 다시 재고 깨어난 직후의 지연 수정, 별관 두 방을 실제 모델로 점검해 온도의 방 모델 교체와 판정 규칙 보강, 화면 코드에서 정답 분리, 보안 헤더와 한도 추가, MCP 시연 순서 정리',
+    done: '품질 점검 7건(11월 27일): 응답 속도를 구간별로 다시 재고 깨어난 직후의 지연 수정, 별관 두 방을 실제 모델로 점검해 온도의 방 모델 교체와 판정 규칙 보강, 화면 코드에서 정답 분리, 보안 헤더와 한도 추가, MCP 시연 순서 정리. 그림·영상·목소리 입히기(손그림 배경과 문지기 그림, 방 통과·엔딩 영상, 대사 녹음), 탈출은 본관 세 방과 정문·별관은 탈출 뒤 추가 방으로 분리, 하드 모드 기본과 핏물·마지막 장면 연출. 프로토타입에서 게임으로 전환(/game)',
     todo: '공개 플레이 기록으로 분석 페이지 채우기, 공개 플레이에서 나온 사용성 문제 수정, 유료 전환 비용 실측',
   },
   {
@@ -73,7 +73,7 @@ export const SCHEDULE: { week: number; topic: string; done: string; todo: string
   },
 ]
 
-// 사용자가 거치는 화면. 아이디어 공유 페이지의 표와 프로토타입 화면의 안내가 이 목록을 쓴다.
+// 사용자가 거치는 화면. 팀 페이지의 표와 게임 화면의 안내가 이 목록을 쓴다.
 export const SCREENS: { name: string; does: string; status: Status; statusText: string }[] = [
   { name: '수장고 지도', does: '본관 방 3개의 상태와 진행도를 보고 들어갈 방 선택. 세 방을 모두 통과하면 정문 등장. 탈출하면 별관 방 2개가 열림', status: 'ok', statusText: '구현' },
   { name: '입장 전 퀴즈', does: '그 방에서 배울 개념을 묻는 문제 하나에 응답', status: 'ok', statusText: '구현' },

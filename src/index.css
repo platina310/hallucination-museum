@@ -78,7 +78,7 @@ th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--rule);vertical
 thead th{border-top:0;border-bottom:1.5px solid var(--ink);font-size:.82rem;color:var(--ink-soft);font-weight:600;white-space:nowrap}
 td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* 프로토타입 */
+/* 게임 화면 */
 .proto{border:1.5px solid var(--ink);background:var(--sheet)}
 .proto-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1.5px solid var(--ink)}
 .proto-bar .ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.82rem;color:var(--ink-soft)}
@@ -458,7 +458,7 @@ td.nowrap{white-space:nowrap}
 .flowbar li + li::before{content:"→";position:absolute;left:-13px;color:var(--ink-soft);font-family:var(--f-mono);font-size:.72rem}
 .flowbar li.now{background:var(--ink);border-color:var(--ink);color:var(--sheet);font-weight:600}
 
-/* 프로토타입 화면 위쪽 안내 */
+/* 게임 화면 위쪽 안내 */
 .proto-guide{border:1px solid var(--rule);background:var(--sheet);padding:12px 14px;margin-bottom:16px;display:grid;gap:10px;font-size:.92rem}
 .proto-guide p b{font-weight:500;color:var(--seal);border:1px solid var(--seal);padding:1px 7px;border-radius:3px;margin-right:6px;white-space:nowrap}
 .proto-guide-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;justify-content:space-between}
@@ -832,7 +832,7 @@ table.fit{min-width:0;width:100%}
 /* ── 사용성 점검 (PC·모바일) ─────────────────────────────── */
 /* 한글은 낱말 가운데에서 줄이 바뀌지 않게 한다. 긴 주소 같은 것만 예외로 끊는다 */
 body{word-break:keep-all;overflow-wrap:anywhere}
-/* 방 안에서는 프로토타입 안내 상자를 접어 플레이 화면을 위로 올린다 */
+/* 방 안에서는 게임 안내 상자를 접어 플레이 화면을 위로 올린다 */
 .wrap:has(.room-head) .proto-guide{display:none}
 .room-head{scroll-margin-top:66px}
 /* 문지기 정보 줄은 낮게. 그림은 장면 안에 크게 있다 */

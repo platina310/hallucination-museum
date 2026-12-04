@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
 import Detail from './pages/Detail'
 import Idea from './pages/Idea'
-import Prototype from './pages/Prototype'
+import Game from './pages/Game'
 import Stats from './pages/Stats'
 
-// 주소로 화면을 고른다. LMS에 내는 주소는 앞의 두 개다.
-//   /            아이디어 공유 (발표 URL)
-//   /prototype   UI 프로토타입 (프로토타입 URL)
+// 주소로 화면을 고른다.
+//   /            팀 페이지 (발표 URL)
+//   /game        게임. 5주차에 프로토타입 URL로 낸 /prototype도 같은 화면으로 이어진다
 //   /detail      상세 자료
 //   /stats       분석 페이지
 // 화면 사이는 일반 링크로 이동한다. 통과한 방과 퀴즈 기록은 브라우저에 저장돼 있어 이동해도 이어진다.
-type Route = 'idea' | 'prototype' | 'detail' | 'stats'
+type Route = 'idea' | 'game' | 'detail' | 'stats'
 
 function routeOf(pathname: string): Route {
   const p = pathname.replace(/\/+$/, '')
-  if (p === '/prototype') return 'prototype'
+  if (p === '/game' || p === '/prototype') return 'game'
   if (p === '/detail') return 'detail'
   if (p === '/stats') return 'stats'
   return 'idea'
@@ -22,12 +22,12 @@ function routeOf(pathname: string): Route {
 
 const TITLES: Record<Route, string> = {
   idea: '환각 미술관 · 팀 페이지',
-  prototype: '환각 미술관 · UI 프로토타입',
+  game: '환각 미술관 · 게임',
   detail: '환각 미술관 · 상세 자료',
   stats: '환각 미술관 · 분석 페이지',
 }
 
-// 예전에 공유한 주소(끝에 #game)는 새 프로토타입 주소로 보낸다.
+// 예전에 공유한 주소(끝에 #game)는 게임 주소로 보낸다.
 function isLegacyGameLink() {
   return window.location.hash === '#game' && routeOf(window.location.pathname) === 'idea'
 }
@@ -43,11 +43,13 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (legacy) window.location.replace('/prototype')
+    if (legacy) window.location.replace('/game')
   }, [legacy])
 
   useEffect(() => {
     document.title = TITLES[route]
+    // 예전 주소(/prototype)로 들어오면 주소 표시줄만 /game으로 바꾼다
+    if (window.location.pathname.replace(/\/+$/, '') === '/prototype') window.history.replaceState(null, '', '/game' + window.location.search + window.location.hash)
   }, [route])
 
   // 다른 화면에서 "/detail#benchmark"처럼 구역까지 찍어 들어온 경우, 화면이 그려진 뒤 그 구역으로 내려간다.
@@ -57,7 +59,7 @@ export default function App() {
   }, [])
 
   if (legacy) return null
-  if (route === 'prototype') return <Prototype />
+  if (route === 'game') return <Game />
   if (route === 'detail') return <Detail />
   if (route === 'stats') return <Stats />
   return <Idea />
