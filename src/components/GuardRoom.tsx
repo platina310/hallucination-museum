@@ -150,8 +150,8 @@ export default function GuardRoom({
             {drawerOpen && <image href="/art/bg/guard-drawer.webp" x="435" y="305" width="170" height="100" preserveAspectRatio="none" />}
           </svg>
 
-          {/* 도 씨는 책상 뒤에 서 있다. 얼굴이 잘 보이게 크게 세우고, 책상 뒤 가장자리(56%) 아래는 잘라 책상에 가려진 것처럼 보인다. 누르면 말을 건다 */}
-          <button type="button" className="spot guard behind" style={{ left: '13.500%', top: '4%', width: '31%', height: '52%', ['--fig-h' as string]: '110%' }} onClick={onTalk}>
+          {/* 도 씨는 책상 뒤에 서 있다. 얼굴이 잘 보이게 크게 세우되 처음 키운 크기의 0.9배로 조금 줄이고, 책상 뒤 가장자리(56%) 아래는 잘라 책상에 가려진 것처럼 보인다. 누르면 말을 건다 */}
+          <button type="button" className="spot guard behind" style={{ left: '15%', top: '9%', width: '28%', height: '47%', ['--fig-h' as string]: '110%' }} onClick={onTalk}>
             <Figure who="do" face={face} dread={dread} />
             <span className="spot-tag">도 씨에게 말 걸기</span>
           </button>
