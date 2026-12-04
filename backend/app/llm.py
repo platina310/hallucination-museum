@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import re
+import time
 
 from . import config, perf
 
@@ -21,13 +22,27 @@ class LLMUnavailable(Exception):
 
 
 def _kind_of(e: Exception) -> str:
-    """모델 호출이 실패한 까닭: 시간 초과, 제공사의 분당·일일 한도, 그 밖의 오류"""
+    """모델 호출이 실패한 까닭: 시간 초과, 제공사의 한도, 제공사 붐빔(503), 제공사 서버 오류(5xx), 연결 실패, 키 문제, 그 밖의 오류"""
     name, text = type(e).__name__, str(e)
-    if "Timeout" in name or "timed out" in text.lower():
+    low = text.lower()
+    status = getattr(e, "status_code", None)
+    if "Timeout" in name or "timed out" in low:
         return "timeout"
-    if "RateLimit" in name or "429" in text or "RESOURCE_EXHAUSTED" in text:
+    if "RateLimit" in name or status == 429 or "429" in text or "RESOURCE_EXHAUSTED" in text:
         return "rate_limit"
+    if status == 503 or "503" in text or "UNAVAILABLE" in text or "overloaded" in low:
+        return "provider_busy"
+    if (isinstance(status, int) and status >= 500) or "InternalServerError" in name:
+        return "provider_error"
+    if "Connection" in name:
+        return "connection"
+    if status in (401, 403) or "PERMISSION_DENIED" in text or "API key" in text:
+        return "auth"
     return "llm_error"
+
+
+# 제공사가 잠깐 붐비거나 연결이 끊긴 경우는 한 번만 다시 시도한다(키·한도 문제는 다시 해도 같으므로 제외)
+_RETRY_KINDS = {"provider_busy", "provider_error", "connection"}
 
 
 _chat_client = None
@@ -102,22 +117,29 @@ def chat(
             extra["response_format"] = {"type": "json_object"}
         if timeout:
             extra["timeout"] = timeout
-        with perf.span("llm"):
-            resp = client.chat.completions.create(
-                model=model or config.LLM_MODEL,
-                messages=[
-                    {"role": "system", "content": system},
-                    *[m for q, a in (history or []) for m in ({"role": "user", "content": q}, {"role": "assistant", "content": a})],
-                    {"role": "user", "content": user},
-                ],
-                max_tokens=max_tokens,
-                temperature=temperature,
-                **extra,
-            )
+        messages = [
+            {"role": "system", "content": system},
+            *[m for q, a in (history or []) for m in ({"role": "user", "content": q}, {"role": "assistant", "content": a})],
+            {"role": "user", "content": user},
+        ]
+        for attempt in (0, 1):
+            try:
+                with perf.span("llm"):
+                    resp = client.chat.completions.create(
+                        model=model or config.LLM_MODEL, messages=messages, max_tokens=max_tokens, temperature=temperature, **extra
+                    )
+                break
+            except Exception as e:
+                if attempt == 0 and _kind_of(e) in _RETRY_KINDS:
+                    print(f"모델 호출 다시 시도: {type(e).__name__}: {str(e)[:120]}", flush=True)
+                    time.sleep(0.6)
+                    continue
+                raise
         text = (resp.choices[0].message.content or "").strip()
     except Exception as e:  # 한도 초과, 연결 실패, 잘못된 키를 모두 대본으로 넘기되, 까닭은 구분해 적는다
         kind = _kind_of(e)
         perf.why(kind)
+        print(f"모델 호출 실패({kind}): {type(e).__name__}: {str(e)[:200]}", flush=True)  # 까닭을 서버 기록에 남긴다
         raise LLMUnavailable(f"{type(e).__name__}: {str(e)[:200]}", kind) from e
     if text == "":
         perf.why("empty")

@@ -214,8 +214,9 @@ def answer(query: str, ids: tuple[str, ...]) -> tuple[str, tuple[str, ...], str,
                 _answers[(query, ids)] = (text.strip(), tuple(source_ids))
                 return text.strip(), tuple(source_ids), "gemini", ""
         except (llm.LLMUnavailable, ValueError) as e:
-            perf.why(getattr(e, "kind", "bad_json"))
-            problem = f"모델 오류: {type(e).__name__}"
+            kind = getattr(e, "kind", "bad_json")
+            perf.why(kind)
+            problem = f"model:{kind}"  # 화면은 "model:"로 시작하면 모델이 답하지 못한 것으로, 아니면 답을 검사에서 걸러 낸 것으로 안내한다
     s = scripted_answer(list(ids))
     return s["reply"], tuple(x["id"] for x in s["sources"]), "script", problem
 

@@ -127,6 +127,25 @@ function hasWord(q: string, w: string): boolean {
   return ` ${tidy(q)} `.includes(` ${w} `)
 }
 
+// 정해진 답으로 바꾼 까닭. 모델이 아예 답하지 못한 경우와, 모델의 답이 검사에 걸린 경우를 나눠 알린다
+const MODEL_FAIL: Record<string, string> = {
+  timeout: '답이 너무 늦어서',
+  rate_limit: '모델 제공사의 사용 한도에 걸려서',
+  provider_busy: '모델 제공사(Google)가 붐벼서',
+  provider_error: '모델 제공사(Google) 서버에 잠깐 문제가 생겨서',
+  connection: '모델 제공사와 연결이 끊겨서',
+  auth: '모델 사용 열쇠에 문제가 있어서',
+  empty: '모델이 빈 답을 돌려줘서',
+  bad_json: '모델의 답 형식이 틀려서',
+}
+function guardNote(guard: string): string {
+  if (guard.startsWith('model:')) {
+    const why = MODEL_FAIL[guard.slice(6)] ?? '모델 호출이 실패해서'
+    return `${why} 이번에는 고 선생 대신 정해진 답을 보여 드려요. 다시 물으면 모델이 답할 수 있어요.`
+  }
+  return `모델의 답을 코드가 걸러 냈어요(${guard}). 대신 정해진 답을 보여 드려요.`
+}
+
 export default function Room3Search({
   solvedBefore,
   demoControls = false,
@@ -562,7 +581,7 @@ export default function Room3Search({
                         )}
                         {shown.result.engine === 'gemini' && <span className="chip">Gemini가 답함 · 숫자와 근거는 코드가 검사</span>}
                       </p>
-                      {shown.result.guard && <p className="guard-note">모델의 답을 코드가 걸러 냈어요({shown.result.guard}). 대신 정해진 답을 보여 드려요.</p>}
+                      {shown.result.guard && <p className="guard-note">{guardNote(shown.result.guard)}</p>}
                     </>
                   )}
                 </>
