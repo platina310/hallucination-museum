@@ -261,8 +261,8 @@ export default function Archive({
         {wraiths.map((w, i) => w.where === 'aisle' && <Wraith key={`${dread}-${i}`} {...w} look={i + 2} />)}
       </svg>
 
-      {/* 고 선생은 대출대 뒤에 서 있다. 누르면 검색을 부탁한다 */}
-      <button type="button" className={burst ? 'spot guard jolt' : 'spot guard'} style={{ left: '22.750%', top: '28.500%', width: '17%', height: '36%' }} onClick={onTalk}>
+      {/* 고 선생은 대출대 뒤에 서 있다. 얼굴이 잘 보이게 크게 세우고, 대출대 뒤 가장자리(63%) 아래는 잘라 대출대에 가려진 것처럼 보인다. 누르면 검색을 부탁한다 */}
+      <button type="button" className={burst ? 'spot guard behind jolt' : 'spot guard behind'} style={{ left: '20%', top: '21.500%', width: '23%', height: '41.500%', ['--fig-h' as string]: '117%' }} onClick={onTalk}>
         <Figure who="go" face={face} />
         <span className="spot-tag">고 선생에게 묻기</span>
       </button>

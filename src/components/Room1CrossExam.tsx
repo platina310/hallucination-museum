@@ -15,6 +15,7 @@ import { Coach, Mission } from './Guide'
 import Portrait, { Figure } from './Portrait'
 import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
+import RoomDread from './RoomDread'
 
 const LEVEL = 1
 const NICKNAME = 'guest' // 닉네임 입력 화면은 6주차에 붙인다
@@ -445,6 +446,8 @@ export default function Room1CrossExam({
       )}
 
       <div className="proto-body">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="do" face={moodKey} dread={dread} />

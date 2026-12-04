@@ -17,6 +17,7 @@ import Portrait from './Portrait'
 import VoiceLine from './VoiceLine'
 import { GO_GREETING } from '../game/voice'
 import type { Dread, Face } from './Portrait'
+import RoomDread from './RoomDread'
 
 const MAX_DOOR = 5
 const MAX_QUERY = 40
@@ -386,6 +387,8 @@ export default function Room3Search({
       )}
 
       <div className="proto-body">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="go" face={face} />

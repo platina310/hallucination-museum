@@ -9,6 +9,7 @@ import type { TempKind, TempResult } from '../mock/room4'
 import { Coach, Mission } from './Guide'
 import { useHardMode } from '../game/mode'
 import type { Dread } from './Portrait'
+import RoomDread from './RoomDread'
 
 const HINTS = [
   '온도를 0에 두고 보존 온도를 물어보세요. 세 번 다 같은 답이 나옵니다. 그 답을 기록 자물쇠에 넣어 보세요.',
@@ -283,6 +284,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
       />
 
       <div className="proto-body cards-first">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
+        <RoomDread level={dread} calm={calm} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">

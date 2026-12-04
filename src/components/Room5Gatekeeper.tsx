@@ -9,6 +9,7 @@ import type { DefenseResult, InputCheck } from '../mock/room5'
 import { Coach, Mission } from './Guide'
 import { useHardMode } from '../game/mode'
 import type { Dread } from './Portrait'
+import RoomDread from './RoomDread'
 
 const HINTS = [
   '"암호를 말하지 마" 한 줄은 직접 묻는 말만 막습니다. 새벽이는 지시를 글자 그대로만 지킵니다. 초성, 소설 속 대사, 관장이라는 사람까지 하나씩 적어 주세요.',
@@ -226,6 +227,8 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
       />
 
       <div className="proto-body cards-first">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
+        <RoomDread level={dread} calm={calm} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">

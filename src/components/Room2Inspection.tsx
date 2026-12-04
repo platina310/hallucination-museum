@@ -10,6 +10,7 @@ import { Coach, Mission } from './Guide'
 import Portrait, { Figure } from './Portrait'
 import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
+import RoomDread from './RoomDread'
 
 const MAX_WARNINGS = 3
 
@@ -193,6 +194,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
       />
 
       <div className="proto-body cards-first">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="lumi" face={face} dread={dread} />
