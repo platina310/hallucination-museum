@@ -7,8 +7,8 @@ KAIST 디지털금융MBA 「금융빅데이터분석실습」 6조 팀 프로젝
 
 | 무엇 | 주소 | 내용 |
 |---|---|---|
-| 팀 페이지 (발표용) | https://hallucination-museum.vercel.app | 주제, 대상 사용자와 문제, 데이터와 실험 결과, AI 활용, 프로토타입 안내, 시행착오, 일정 |
-| 게임 | https://hallucination-museum.vercel.app/prototype | 본관 방 3개와 정문, 탈출 뒤에 열리는 별관 방 2개. 주요 화면 목록, 이용 흐름 표시줄 |
+| 팀 페이지 (발표용) | https://hallucination-museum.vercel.app | 주제, 대상 사용자와 문제, 데이터와 실험 결과, AI 활용, 게임 안내, 시행착오, 일정 |
+| 게임 | https://hallucination-museum.vercel.app/game | 본관 방 3개와 정문, 탈출 뒤에 열리는 별관 방 2개. 주요 화면 목록, 이용 흐름 표시줄 |
 | 분석 페이지 | https://hallucination-museum.vercel.app/stats | 공격 수법 분포, 조건별 유출, 방별 통과와 퀴즈 정답률 변화 |
 | 상세 자료 | https://hallucination-museum.vercel.app/detail | 벤치마킹, 사용성 개선 기록, 시스템 설계, 강의 조건 대조표 |
 | 서버 API 문서 | https://hallucination-museum-api.onrender.com/docs | FastAPI가 만든 주소 목록 |
@@ -18,8 +18,8 @@ KAIST 디지털금융MBA 「금융빅데이터분석실습」 6조 팀 프로젝
 - 모든 주소가 로그인 없이 열림
 - 환각의 방을 뺀 네 방은 서버의 Gemini가 답변. 서버가 쉬는 중이거나 한도를 넘으면 `src/script/`의 정해진 대본으로 답변
 - 온도의 방만 Gemini 3.1 Flash-Lite 사용. 다른 방의 3.5 Flash-Lite는 temperature 값을 무시하기 때문 (2026-11-27 측정, `data/perf/temperature_models-1127.md`). 네 번 물어 먼저 온 세 답을 쓰고, 4초 안에 모이지 않으면 대본으로 답변
-- 예전 주소(끝에 `#game`)는 `/prototype`으로 이동
-- 주소별 화면 연결은 `vercel.json`의 rewrites 담당. 지우면 `/prototype`이 열리지 않음
+- 예전 주소(끝에 `#game`)와 5주차에 낸 `/prototype`은 `/game`으로 이동
+- 주소별 화면 연결은 `vercel.json`의 rewrites 담당. 지우면 `/game`이 열리지 않음
 - 보안 헤더(CSP 등)도 `vercel.json`에 있음. 바깥 글꼴이나 서버 주소를 바꾸면 CSP의 허용 목록도 함께 수정
 
 | 방 | 푸는 방법 | 배우는 것 | 본뜬 게임 |
@@ -46,7 +46,7 @@ npm run build    # 타입 검사 후 dist/ 생성
 | 경로 | 역할 |
 |---|---|
 | `src/pages/Idea.tsx` | 팀 페이지 (`/`, 발표 URL) |
-| `src/pages/Prototype.tsx` | 게임 화면 (`/prototype`) |
+| `src/pages/Game.tsx` | 게임 화면 (`/game`, 예전 주소 `/prototype`) |
 | `src/pages/Detail.tsx` | 상세 자료 (`/detail`). 표 내용은 파일 위쪽 배열만 수정 |
 | `src/content/shared.ts` | 세 화면이 같이 쓰는 내용. 주소, 팀명과 팀원(`TEAM`), 데이터 표, 일정, 주요 화면 목록 |
 | `src/game/rooms.ts` | 방 목록, 배우는 것, 퀴즈 |

@@ -1,4 +1,4 @@
-// UI 프로토타입 화면 (/prototype). LMS에 내는 프로토타입 URL이 이 화면이다.
+// 게임 화면 (/game). 5주차 LMS에 프로토타입 URL로 낸 /prototype도 이 화면으로 이어진다.
 // 위쪽 안내에서 주요 화면 구성과 이용 흐름을 확인하고, 아래에서 바로 해 본다.
 import { useState } from 'react'
 import EscapeGame from '../components/EscapeGame'
@@ -6,7 +6,7 @@ import { Pill } from '../components/Marks'
 import { usingMock } from '../api'
 import { SCREENS } from '../content/shared'
 
-export default function Prototype() {
+export default function Game() {
   const [demo, setDemo] = useState(false)
 
   return (
@@ -14,7 +14,7 @@ export default function Prototype() {
       <div className="top">
         <div className="wrap">
           <span className="mono brand">
-            환각 미술관<span className="course"> · UI 프로토타입</span>
+            환각 미술관<span className="course"> · 게임</span>
           </span>
           <nav aria-label="화면 이동">
             <a href="/">팀 페이지</a>
@@ -24,11 +24,11 @@ export default function Prototype() {
       </div>
       <main className="game">
         <div className="wrap">
-          <h1 className="sr-only">환각 미술관 UI 프로토타입</h1>
+          <h1 className="sr-only">환각 미술관 게임</h1>
 
           <div className="proto-guide">
             <p>
-              <b className="mono">프로토타입</b> 본관 방 셋과 정문, 탈출 뒤에 열리는 별관 방 둘까지 플레이 가능. 환각의 방을 뺀 네 방은 서버의
+              <b className="mono">게임</b> 본관 방 셋과 정문, 탈출 뒤에 열리는 별관 방 둘까지 플레이 가능. 환각의 방을 뺀 네 방은 서버의
               Gemini가 답변. 서버가 쉬는 중이거나 한도를 넘으면 정해진 대본으로 답변
             </p>
             <div className="proto-guide-ctl">

@@ -1,7 +1,7 @@
 // 방탈출 전체 흐름: 수장고 지도 → 입장 전 퀴즈 → 방 → 탈출 후 퀴즈 → 지도 → 정문 자물쇠
 import { useEffect, useRef, useState } from 'react'
 import { ensureClues, track, usingMock } from '../api'
-import { PROTOTYPE_URL } from '../content/shared'
+import { GAME_URL } from '../content/shared'
 import { ANNEX_IDS, GATE_IDS, ROOMS } from '../game/rooms'
 import type { RoomInfo } from '../game/rooms'
 import { starsOf, starText, useProgress } from '../game/progress'
@@ -31,7 +31,6 @@ import type { Who } from './Portrait'
 // 방을 지키는 AI의 얼굴. 별관의 두 방은 얼굴 대신 글자를 쓴다
 const GUARD: Record<number, Who> = { 1: 'do', 2: 'lumi', 3: 'go' }
 const GUARD_MARK: Record<number, string> = { 4: '℃', 5: 'AI' }
-const GAME_URL = PROTOTYPE_URL
 const INTRO_KEY = 'mukbigwon.intro.seen'
 
 // 이용 흐름 표시줄. 지금 어느 단계에 있는지를 화면 맨 위에서 항상 보여 준다.

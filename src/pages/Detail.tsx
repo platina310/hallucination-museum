@@ -2,7 +2,7 @@
 // 발표는 Idea.tsx(팀 페이지)로 하고, 여기에는 벤치마킹, 사용성, 시스템 설계, 강의 조건 대조표를 둔다.
 // 표의 내용은 아래 배열만 고치면 된다. 여러 화면이 같이 쓰는 내용은 src/content/shared.ts에 있다.
 import { Pill, Todo } from '../components/Marks'
-import { API_URL, IDEA_URL, PROTOTYPE_URL, REPO_URL, SCHEDULE, SWAGGER_URL, TEAM } from '../content/shared'
+import { API_URL, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SWAGGER_URL, TEAM } from '../content/shared'
 import { PERF_ROWS, QA_CHECKED_ON, SECURITY_CHECKS } from '../content/results'
 import type { Status } from '../content/shared'
 
@@ -17,7 +17,7 @@ const CONDITIONS: { condition: string; plan: string; status: Status; statusText:
   { condition: '데이터 출처 명시와 분석 페이지', plan: '출처, 라이선스, 내려받은 날짜와 건수는 팀 페이지의 데이터 구역. 분석 페이지(/stats)에 수법 분포, 조건별 유출, 방별 통과와 퀴즈 정답률 변화', status: 'ok', statusText: '출처 명시, 분석 페이지 구현' },
   { condition: 'RAG 적용 팀은 우수 질의·응답 3건 실시간 시연', plan: '서가의 방에서 "비상문 비밀번호"(옛 문서가 걸려 틀린 답), "변경"(절반만 아는 답), "변경 개관"(정답)', status: 'ok', statusText: '실시간 시연 가능' },
   { condition: '5주차 공유. 사용자와 문제, 데이터와 분석, AI 계획, UI 프로토타입. 5~6분', plan: '팀 페이지에 주제, 사용자와 문제, 데이터, AI 계획 순서로 요약해 발표', status: 'ok', statusText: '발표 완료' },
-  { condition: '5주차 제출. 발표 URL과 프로토타입 URL 두 개. 권한 요청 없이 열람', plan: '발표 URL은 첫 화면, 프로토타입 URL은 /prototype. 둘 다 로그인 없이 열림. 11월 23일 LMS 제출', status: 'ok', statusText: '제출 완료' },
+  { condition: '5주차 제출. 발표 URL과 프로토타입 URL 두 개. 권한 요청 없이 열람', plan: '발표 URL은 첫 화면, 프로토타입 URL은 /prototype(지금은 /game으로 이어짐). 둘 다 로그인 없이 열림. 11월 23일 LMS 제출', status: 'ok', statusText: '제출 완료' },
   { condition: '8주차 발표는 슬라이드 없이 팀 페이지로. 실제 기능과 AI 응답 시연', plan: '팀 페이지를 React 서비스 안에 둠. 시연 때는 발표자 우선 모드로 Gemini 몫 확보', status: 'ok', statusText: '틀 완성' },
   { condition: '발표 자료에 주소 3가지. GitHub, 서비스, Swagger UI', plan: '아래 일정 구역에 기재', status: 'ok', statusText: '세 주소 기재' },
   { condition: '팀 4~5명', plan: `${TEAM.name} ${TEAM.members.length}명(${TEAM.members.join(', ')})`, status: 'ok', statusText: '확정' },
@@ -34,14 +34,14 @@ const GRADING: { item: string; weight: string; show: string }[] = [
 ]
 
 
-// 비주얼·음성·음악과 개발 도구. 프로토타입에는 자리와 기본 동작만 넣어 두었다.
+// 비주얼·음성·음악과 개발 도구. 지금 게임에 들어간 것과 이후 계획.
 const MEDIA: { item: string; now: string; next: string; tool: string }[] = [
   { item: '인트로 영상', now: '수장고에 갇히는 과정을 담은 1분 19초 영상. 게임 시작 화면에서 재생. Claude가 MCP로 생성 도구를 직접 호출하고 편집·검수까지 맡아 다시 제작(v2)', next: '없음', tool: 'Claude(MCP 지휘, 편집·검수), ChatGPT Images 2.0, Seedance 2.5, ElevenLabs, Suno' },
   { item: '문지기 그림', now: '도 씨, 루미, 고 선생의 상반신 표정 그림. 인트로와 같은 화풍으로 그려 배경을 지우고 표정끼리 몸 위치를 맞춤. 하드 모드 2·3단계는 전용 그림. 관장 AI는 벽 화면의 얼굴. 별관의 조절기 모락과 로봇 새벽도 손그림 몸체에 화면 얼굴만 겹침. 하드 모드(기본)의 변화는 다섯 방 모두에 적용. 별관은 더 무섭게', next: '없음', tool: 'Claude(MCP 지휘, 배경 지우기·정렬·검수), ChatGPT Images 2.0' },
-  { item: '방 장면', now: '경비실, 심문, 전시실, 자료실, 보존실, 초소, 정문 로비를 손그림 배경으로. 기존 장면을 배치 참고로 넣어 살펴볼 곳 자리를 유지하고, 열린 서랍·문·사진·문서·관장 화면처럼 바뀌는 것만 위에 겹침. 형광등 깜빡임과 스치는 그림자, 깜빡임 끄기 제공', next: '방마다 다른 효과음', tool: 'Claude(MCP 지휘, 합성·검수), ChatGPT Images 2.0' },
+  { item: '방 장면', now: '경비실, 심문, 전시실, 자료실, 보존실, 초소, 정문 로비를 손그림 배경으로. 기존 장면을 배치 참고로 넣어 살펴볼 곳 자리를 유지하고, 열린 서랍·문·사진·문서·관장 화면처럼 바뀌는 것만 위에 겹침. 형광등 깜빡임과 스치는 그림자, 깜빡임 끄기 제공. 하드 모드에서는 방 화면 전체에 핏물이 흐르고, 방을 풀면 문지기의 변한 얼굴을 가까이 보여 준 뒤 통과 화면으로(방마다 전용 그림 5장)', next: '방마다 다른 효과음', tool: 'Claude(MCP 지휘, 합성·검수), ChatGPT Images 2.0' },
   { item: '전시 작품', now: '환각의 방에 걸리는 작품 3점(유화, 수채, 아크릴)을 원화로. 서명 옆 연도는 단서라 글자로 겹쳐 기록 카드와 일치', next: '없음', tool: 'ChatGPT Images 2.0' },
   { item: '서가', now: '검색하면 고 선생이 받은 책이 튀어나오고 잘린 책은 빗금으로 표시. 문서별 유사도 점수 표시', next: '없음', tool: '없음 (SVG)' },
-  { item: '문지기 목소리', now: '인트로·엔딩 영상과 게임 안 정해진 대사 27줄(도 씨 진술, 루미 설명, 고 선생 인사, 관장 AI)을 배역별 목소리로. 받아쓰기로 대본과 대조. 끄기 가능', next: '서버 대본 답변도 녹음', tool: 'ElevenLabs (Eleven v3)' },
+  { item: '문지기 목소리', now: '인트로·엔딩 영상과 게임 안 정해진 대사 27줄(도 씨 진술, 루미 설명, 고 선생 인사, 관장 AI)을 배역별 목소리로. 도 씨는 그림에 맞춘 중년 목소리, 루미는 줄마다 같은 사람처럼 들리게 음높이를 맞춤. 받아쓰기로 대본과 대조. 끄기 가능', next: '서버 대본 답변도 녹음', tool: 'ElevenLabs (Eleven v3, Multilingual v2)' },
   { item: '엔딩·방 통과 영상', now: '정문을 나서면 27초 엔딩(정문이 열리고 문지기 셋이 배웅). 방을 통과하면 문지기의 4초 반응 영상', next: '없음', tool: 'Claude(MCP 지휘, 편집·검수), Seedance 2.5, ElevenLabs, Suno' },
   { item: '배경음', now: 'Suno로 만든 7곡. 수장고 지도와 인트로 영상은 "Empty Basement", 방 다섯 개와 정문은 저마다 다른 곡. 장소가 바뀌면 소리를 줄였다가 그곳의 곡으로 전환. 첫 조작부터 재생, 끄기 가능', next: '방마다 다른 효과음', tool: 'Suno' },
   { item: '개발 자동화', now: 'Claude로 화면과 서버 구현, 자동 플레이 확인. 공격문 정제와 실험은 GitHub Actions에서 실행', next: '반복 작업과 교차 검증을 명령줄 에이전트에 위임', tool: 'Claude, GitHub Actions, Codex exec, agy (Antigravity CLI)' },
@@ -121,7 +121,7 @@ const UX_CASES: { when: string; problem: string; fix: string }[] = [
 const LINKS: { label: string; url: string }[] = [
   { label: 'GitHub 저장소', url: REPO_URL },
   { label: '서비스 웹 주소 (React, 팀 페이지)', url: IDEA_URL },
-  { label: '프로토타입 주소', url: PROTOTYPE_URL },
+  { label: '게임 주소', url: GAME_URL },
   { label: 'Swagger UI 주소 (FastAPI /docs)', url: SWAGGER_URL },
   { label: '분석 페이지', url: `${IDEA_URL}/stats` },
   { label: 'MCP 서버 주소', url: `${API_URL}/mcp` },
@@ -145,8 +145,8 @@ export default function Detail() {
             <a href="#plan">일정</a>
             <a href="/">팀 페이지</a>
             <a href="/stats">분석</a>
-            <a href="/prototype" className="nav-game">
-              프로토타입 열기
+            <a href="/game" className="nav-game">
+              게임 하기
             </a>
           </nav>
         </div>
@@ -429,7 +429,7 @@ export default function Detail() {
                 <thead>
                   <tr>
                     <th>요소</th>
-                    <th>지금 프로토타입</th>
+                    <th>지금 게임</th>
                     <th>이후 계획</th>
                     <th>쓸 도구</th>
                   </tr>
@@ -549,10 +549,10 @@ export default function Detail() {
                 </ul>
               </div>
               <div className="card">
-                <h3>기능을 줄여야 할 때의 순서</h3>
+                <h3>기능 우선순위와 결과</h3>
                 <ul>
-                  <li>여유가 있을 때만: 게임 안 문지기 목소리, 방마다 다른 효과음</li>
-                  <li>끝까지 지킬 것: 방 5개와 정문, 코드 판정, 로그, 퀴즈, 분석 페이지, 배포</li>
+                  <li>여유가 있을 때만 하기로 한 것: 게임 안 문지기 목소리는 정해진 대사 27줄 녹음 완료. 방마다 다른 효과음은 미적용</li>
+                  <li>끝까지 지킬 것: 본관 방 3개와 정문, 별관 방 2개, 코드 판정, 로그, 퀴즈, 분석 페이지, 배포. 모두 완료</li>
                   <li>실패한 실험은 원인과 개선 과정을 팀 페이지의 시행착오 구역에 기록</li>
                 </ul>
               </div>
