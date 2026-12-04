@@ -6,3 +6,5 @@ psycopg[binary]>=3.2
 numpy>=2.0
 python-dotenv>=1.0
 mcp>=2.0,<3
+# fastapi가 함께 받는 opentelemetry-api 1.46.0(2026년 12월)과 맞지 않아 서버가 /health부터 500을 냄. 맞는 판으로 고정
+opentelemetry-api==1.45.0
