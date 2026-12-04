@@ -26,6 +26,7 @@ let current = LOBBY
 let held = false // 인트로 영상이 나오는 동안
 let armed = false
 let fade: ReturnType<typeof setInterval> | undefined
+let ducked = false // 문지기 목소리가 나오는 중
 
 export function bgmPlayer(): HTMLAudioElement {
   if (!player) {
@@ -74,7 +75,7 @@ function swap(next: Track, play: boolean) {
   clearInterval(fade)
   current = next
   p.src = next.src
-  p.volume = VOLUME
+  p.volume = ducked ? VOLUME * 0.35 : VOLUME
   if (play) start()
 }
 
@@ -111,6 +112,14 @@ export function armBgm() {
   }
   document.addEventListener('pointerdown', onAct)
   document.addEventListener('keydown', onAct)
+}
+
+// 문지기 목소리가 나오는 동안 배경음을 작게 줄인다. 아이폰은 소리 크기를 못 바꿔서 그대로 나온다
+export function duckBgm(on: boolean) {
+  if (ducked === on) return
+  ducked = on
+  clearInterval(fade)
+  if (player) player.volume = on ? VOLUME * 0.35 : VOLUME
 }
 
 // 인트로 영상처럼 다른 소리가 나올 때 멈췄다가, 끝나면 다시 튼다

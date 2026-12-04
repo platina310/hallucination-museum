@@ -569,11 +569,13 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .flow-row .flowbar{margin-bottom:0}
 .toggle.bgm{min-height:44px}
 /* 환각의 방: 전시실 수색과 한 건씩 검수 */
-.gallery{position:relative;background:#d9c98a;border-bottom:1px solid var(--rule);padding-top:22px;animation:hum 7s infinite;overflow:hidden}
+.gallery{position:relative;background:#b7a67a url(/art/bg/gallery.webp) center bottom/cover no-repeat;border-bottom:1px solid var(--rule);padding-top:22px;animation:hum 7s infinite;overflow:hidden}
 .gallery.calm{animation:none}
 .gallery::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.4) 100%)}
 .gallery-tube{position:absolute;left:30%;right:30%;top:7px;height:7px;border-radius:4px;background:#fffbe0;box-shadow:0 0 14px #fffbe0;animation:tube 7s infinite}
 .gallery.calm .gallery-tube{animation:none}
+/* 손그림 배경에는 형광등이 그려져 있어 따로 띄우지 않는다. 깜빡임은 방 전체의 밝기로 낸다 */
+.gallery .gallery-tube{display:none}
 .gallery .art-wall{background:transparent;border-bottom:0;position:relative;z-index:1}
 .gallery-objs{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 12px 14px}
 .obj{font:inherit;font-size:.82rem;font-weight:600;min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border:2px dashed #7a6a3a;background:rgba(248,249,246,.9);color:#18202b;cursor:pointer;border-radius:4px}
@@ -604,12 +606,12 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .figure{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
 .figure .pop{transform-box:fill-box;transform-origin:50% 62%;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
 .figure.sweat,.figure.startled{animation:tremble .4s infinite}
-.talk-who{left:50%;bottom:19%;width:27%}
-.talk-desk{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:1;background:#5c452d;border-top:10px solid #6d5236}
+.talk-who{left:50%;bottom:12%;width:27%}
+.talk-desk{position:absolute;left:0;right:0;bottom:0;height:23.8%;z-index:1;background:url(/art/bg/talk-desk.webp) center bottom/auto 100% no-repeat}
 .talk-mood{z-index:2}
 .spot.guard{align-items:end}
 .spot.guard .figure{width:100%;height:100%}
-@media (max-width:640px){.talk-who{width:36%;bottom:17%}.talk-desk{border-top-width:6px}}
+@media (max-width:640px){.talk-who{width:36%;bottom:10%}}
 /* 환각의 방: 그림 옆에 선 루미 */
 .gallery{--ink:#18202b;--ink-soft:#4f5b68;--sheet:#f8f9f6;--paper:#e9ece8;--rule:#c2c9cc;--seal:#bf2f1b;--mark:#f0d24a}
 .gallery-stage{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:0 6px;padding:0 10px}
@@ -622,7 +624,7 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 @media (max-width:640px){.gallery-stage{padding:0 4px}.gallery-lumi{flex-basis:27%}.gallery-stage .art-frame svg{height:clamp(120px,36vw,200px)}}
 /* 서가의 방: 자료실 수색, 낱말 쪽지, 서가 그림 */
 .archive .doc{transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
-.archive .doc.given{transform:translateY(-16px)}
+.archive .doc.given{transform:translateY(-8px)}
 .archive .docs.busy .doc{animation:rummage .5s ease-in-out infinite alternate}
 .archive .spot.guard.jolt{animation:tremble .4s 3}
 .archive .burst{left:30%;top:8%}
@@ -723,9 +725,9 @@ table.fit{min-width:0;width:100%}
 }
 
 /* ── 방 4 온도의 방, 방 5 문지기의 방 ── */
-.gallery.lab{background:#b9cbd3}
-.gallery.booth{background:#3a4654}
-.gallery.booth .gallery-mood{color:#f8f9f6}
+.gallery.lab{background:#5d7480 url(/art/bg/lab.webp) center bottom/cover no-repeat}
+.gallery.booth{background:#2a323c url(/art/bg/booth.webp) center bottom/cover no-repeat}
+.gallery.booth .gallery-mood,.gallery.lab .gallery-mood{color:#f8f9f6;text-shadow:0 1px 3px #000}
 .device{width:min(100%,360px);height:auto;display:block;margin:0 auto 6px;position:relative;z-index:1}
 .device-needle{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .device-face.busy,.robot.busy{animation:blink 1s infinite}
@@ -842,11 +844,11 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 /* 모드 고르기에 이름표 */
 .seg.mode{align-items:stretch}
 .seg-label{display:inline-flex;align-items:center;padding:0 9px;font-family:var(--f-mono);font-size:.74rem;color:var(--ink-soft);border-right:1px solid var(--rule);background:var(--sheet)}
-/* 수장고 지도: 넓은 화면에서는 본관 셋을 윗줄, 별관 둘을 아랫줄에 */
+/* 수장고 지도: 넓은 화면에서는 본관 셋을 한 줄, 별관 둘을 그 아래 한 줄에 */
 @media (min-width:900px){
   .doors{grid-template-columns:repeat(6,minmax(0,1fr))}
   .doors .door{grid-column:span 2}
-  .doors .door:nth-child(n+4){grid-column:span 3}
+  .wing.annex .doors .door{grid-column:span 3}
 }
 /* 좁은 화면: 임무의 단계는 지금 단계만 글로 보이고 나머지는 번호만 */
 @media (max-width:640px){
@@ -923,3 +925,148 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   font-size: 0.82rem;
   line-height: 1.5;
 }
+/* 문지기 그림 (인트로와 같은 화풍의 그림). 동그란 초상은 얼굴만, 상반신은 그림 전체를 쓴다 */
+.portrait.art{position:relative;display:block;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f4efe2,#d9d2bf);box-shadow:inset 0 0 0 1.5px var(--rule)}
+.portrait.art img{position:absolute;max-width:none;width:280%;left:-90%;top:-4%;display:block;pointer-events:none;user-select:none}
+.portrait.art.lumi img{top:-1%}
+.portrait.art .pop,.figure.art .pop{transform-origin:50% 30%;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.figure.art{position:relative;display:block;aspect-ratio:200/238;width:100%;height:auto}
+.figure.art .dread-head{display:block;width:100%;height:100%;transform-origin:50% 92%}
+.figure.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;user-select:none}
+.spot.guard .figure.art{height:100%;width:auto;max-width:100%}
+/* 하드 모드 1단계: 평소 그림의 색을 죽여 창백하게. 2·3단계는 따로 그린 그림을 쓰고 색을 조금 더 죽인다 */
+.figure.art.dread-1 img,.portrait.art.dread-1 img{filter:saturate(.62) brightness(.95) hue-rotate(-10deg)}
+.figure.art.egg.dread-1 img,.portrait.art.egg.dread-1 img{filter:saturate(.6) brightness(1.06)}
+.figure.art.dread-2 img,.portrait.art.dread-2 img{filter:saturate(.8) brightness(.92)}
+.figure.art.dread-3 img,.portrait.art.dread-3 img{filter:saturate(.75) brightness(.86) contrast(1.08)}
+.figure.art.egg.dread-2 img,.figure.art.egg.dread-3 img,.portrait.art.egg.dread-2 img,.portrait.art.egg.dread-3 img{filter:none}
+@media (prefers-reduced-motion:reduce){.portrait.art .pop,.figure.art .pop{animation:none}}
+
+/* 방 통과 영상: 문지기의 반응 4초 */
+.clear-clip{margin:0 0 12px;max-width:560px;border:1px solid var(--rule);background:#0b0e13;line-height:0;aspect-ratio:16/9;overflow:hidden}
+.clear-clip video{width:100%;height:100%;display:block;object-fit:cover}
+.ending{align-self:stretch;border:1.5px solid var(--ink);background:#06080b;padding:0;margin:0}
+/* 별관 하드 모드: 보존실은 얼고, 초소는 바깥의 무언가가 다가온다. 방 배경 그림도 단계에 따라 바뀐다 */
+.gallery.lab.dread-1{box-shadow:inset 0 0 60px rgba(220,240,255,.35)}
+.gallery.lab.dread-2,.gallery.lab.dread-3{background-image:url(/art/bg/lab-dread.webp);box-shadow:inset 0 0 80px rgba(220,240,255,.4)}
+.gallery.booth.dread-1,.gallery.booth.dread-2,.gallery.booth.dread-3{background-image:url(/art/bg/booth-dread.webp)}
+.device.dread-3 .needle-shiver{transform-box:fill-box;transform-origin:50% 86%;animation:shiver .18s steps(2) infinite}
+@keyframes shiver{0%{transform:rotate(-3deg)}100%{transform:rotate(3deg)}}
+.bulb-flicker{animation:bulbflick 3.2s steps(1) infinite}
+@keyframes bulbflick{0%,62%,70%,100%{opacity:.95}64%,68%{opacity:.15}}
+.gallery.calm .bulb-flicker,.gallery.calm .needle-shiver{animation:none}
+@media (prefers-reduced-motion:reduce){.bulb-flicker,.needle-shiver{animation:none!important}}
+/* 수장고 지도: 본관과 별관을 나눈다. 별관은 탈출 뒤에 열린다 */
+.wing{align-self:stretch;width:100%}
+.wing.annex{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--rule)}
+.wing-head h3{margin:0 0 4px;font-size:1.05rem}
+.wing-head p{margin:0 0 10px;font-size:.88rem}
+/* 별관 하드 모드 추가 연출: 화면에 다른 얼굴이 스치고, 방 안에 그림자가 선다. 번쩍이지 않고 천천히 떠올랐다 사라진다 */
+.ghost-flash{opacity:0;animation:ghostrise 11s ease-in-out infinite}
+.ghost-flash.often{animation-duration:6s}
+@keyframes ghostrise{0%,72%,100%{opacity:0}80%,86%{opacity:.7}}
+.gallery .annex-wraith{position:absolute;bottom:24%;height:50%;width:auto;pointer-events:none;z-index:0;filter:brightness(.45) contrast(1.2);opacity:.9;animation:wraith 2.4s ease-out both}
+.gallery .annex-wraith.left{left:1%}
+.gallery .annex-wraith.right{right:0}
+.gallery .annex-wraith.near{height:64%;bottom:16%}
+.wraith-in{animation:wraith 2.4s ease-out both}
+.gallery.calm .ghost-flash,.gallery.calm .annex-wraith,.gallery.calm .wraith-in{animation:none}
+.gallery.calm .ghost-flash{opacity:0}
+@media (prefers-reduced-motion:reduce){.ghost-flash{animation:none;opacity:0}.gallery .annex-wraith,.wraith-in{animation:none}}
+/* ── 문지기를 크게 ─────────────────────────────────────────── */
+/* 책상·대출대 뒤의 문지기: 단추는 가구의 뒤 가장자리까지만 덮고, 그림은 그보다 길게 그려 아랫부분을 잘라 가구에 가려진 것처럼 보이게 한다 */
+.spot.guard.behind{overflow:hidden;align-items:start;justify-items:center}
+.spot.guard.behind .figure.art{height:var(--fig-h,100%);width:auto;max-width:none}
+.spot.guard.behind .spot-tag{top:auto;bottom:4px}
+/* 심문 화면: 장면을 세로로 키우고(양옆은 잘림) 도 씨를 장면 높이에 맞춰 크게 앉힌다 */
+.scene.talk svg{height:clamp(230px,26vw,320px);width:100%;display:block}
+.talk-who{left:50%;bottom:5%;width:auto;height:84%;aspect-ratio:200/238;transform:translateX(-50%)}
+.talk-who .figure.art{width:100%;height:100%}
+@media (max-width:640px){.scene.talk svg{height:250px}.talk-who{width:auto;bottom:6%;height:80%}}
+/* 전시실: 루미를 그림 옆에 크게 세운다. 그림은 그만큼 조금 줄어든다 */
+.gallery-lumi{flex:0 0 clamp(130px,39%,300px);margin-bottom:2px;margin-left:-30px;position:relative;z-index:2}
+@media (max-width:640px){.gallery-lumi{flex-basis:42%;margin-left:-16px}}
+/* ── 하드 모드: 방 화면 전체에 핏물 (RoomDread) ─────────────────── */
+.proto-body{position:relative}
+.room-dread{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.room-dread .bd-defs{position:absolute;width:0;height:0}
+.bd-blood{position:absolute;inset:0}
+.bd-rimwrap{position:absolute;left:0;right:0;top:0;height:40px;filter:url(#bd-goo)}
+.bd-drip{filter:url(#bd-goo-s)}
+.bd-rim{position:absolute;left:0;right:0;top:0;height:4px;background:#5e0605}
+.lv-2 .bd-rim{height:6px}
+.lv-3 .bd-rim{height:10px}
+.bd-bead{position:absolute;border-radius:50%;background:#6a0807}
+.bd-drip{position:absolute;top:0;transform-origin:50% 0;animation:bd-ooze 7s ease-in-out infinite}
+/* 줄기: 위는 테두리에 붙어 넓고, 아래로 갈수록 가늘어진다 */
+.bd-stem{position:absolute;inset:0 0 2px;background:linear-gradient(90deg,#3d0303 0%,#760a08 26%,#a52119 40%,#730a08 60%,#3d0303 100%);clip-path:polygon(0 0,100% 0,88% 14%,78% 48%,72% 100%,28% 100%,22% 48%,12% 14%)}
+.bd-mid{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);border-radius:50%/45% 45% 55% 55%;background:radial-gradient(circle at 40% 38%,#a52119 0 14%,#6e0907 55%,#3d0303)}
+.bd-tip{position:absolute;left:50%;bottom:0;transform:translate(-50%,40%);border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:radial-gradient(circle at 38% 40%,#c0392b 0 12%,#8a0f0c 36%,#4a0404 100%)}
+.bd-drop{position:absolute;width:7px;height:10px;margin-left:-3.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 40% 35%,#c4372a 0 15%,#7d0b09 55%,#3d0303);opacity:0;animation:bd-fall 4.2s cubic-bezier(.5,0,1,.6) infinite}
+@keyframes bd-ooze{0%,100%{transform:scaleY(.94)}50%{transform:scaleY(1.04)}}
+@keyframes bd-fall{0%{transform:translateY(-6px) scale(.3);opacity:0}12%{transform:translateY(0) scale(1);opacity:1}86%{opacity:1}100%{transform:translateY(var(--fall,300px)) scale(.9,1.15);opacity:0}}
+/* 가장자리부터 번지는 얼룩과 어두운 테 */
+.bd-stain{position:absolute;top:-40px;width:260px;height:200px;mix-blend-mode:multiply;opacity:.0}
+.bd-stain.tl{left:-60px;background:radial-gradient(ellipse at 30% 25%,rgba(120,10,8,.55),rgba(120,10,8,.18) 45%,transparent 70%)}
+.bd-stain.tr{right:-70px;background:radial-gradient(ellipse at 70% 25%,rgba(120,10,8,.5),rgba(120,10,8,.15) 45%,transparent 70%)}
+.lv-1 .bd-stain{opacity:.45}
+.lv-2 .bd-stain{opacity:.75}
+.lv-3 .bd-stain{opacity:1;width:340px;height:260px}
+.bd-vig{position:absolute;inset:0}
+.lv-1 .bd-vig{box-shadow:inset 0 0 70px rgba(60,0,0,.10)}
+.lv-2 .bd-vig{box-shadow:inset 0 0 110px rgba(70,0,0,.22)}
+.lv-3 .bd-vig{box-shadow:inset 0 0 150px rgba(60,0,0,.38),inset 0 0 40px rgba(0,0,0,.25);animation:bd-pulse 1.7s ease-in-out infinite}
+@keyframes bd-pulse{0%,100%{opacity:.85}12%{opacity:1}24%{opacity:.9}36%{opacity:1}}
+.bd-hand{position:absolute;right:26px;bottom:34px;width:92px;height:auto;transform:rotate(16deg);mix-blend-mode:multiply;opacity:.5;animation:bd-handin 1.4s ease-out both}
+@keyframes bd-handin{0%{opacity:0;transform:rotate(16deg) scale(1.08)}30%{opacity:.62}100%{opacity:.5;transform:rotate(16deg)}}
+/* 3단계: 화면이 아주 잠깐 두 번 꺼진다 */
+.bd-flash{position:absolute;inset:0;background:#000;opacity:0}
+.lv-3 .bd-flash{animation:bd-flash 9s steps(1) infinite}
+@keyframes bd-flash{0%,92%,100%{opacity:0}93%{opacity:.4}94%{opacity:0}95.5%{opacity:.25}96.5%{opacity:0}}
+/* 깜빡임 끄기·동작 줄이기: 핏물은 멈춘 그림으로만 */
+.room-dread.still .bd-drip,.room-dread.still .bd-vig,.room-dread.still .bd-hand{animation:none}
+.room-dread.still .bd-drop,.room-dread.still .bd-flash{display:none}
+@media (prefers-reduced-motion:reduce){.room-dread .bd-drip,.room-dread .bd-vig,.room-dread .bd-hand{animation:none}.room-dread .bd-drop,.room-dread .bd-flash{display:none}}
+@media (max-width:820px){.room-dread .seam{display:none}}
+/* 방을 푼 뒤(하드 모드): 테두리 띠가 두꺼워지고 화면 전체가 더 어둡다 */
+.lv-4 .bd-rim{height:22px}
+.lv-4 .bd-vig{box-shadow:inset 0 0 200px rgba(60,0,0,.5),inset 0 0 60px rgba(0,0,0,.3)}
+.lv-4 .bd-stain{opacity:1;width:420px;height:320px}
+/* ── 하드 모드: 방을 푼 직후 연출 (HardFinale) ─────────────────── */
+.finale{position:fixed;inset:0;z-index:80;overflow:hidden}
+.fin-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(40,0,0,0) 35%,rgba(50,0,0,.55) 75%,rgba(20,0,0,.9) 100%);opacity:0;animation:fin-vig 2.8s ease-in forwards}
+@keyframes fin-vig{to{opacity:1}}
+.fin-blood{position:absolute;inset:0;pointer-events:none}
+.fin-sheet{position:absolute;inset:0;filter:url(#fin-goo)}
+.fin-rim{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#2e0101,#6e0907 60%,#8a110d);animation:fin-rim 2.6s cubic-bezier(.3,.1,.5,1) forwards}
+.fin-rim b{position:absolute;border-radius:50%;background:#8a110d}
+@keyframes fin-rim{to{height:6vh}}
+.fin-drip{position:absolute;top:0;height:0;filter:url(#fin-goo);animation-name:fin-pour;animation-timing-function:cubic-bezier(.35,.05,.6,1);animation-fill-mode:forwards}
+@keyframes fin-pour{from{height:0}to{height:var(--len)}}
+.fin-face{position:absolute;inset:0;opacity:0;background:#000}
+.fin-face img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.04)}
+.phase-face .fin-face,.phase-out .fin-face{opacity:1;animation:fin-blink .9s steps(1)}
+@keyframes fin-blink{0%{opacity:0}12%{opacity:1}20%{opacity:.1}32%{opacity:1}40%{opacity:.4}48%,100%{opacity:1}}
+.phase-face .fin-face img,.phase-out .fin-face img{animation:fin-push 5.4s cubic-bezier(.2,.1,.3,1) forwards,fin-jolt 5.4s steps(1) forwards}
+@keyframes fin-push{from{transform:scale(1.04)}to{transform:scale(1.16)}}
+@keyframes fin-jolt{0%,58%,62%,100%{translate:0 0}59%{translate:-10px 4px}60%{translate:8px -6px}61%{translate:-4px 2px}}
+.fin-line{position:absolute;left:0;right:0;bottom:11%;margin:0;padding:0 24px;text-align:center;font-family:var(--f-display);font-weight:800;font-size:clamp(1.2rem,3.2vw,2.1rem);color:#f1e2da;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;letter-spacing:.02em}
+.phase-face .fin-line,.phase-out .fin-line{animation:fin-line 1s ease-out .9s forwards}
+@keyframes fin-line{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 얼굴이 나올 때 핏줄기는 조금 물러나 얼굴을 가리지 않게 */
+.phase-face .fin-drip,.phase-out .fin-drip{opacity:0;transition:opacity .5s}
+.fin-line{z-index:1}
+.fin-black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.phase-out .fin-black{opacity:1;transition:opacity .6s ease-in}
+.fin-skip{position:absolute;right:16px;bottom:16px;z-index:2;font:inherit;font-size:.85rem;padding:8px 14px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;opacity:0;animation:fin-line .4s ease-out 1s forwards}
+.fin-skip:focus-visible{outline:2px solid #fff;outline-offset:2px;opacity:1}
+/* 동작 줄이기: 핏줄기는 다 내려온 채로, 얼굴은 천천히 나타나기만 */
+.finale.still .fin-drip{animation:none;height:var(--len)}
+.finale.still .fin-rim{animation:none;height:6vh}
+.finale.still .fin-vig{animation:none;opacity:1}
+.finale.still .fin-face{animation:none;transition:opacity .8s}
+.finale.still .fin-face img{animation:none}
+.finale.still .fin-line,.finale.still .fin-skip{animation:none;opacity:1}
+/* 좁은 화면에서는 핏줄기 굵기를 줄여 화면이 통째로 덮이지 않게 */
+.room-dread,.finale{--k:1}
+@media (max-width:640px){.room-dread,.finale{--k:.55}}

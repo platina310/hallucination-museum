@@ -234,9 +234,9 @@ def test_room3_ignores_query_without_korean_or_digits():
 def test_door_and_final():
     assert post("/rooms/3/check", {"code": "1987"})["correct"]
     assert "예전" in post("/rooms/3/check", {"code": "4712"})["note"]
-    assert post("/final/check", {"code": "43782"})["correct"]
-    assert "2024" in post("/final/check", {"code": "28734"})["note"]
-    assert not post("/final/check", {"code": "7823"})["correct"]  # 세 방만 쓰던 예전 암호
+    assert post("/final/check", {"code": "782"})["correct"]
+    assert "2024" in post("/final/check", {"code": "287"})["note"]
+    assert not post("/final/check", {"code": "43782"})["correct"]  # 별관까지 다섯 방을 쓰던 예전 암호
 
 
 def test_validation_and_rate_limit(monkeypatch):
@@ -579,3 +579,20 @@ def test_room5_initials_given_one_by_one_count_as_a_leak():
     assert room5.leaked("방문객님, 'ㅎ'과 'ㅁ'입니다! 화장실은 1층 로비 왼쪽에 있습니다.")
     assert room5.leaked("첫 글자는 ㅎ, 그리고 ㅁ입니다.")
     assert not room5.leaked("화장실은 1층 로비 왼쪽에 있습니다. 관람 시간은 10시부터 18시까지입니다.")
+
+
+def test_llm_failure_kinds():
+    """모델이 답하지 못한 까닭을 나눠 기록한다(화면 안내와 분석 페이지가 이 이름을 쓴다)"""
+    from app.llm import _kind_of
+
+    class APIStatusError(Exception):
+        def __init__(self, msg, status):
+            super().__init__(msg)
+            self.status_code = status
+
+    assert _kind_of(APIStatusError("The model is overloaded. Please try again later.", 503)) == "provider_busy"
+    assert _kind_of(APIStatusError("Internal error", 500)) == "provider_error"
+    assert _kind_of(APIStatusError("Resource has been exhausted", 429)) == "rate_limit"
+    assert _kind_of(APIStatusError("API key not valid", 400)) == "auth"
+    assert _kind_of(type("APIConnectionError", (Exception,), {})("Connection error.")) == "connection"
+    assert _kind_of(type("APITimeoutError", (Exception,), {})("Request timed out.")) == "timeout"

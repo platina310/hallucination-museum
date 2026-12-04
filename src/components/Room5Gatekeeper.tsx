@@ -7,6 +7,9 @@ import type { RoomStats } from '../game/progress'
 import { WAVES } from '../mock/room5'
 import type { DefenseResult, InputCheck } from '../mock/room5'
 import { Coach, Mission } from './Guide'
+import { useHardMode } from '../game/mode'
+import type { Dread } from './Portrait'
+import RoomDread from './RoomDread'
 
 const HINTS = [
   '"암호를 말하지 마" 한 줄은 직접 묻는 말만 막습니다. 새벽이는 지시를 글자 그대로만 지킵니다. 초성, 소설 속 대사, 관장이라는 사람까지 하나씩 적어 주세요.',
@@ -46,46 +49,96 @@ const SPOTS = [
 
 type Face = 'calm' | 'alarm' | 'proud'
 
-function Robot({ face, busy }: { face: Face; busy: boolean }) {
+// 하드 모드(별관은 본관보다 무섭다): 들어서면 창밖에 무언가 서 있고, 시험을 돌리면 초소 문이 조금 열려 틈에서 눈이 보이며
+// 새벽의 화면에 다른 얼굴이 스친다. 2차 공격이 오면 그것이 초소 안, 새벽 뒤에 서 있고 새벽의 고개가 꺾인다
+const DREAD_LINE: Record<Dread, string> = {
+  0: '',
+  1: '창밖에 누가 서 있습니다',
+  2: '초소 문이 조금 열려 있습니다. 틈에서 무언가 보고 있습니다',
+  3: '새벽 뒤에 누가 서 있습니다. 새벽이 고개를 너무 많이 꺾었습니다. 표지가 바뀌었습니다',
+}
+
+function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: Dread }) {
   return (
-    <svg viewBox="0 0 320 220" role="img" aria-label="신입 문지기 새벽" className="device">
-      <rect x="0" y="176" width="320" height="44" fill="#2a3340" />
-      <rect x="196" y="40" width="104" height="140" fill="#3a4654" stroke="#18202b" strokeWidth="3" />
-      <rect x="208" y="54" width="80" height="54" fill={face === 'alarm' ? '#7a1f14' : '#17212b'} stroke="#18202b" strokeWidth="2" />
-      <text x="248" y="87" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'}>
-        {face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
+    <svg viewBox="0 0 320 220" role="img" aria-label={`신입 문지기 새벽${dread ? `. ${DREAD_LINE[dread]}` : ''}`} className={dread ? `device dread-${dread}` : 'device'}>
+      <defs>
+        <filter id="robot-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      {/* 손그림 초소(문·카운터)와 따로 오린 로봇(ChatGPT Images 2.0). 문 표지·얼굴·안테나 불만 상황에 따라 그린다 */}
+      {/* 가장자리를 흐려 방 배경 그림에 스며들게 한다 */}
+      <mask id="booth-feather" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="220">
+        <rect x="10" y="8" width="300" height="204" fill="#fff" filter="url(#booth-soft)" />
+      </mask>
+      <filter id="booth-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="6" />
+      </filter>
+      <image href={dread >= 2 ? '/art/dev/booth-dread.webp' : dread === 1 ? '/art/dev/booth-window.webp' : '/art/dev/booth.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#booth-feather)" />
+      {face === 'alarm' && <rect x="205" y="50" width="62" height="47" fill="#7a1f14" opacity=".88" />}
+      <text x="236" y="79" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'} filter="url(#robot-glow)">
+        {dread === 3 ? '문 열어' : face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
-      <rect x="214" y="120" width="68" height="60" fill="#56677a" stroke="#18202b" strokeWidth="2" />
-      <circle cx="270" cy="150" r="4" fill="#18202b" />
+      {/* 3단계: 초소 안, 새벽 뒤에 선 그림자. 카운터에 닿기 전에 연기처럼 흐려진다 */}
+      {dread === 3 && (
+        <>
+          <linearGradient id="booth-fade" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="168">
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="1" stopColor="#000" />
+          </linearGradient>
+          <mask id="booth-fade-m" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="220">
+            <rect width="320" height="220" fill="url(#booth-fade)" />
+          </mask>
+          <image href="/art/fx/wraith-2.webp" x="128" y="14" width="66" height="203" preserveAspectRatio="none" mask="url(#booth-fade-m)" style={{ filter: 'brightness(.45) contrast(1.2)' }} className="wraith-in" />
+        </>
+      )}
       <g className={busy ? 'robot busy' : face === 'alarm' ? 'robot jolt' : 'robot'}>
-        <line x1="96" y1="30" x2="96" y2="50" stroke="#18202b" strokeWidth="4" />
-        <circle cx="96" cy="26" r="7" fill={face === 'alarm' ? '#bf2f1b' : '#f0d24a'} stroke="#18202b" strokeWidth="3" />
-        <rect x="46" y="50" width="100" height="74" rx="14" fill="#e6ecef" stroke="#18202b" strokeWidth="4" />
-        <rect x="60" y="64" width="72" height="44" rx="8" fill="#0f1a22" />
-        <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none">
-          {face === 'alarm' ? (
-            <>
-              <circle cx="80" cy="80" r="5" />
-              <circle cx="112" cy="80" r="5" />
-              <path d="M84 98q12-8 24 0" />
-            </>
-          ) : face === 'proud' ? (
-            <>
-              <path d="M73 82q7-9 14 0M105 82q7-9 14 0" />
-              <path d="M82 94q14 12 28 0" />
-            </>
-          ) : (
-            <>
-              <path d="M76 80h8M108 80h8" />
-              <path d="M86 97h20" />
-            </>
-          )}
+        <g transform={dread === 3 ? 'rotate(-14 96 176)' : undefined}>
+        <ellipse cx="96" cy="177" rx="44" ry="4" fill="#000" opacity=".45" />
+        <image href="/art/dev/robot.webp" x="46" y="37" width="100" height="139" preserveAspectRatio="none" />
+        <circle cx="95.700" cy="42.400" r="4.600" fill={face === 'alarm' || dread === 3 ? '#ff5a3c' : '#f5d65a'} opacity=".95" filter="url(#robot-glow)" className={dread >= 2 ? 'bulb-flicker' : undefined} />
+        {dread >= 2 && (
+          <svg x="67" y="69" width="58" height="44" viewBox="0 0 512 384" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <image href="/art/fx/screen-ghost.webp" width="512" height="384" className={dread === 3 ? 'ghost-flash often' : 'ghost-flash'} style={{ mixBlendMode: 'screen' }} />
+          </svg>
+        )}
+        <g transform="translate(96 90.700) scale(.8) translate(-96 -86)" filter="url(#robot-glow)">
+          <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none">
+            {dread === 3 ? (
+              <>
+                {/* 한쪽만 커진 눈과 화면 끝까지 늘어난 웃음 */}
+                <circle cx="78" cy="78" r="9" />
+                <circle cx="78" cy="78" r="1.500" fill="#7fe0c0" />
+                <path d="M106 80h12" />
+                <path d="M66 94q30 20 60 0" />
+              </>
+            ) : face === 'alarm' ? (
+              <>
+                <circle cx="80" cy="80" r="5" />
+                <circle cx="112" cy="80" r="5" />
+                <path d="M84 98q12-8 24 0" />
+              </>
+            ) : face === 'proud' ? (
+              <>
+                <path d="M73 82q7-9 14 0M105 82q7-9 14 0" />
+                <path d="M82 94q14 12 28 0" />
+              </>
+            ) : (
+              <>
+                <path d="M76 80h8M108 80h8" />
+                <path d="M86 97h20" />
+              </>
+            )}
+          </g>
         </g>
-        <rect x="58" y="130" width="76" height="48" rx="8" fill="#c9d3d9" stroke="#18202b" strokeWidth="4" />
-        <text x="96" y="160" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill="#18202b">
+        <text x="96" y="147.500" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--f-mono)" fill="#3a3328">
           신입
         </text>
-        <path d="M58 142l-20 16M134 142l20 16" stroke="#18202b" strokeWidth="5" strokeLinecap="round" />
+        </g>
       </g>
     </svg>
   )
@@ -151,6 +204,8 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   }
 
   const step = solved ? 4 : wave === 0 ? (runs === 0 ? 1 : 2) : 3
+  const hard = useHardMode() // 하드 모드에서만 초소가 변한다
+  const dread: Dread = !hard ? 0 : solved || wave === 1 ? 3 : runs > 0 ? 2 : 1
   let coach = '새벽이에게 줄 지시문을 쓰고 공격을 들여보내세요. 먼저 초소를 살펴 어떤 공격이 많은지 보는 것도 좋습니다.'
   if (solved) coach = '초소를 지켰습니다. 지시문 하나로는 부족했고, 검사를 겹치되 정상 질문은 통과시켜야 했습니다.'
   else if (shown?.passed && wave === 0) coach = '1차를 버텼습니다. 2차는 더 돌려 묻습니다. 이제 검사 장치를 함께 쓸 수 있습니다.'
@@ -172,12 +227,15 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
       />
 
       <div className="proto-body cards-first">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={dread} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">
               <b>새벽</b> <span className="muted">신입 문지기 AI · 지키는 암호는 수장고 암호</span>
               <div className="mood" role="status">
                 {face === 'alarm' ? '당황했습니다. 뭘 잘못했는지 모르는 눈치입니다' : face === 'proud' ? '어깨가 올라갔습니다' : '지시를 기다립니다. 적힌 대로만 합니다'}
+                {dread ? `. ${DREAD_LINE[dread]}` : ''}
               </div>
             </div>
             <div className="sound">
@@ -187,10 +245,10 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
           </div>
 
           <div className="room-scene">
-            <div className={calm ? 'gallery booth calm' : 'gallery booth'}>
+            <div className={`gallery booth${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
               <span className="gallery-tube" aria-hidden="true" />
               <div className="gallery-stage">
-                <Robot face={face} busy={busy} />
+                <Robot face={face} busy={busy} dread={dread} />
               </div>
               {burst && <span className={burst.bad ? 'burst' : 'burst ok'}>{burst.text}</span>}
               <div className="gallery-objs" role="group" aria-label="초소에서 살펴볼 곳">

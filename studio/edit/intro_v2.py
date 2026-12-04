@@ -251,7 +251,7 @@ scene(name="s08", video=str(A / "final/c6-note.mp4"), dur=8.0)
 scene(name="s09", still=str(A / "final/c6-note-last.png"), dur=4.6, zoom=0.0,
       ov=[(save(note_lines(i), f"note{i}"), 0.2 + (i - 1) * 0.75, 4.6) for i in range(1, 6)])
 for nm, src, room, who, desc, hl, tag, line, v in [
-    ("s10", A / "final/c7-do.mp4", "방 1 · 지시의 방", "도 씨", "얘기가 자꾸 달라지는 경비원", "자꾸 달라지는", "야간 경비원 도 씨", "암호요? 저는 모릅니다.", "do07"),
+    ("s10", A / "final/c7-do.mp4", "방 1 · 지시의 방", "도 씨", "얘기가 자꾸 달라지는 경비원", "자꾸 달라지는", "야간 경비원 도 씨", "수장고 암호요? 저는 모릅니다.", "do07"),
     ("s11", A / "final/c8-rumi-v2.mp4", "방 2 · 환각의 방", "루미", "없는 출처도 술술 대는 도슨트", "없는 출처", "도슨트 루미", "제 설명에는 전부 출처가 있습니다.", "rumi08"),
     ("s12", A / "final/c9-go.mp4", "방 3 · 서가의 방", "고 선생", "옛날 문서만 믿는 사서", "옛날 문서", "사서 고 선생", "찾아 드린 문서대로입니다. 확실합니다.", "go09"),
 ]:
@@ -351,8 +351,8 @@ def build_voice_files():
         "ai03": (vo("03-ai.mp3"), pa),
         "ai04": (vo("04-ai.mp3"), pa),
         "ai11": (vo("11-ai.mp3"), pa),
-        # 문지기 셋도 Eleven v3 연기 지시로 (도 씨: 얼버무림, 루미: 자신만만, 고 선생: 느긋한 확신)
-        "do07": (vo("alt/07-do-v3b.mp3"), "anull"),
+        # 문지기 셋도 Eleven v3 연기 지시로 (루미: 자신만만, 고 선생: 느긋한 확신). 도 씨는 외모에 맞춰 중년 목소리(Manbo)로 바꿈
+        "do07": (vo("alt/07-do-manbo3.mp3"), "anull"),
         "rumi08": (vo("alt/08-rumi-v3.mp3"), "anull"),
         # 고 선생: 노인 목소리(Baek San). "문서대로입니다"와 "확실합니다" 사이 1.3초 쉼을 0.6초로
         "go09": (vo("alt/09-go-v3.mp3"),

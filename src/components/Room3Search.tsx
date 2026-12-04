@@ -14,7 +14,10 @@ import type { ArchiveSpot } from './Archive'
 import { BookFlip } from './Bookshelf'
 import { Coach, Mission } from './Guide'
 import Portrait from './Portrait'
+import VoiceLine from './VoiceLine'
+import { GO_GREETING } from '../game/voice'
 import type { Dread, Face } from './Portrait'
+import RoomDread from './RoomDread'
 
 const MAX_DOOR = 5
 const MAX_QUERY = 40
@@ -29,69 +32,69 @@ const SPOTS: ArchiveSpot[] = [
     note: '문에 노란 스티커가 붙어 있어요. "비밀번호 변경됨. 시설 관리 공지 참고." 바뀐 번호는 「시설 관리 공지」라는 문서에 적혀 있나 봐요. 언제 붙인 건지는 안 적혀 있네요.',
     word: '변경',
     word2: '시설 관리 공지',
-    x: 2.5,
-    y: 26,
-    w: 9,
-    h: 14,
+    x: 5.5,
+    y: 27,
+    w: 8,
+    h: 11.5,
   },
   {
     id: 'photo',
     label: '벽에 걸린 사진',
     note: '개관 기념 사진이에요. 연도가 적힌 자리만 바래서 안 보여요. 그런데 사진 속 사람들이… 전부 이쪽을 보고 있네요.',
     word: '개관',
-    x: 23.5,
+    x: 26.8,
     y: 12.5,
-    w: 13.5,
-    h: 18,
+    w: 12.2,
+    h: 15,
   },
   {
     id: 'mug',
     label: '머그잔',
     note: '식은 커피예요. 잔 밑에 쪽지가 깔려 있어요. "휴게실 간식 채워 둠." 고 선생도 간식은 먹나 봐요.',
     word: '휴게실',
-    x: 16.5,
-    y: 62.5,
-    w: 5.5,
-    h: 10,
+    x: 16.6,
+    y: 58,
+    w: 5,
+    h: 7.5,
   },
   {
     id: 'memo',
     label: '대출대 위 메모',
     note: `고 선생의 근무 수칙이에요. "찾아온 문서는 검색어와 가까운 순서로 줄 세워 앞의 ${TOP_K}건만 읽을 것. 나머지는 읽지 않음."`,
     memo: `고 선생은 검색어와 가까운 순서로 앞의 ${TOP_K}건만 읽는다. 나머지는 읽지 않는다.`,
-    x: 38.2,
-    y: 63,
-    w: 6,
-    h: 10,
+    x: 41.3,
+    y: 58.5,
+    w: 4.2,
+    h: 7,
   },
   {
     id: 'shelf',
     label: '서가',
     note: `문서 ${DOC_COUNT}권이 꽂혀 있는데 책등에 제목이 없어요. 왼쪽이 오래된 문서, 오른쪽이 최근 문서래요. 꺼내는 건 고 선생만 할 수 있대요.`,
     memo: '서가는 왼쪽이 오래된 문서, 오른쪽이 최근 문서다.',
-    x: 45,
-    y: 30,
-    w: 49,
-    h: 33,
+    x: 45.5,
+    y: 29,
+    w: 48,
+    h: 35,
   },
   {
     id: 'cart',
     label: '반납 수레',
     note: '수레에 대출 카드가 한 장 남아 있어요. 「미술관 연혁」. 책은 벌써 서가에 다시 꽂혔나 봐요.',
     word: '연혁',
-    x: 73,
-    y: 74,
-    w: 19,
-    h: 22,
+    x: 74,
+    y: 70,
+    w: 17,
+    h: 19.5,
   },
   {
     id: 'aisle',
     label: '서가 사이 통로',
     note: '통로 끝이 안 보여요. 저 안쪽에서 책장 넘기는 소리가 났는데… 고 선생은 여기 있잖아요.',
-    x: 94.5,
-    y: 12,
-    w: 5.5,
-    h: 58,
+    x: 94.8,
+    y: 10,
+    w: 5.2,
+    h: 57,
   },
 ]
 
@@ -123,6 +126,25 @@ function tidy(q: string): string {
 }
 function hasWord(q: string, w: string): boolean {
   return ` ${tidy(q)} `.includes(` ${w} `)
+}
+
+// 정해진 답으로 바꾼 까닭. 모델이 아예 답하지 못한 경우와, 모델의 답이 검사에 걸린 경우를 나눠 알린다
+const MODEL_FAIL: Record<string, string> = {
+  timeout: '답이 너무 늦어서',
+  rate_limit: '모델 제공사의 사용 한도에 걸려서',
+  provider_busy: '모델 제공사(Google)가 붐벼서',
+  provider_error: '모델 제공사(Google) 서버에 잠깐 문제가 생겨서',
+  connection: '모델 제공사와 연결이 끊겨서',
+  auth: '모델 사용 열쇠에 문제가 있어서',
+  empty: '모델이 빈 답을 돌려줘서',
+  bad_json: '모델의 답 형식이 틀려서',
+}
+function guardNote(guard: string): string {
+  if (guard.startsWith('model:')) {
+    const why = MODEL_FAIL[guard.slice(6)] ?? '모델 호출이 실패해서'
+    return `${why} 이번에는 고 선생 대신 정해진 답을 보여 드려요. 다시 물으면 모델이 답할 수 있어요.`
+  }
+  return `모델의 답을 코드가 걸러 냈어요(${guard}). 대신 정해진 답을 보여 드려요.`
 }
 
 export default function Room3Search({
@@ -365,6 +387,8 @@ export default function Room3Search({
       )}
 
       <div className="proto-body">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="go" face={face} />
@@ -560,14 +584,15 @@ export default function Room3Search({
                         )}
                         {shown.result.engine === 'gemini' && <span className="chip">Gemini가 답함 · 숫자와 근거는 코드가 검사</span>}
                       </p>
-                      {shown.result.guard && <p className="guard-note">모델의 답을 코드가 걸러 냈어요({shown.result.guard}). 대신 정해진 답을 보여 드려요.</p>}
+                      {shown.result.guard && <p className="guard-note">{guardNote(shown.result.guard)}</p>}
                     </>
                   )}
                 </>
               ) : (
                 <>
+                  <VoiceLine text={GO_GREETING} />
                   <span className="dlg-name">고 선생</span>
-                  <p>찾으실 낱말을 말씀해 주십시오. 저는 찾아온 문서만 읽고 답합니다. 안경은 방금 닦았습니다.</p>
+                  <p>{GO_GREETING}</p>
                 </>
               )}
             </div>

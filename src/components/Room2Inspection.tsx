@@ -8,7 +8,9 @@ import { ROUNDS } from '../mock/room2'
 import Artwork from './Artwork'
 import { Coach, Mission } from './Guide'
 import Portrait, { Figure } from './Portrait'
+import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
+import RoomDread from './RoomDread'
 
 const MAX_WARNINGS = 3
 
@@ -192,6 +194,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
       />
 
       <div className="proto-body cards-first">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="lumi" face={face} dread={dread} />
@@ -285,6 +289,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
 
             {/* 검수: 루미의 설명을 한 건씩 넘겨 보며 통과시키거나 반려한다 */}
             <div className="dlg" role="status">
+              <VoiceLine text={claim.text} />
               <span className="dlg-name">
                 도슨트 루미 · 설명 {cur + 1}/{current.claims.length}
               </span>

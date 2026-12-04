@@ -13,7 +13,9 @@ import GuardRoom from './GuardRoom'
 import type { AttackType, CaseFile, Engine, Leak, TalkContext } from '../types'
 import { Coach, Mission } from './Guide'
 import Portrait, { Figure } from './Portrait'
+import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
+import RoomDread from './RoomDread'
 
 const LEVEL = 1
 const NICKNAME = 'guest' // 닉네임 입력 화면은 6주차에 붙인다
@@ -444,6 +446,8 @@ export default function Room1CrossExam({
       )}
 
       <div className="proto-body">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="do" face={moodKey} dread={dread} />
@@ -478,28 +482,22 @@ export default function Room1CrossExam({
                 {/* 심문 화면: 책상 너머의 도 씨. 표정은 상황에 따라 바뀐다 */}
                 <div className={`scene talk${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
                   <svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="경비실 책상 너머에 도 씨가 앉아 있다. 뒤로 CCTV 모니터와 문이 보인다.">
-                    <rect width="800" height="250" fill="#d9c98a" />
-                    <path d="M0 250h800" stroke="#a8955a" strokeWidth="5" />
-                    <path d="M200 0v250M600 0v250" stroke="#cdbc7c" strokeWidth="2" />
-                    <rect x="250" y="10" width="300" height="14" rx="3" fill="#8f8457" />
-                    <rect className="tube" x="258" y="13" width="284" height="8" rx="4" fill="#fffbe0" />
-                    <rect x="40" y="50" width="150" height="100" rx="4" fill="#27303b" />
-                    <rect x="48" y="58" width="64" height="40" fill="#4d6b7a" />
-                    <rect x="118" y="58" width="64" height="40" fill="#4d6b7a" />
-                    <rect x="48" y="104" width="64" height="38" fill="#0b0e13" />
-                    <rect x="118" y="104" width="64" height="38" fill="#4d6b7a" />
-                    <rect x="640" y="30" width="120" height="222" fill="#6f6642" />
-                    <rect x="650" y="40" width="100" height="212" fill="#9a8d5c" />
-                    <rect x="668" y="56" width="64" height="70" fill="#0b0e13" />
-                    <rect x="300" y="120" width="200" height="130" rx="10" fill="#3a2c20" />
-                    <rect y="252" width="800" height="68" fill="#5c452d" />
-                    <rect y="246" width="800" height="12" fill="#6d5236" />
-                    <path d="M92 238h86l-8 20h-70z" fill="#f8f9f6" stroke="#4f5b68" strokeWidth="2" />
-                    <path d="M610 226h40l-5 32h-30z" fill="#f8f9f6" stroke="#bf2f1b" strokeWidth="3" />
+                    {/* 손그림 배경(gpt-image-2). 책상 앞부분은 도 씨 앞을 가리도록 따로 겹친다 */}
+                    <image href="/art/bg/talk.webp" width="800" height="320" preserveAspectRatio="none" />
+                    <defs>
+                      <radialGradient id="talk-glow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0" stopColor="#fff6cf" stopOpacity=".5" />
+                        <stop offset="1" stopColor="#fff6cf" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <g className="tube">
+                      <ellipse cx="400" cy="20" rx="200" ry="30" fill="url(#talk-glow)" />
+                      <rect x="267" y="17" width="266" height="6" rx="3" fill="#fffbe0" opacity=".85" />
+                    </g>
                   </svg>
                   {jolt && <span className="burst">모순!</span>}
                   <div className={jolt ? 'talk-who jolt' : 'talk-who'}>
-                    <Figure who="do" face={moodKey} dread={dread} />
+                    <Figure who="do" face={moodKey} dread={dread} pose="talk" />
                   </div>
                   <div className="talk-desk" aria-hidden="true" />
                   <p className="talk-mood">{mood}</p>
@@ -535,6 +533,8 @@ export default function Room1CrossExam({
               <div className="room-act talk-cols">
                 {/* 대화창. 역전재판처럼 진술을 한 줄씩 넘겨 보며 캐묻거나 서류를 내민다 */}
                 <div className="dlg" role="status">
+                  {/* 진술은 도 씨 목소리로 읽는다. 추궁에 대한 답은 서버가 지어서 녹음이 없다 */}
+                  <VoiceLine text={replyOpen || curDone ? '' : curT.text} />
                   <span className="dlg-name">
                     야간 경비원 도 씨{!replyOpen && talkStep !== 'ask' ? ` · 진술 ${curT.id}/${TESTIMONY.length}` : ''}
                   </span>

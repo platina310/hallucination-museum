@@ -7,6 +7,9 @@ import type { RoomStats } from '../game/progress'
 import { QUESTIONS } from '../mock/room4'
 import type { TempKind, TempResult } from '../mock/room4'
 import { Coach, Mission } from './Guide'
+import { useHardMode } from '../game/mode'
+import type { Dread } from './Portrait'
+import RoomDread from './RoomDread'
 
 const HINTS = [
   '온도를 0에 두고 보존 온도를 물어보세요. 세 번 다 같은 답이 나옵니다. 그 답을 기록 자물쇠에 넣어 보세요.',
@@ -51,48 +54,98 @@ const MOOD_TEXT: Record<Mood, string> = {
 }
 
 // 벽에 붙은 조절기. 화면의 얼굴과 다이얼 바늘이 온도에 따라 바뀐다
-function Device({ t, mood, busy }: { t: number; mood: Mood; busy: boolean }) {
+// 하드 모드(별관은 본관보다 무섭다): 들어서자마자 입김이 나오고, 조절기에 묻기 시작하면 비닐 속에서 손과 얼굴이 밀고 나오고
+// 랙 사이에 그림자가 서며 화면에 다른 얼굴이 스친다. 자물쇠를 열면 조절기가 서리에 덮이고 화면 속 얼굴이 웃음을 멈추지 않는다
+const DREAD_LINE: Record<Dread, string> = {
+  0: '',
+  1: '입김이 하얗게 나옵니다. 랙 사이에서 비닐이 바스락거립니다',
+  2: '비닐에 싸인 작품 속에서 무언가 손바닥을 댑니다. 조절기 옆에 누가 서 있습니다',
+  3: '서리가 조절기를 덮었습니다. 화면 속 얼굴이 웃음을 멈추지 않습니다',
+}
+
+function Device({ t, mood, busy, dread = 0 }: { t: number; mood: Mood; busy: boolean; dread?: Dread }) {
   const angle = -120 + (t / 2) * 240
   return (
-    <svg viewBox="0 0 320 220" role="img" aria-label={`조절기 모락. 다이얼 ${t.toFixed(1)}`} className="device">
-      <rect x="20" y="14" width="280" height="192" rx="14" fill="#dfe6ea" stroke="#18202b" strokeWidth="3" />
-      <rect x="38" y="32" width="150" height="100" rx="8" fill="#0f1a22" stroke="#18202b" strokeWidth="3" />
-      <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none" className={busy ? 'device-face busy' : 'device-face'}>
-        {mood === 'dizzy' ? (
-          <>
-            <path d="M74 64l14 14M88 64l-14 14M138 64l14 14M152 64l-14 14" />
-            <path d="M84 106q8-10 16 0t16 0 16 0" />
-          </>
-        ) : (
-          <>
-            <path d={mood === 'stiff' ? 'M72 72h18M136 72h18' : 'M72 74q9-10 18 0M136 74q9-10 18 0'} />
-            <path d={mood === 'stiff' ? 'M92 106h42' : 'M90 100q23 16 46 0'} />
-          </>
-        )}
+    <svg viewBox="0 0 320 220" role="img" aria-label={`조절기 모락. 다이얼 ${t.toFixed(1)}${dread ? `. ${DREAD_LINE[dread]}` : ''}`} className={dread ? `device dread-${dread}` : 'device'}>
+      <defs>
+        <filter id="morak-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      {/* 손그림 몸체(ChatGPT Images 2.0). 화면 얼굴·바늘·숫자·막대만 값에 따라 그 위에 그린다 */}
+      {/* 가장자리를 흐려 방 배경 그림에 스며들게 한다 */}
+      <mask id="morak-feather" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="220">
+        <rect x="10" y="8" width="300" height="204" fill="#fff" filter="url(#morak-soft)" />
+      </mask>
+      <filter id="morak-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="6" />
+      </filter>
+      <image href={dread === 3 ? '/art/dev/morak-frost.webp' : '/art/dev/morak.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#morak-feather)" />
+      {/* 2단계부터 조절기 옆에 그림자가 반쯤 숨어 서 있다(패널 바깥만 보이게 자른다). 3단계에는 반대편에도 */}
+      <clipPath id="morak-out">
+        <rect x="301" y="0" width="19" height="220" />
+        <rect x="0" y="0" width="20" height="220" />
+      </clipPath>
+      {dread >= 2 && (
+        <g clipPath="url(#morak-out)" className="wraith-in">
+          <image href="/art/fx/wraith-1.webp" x="291" y="8" width="44" height="196" preserveAspectRatio="none" style={{ filter: 'brightness(.5) contrast(1.2)' }} />
+          {dread === 3 && <image href="/art/fx/wraith-3.webp" x="-14" y="14" width="42" height="193" preserveAspectRatio="none" style={{ filter: 'brightness(.5) contrast(1.2)' }} />}
+        </g>
+      )}
+      {dread >= 2 && (
+        <svg x="44" y="34" width="145" height="94" viewBox="0 0 512 384" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <image href="/art/fx/screen-ghost.webp" width="512" height="384" className={dread === 3 ? 'ghost-flash often' : 'ghost-flash'} style={{ mixBlendMode: 'screen' }} />
+        </svg>
+      )}
+      <g transform="translate(116.5 81) scale(.95) translate(-113 -82)" filter="url(#morak-glow)">
+        <g stroke="#7fe0c0" strokeWidth="4" strokeLinecap="round" fill="none" className={busy ? 'device-face busy' : 'device-face'}>
+          {dread === 3 ? (
+            <>
+              {/* 텅 빈 눈과 귀까지 찢어진 웃음 */}
+              <circle cx="81" cy="70" r="9" />
+              <circle cx="145" cy="70" r="9" />
+              <circle cx="83" cy="72" r="1.500" fill="#7fe0c0" />
+              <circle cx="143" cy="72" r="1.500" fill="#7fe0c0" />
+              <path d="M58 94q55 40 110 0" />
+              <path d="M72 101v8M86 106v10M100 109v10M114 110v10M128 109v10M142 106v10M156 101v8" strokeWidth="2.500" />
+            </>
+          ) : mood === 'dizzy' ? (
+            <>
+              <path d="M74 64l14 14M88 64l-14 14M138 64l14 14M152 64l-14 14" />
+              <path d="M84 106q8-10 16 0t16 0 16 0" />
+            </>
+          ) : (
+            <>
+              <path d={mood === 'stiff' ? 'M72 72h18M136 72h18' : 'M72 74q9-10 18 0M136 74q9-10 18 0'} />
+              <path d={mood === 'stiff' ? 'M92 106h42' : 'M90 100q23 16 46 0'} />
+            </>
+          )}
+        </g>
       </g>
-      <text x="113" y="150" textAnchor="middle" fontSize="13" fontFamily="var(--f-mono)" fill="#18202b">
+      <text x="116.500" y="146" textAnchor="middle" fontSize="9.500" fontWeight="700" fontFamily="var(--f-mono)" fill="#3a4148" opacity=".9">
         조절기 모락
       </text>
-      <circle cx="244" cy="86" r="44" fill="#f8f9f6" stroke="#18202b" strokeWidth="3" />
-      {[0, 0.5, 1, 1.5, 2].map((v) => {
-        const a = ((-120 + (v / 2) * 240 - 90) * Math.PI) / 180
-        return <line key={v} x1={244 + Math.cos(a) * 34} y1={86 + Math.sin(a) * 34} x2={244 + Math.cos(a) * 42} y2={86 + Math.sin(a) * 42} stroke="#18202b" strokeWidth="2.5" />
-      })}
-      <g transform={`rotate(${angle} 244 86)`} className="device-needle">
-        <line x1="244" y1="86" x2="244" y2="52" stroke="#bf2f1b" strokeWidth="5" strokeLinecap="round" />
-      </g>
-      <circle cx="244" cy="86" r="6" fill="#18202b" />
-      <text x="208" y="150" fontSize="11" fontFamily="var(--f-mono)" fill="#4f5b68">
+      {/* 다이얼: 눈금은 그림에 있다(8시 0, 12시 1, 4시 2) */}
+      <text x="225" y="97" textAnchor="middle" fontSize="8" fontFamily="var(--f-mono)" fill="#3a4148">
         0
       </text>
-      <text x="272" y="150" fontSize="11" fontFamily="var(--f-mono)" fill="#4f5b68">
+      <text x="262.500" y="97" textAnchor="middle" fontSize="8" fontFamily="var(--f-mono)" fill="#3a4148">
         2
       </text>
-      <text x="244" y="182" textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="var(--f-mono)" fill="#18202b">
+      <g transform={`rotate(${angle} 243.700 81.700)`} className="device-needle">
+        <g className="needle-shiver">
+          <line x1="243.700" y1="86" x2="243.700" y2="54" stroke="#b8321d" strokeWidth="3.500" strokeLinecap="round" />
+        </g>
+      </g>
+      <circle cx="243.700" cy="81.700" r="4.500" fill="#23282e" stroke="#8a9096" strokeWidth="1" />
+      <text x="243" y="172.500" textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="var(--f-mono)" fill="#7fe0c0" filter="url(#morak-glow)">
         {t.toFixed(1)}
       </text>
-      <rect x="38" y="166" width="150" height="22" rx="4" fill="#c9d3d9" stroke="#18202b" strokeWidth="2" />
-      <rect x="40" y="168" width={Math.max(4, (t / 2) * 146)} height="18" rx="3" fill={mood === 'dizzy' ? '#bf2f1b' : mood === 'easy' ? '#d9a514' : '#2b6f9c'} />
+      <rect x="47" y="159" width={Math.max(3, (t / 2) * 140)} height="17" rx="2" fill={mood === 'dizzy' ? '#bf2f1b' : mood === 'easy' ? '#d9a514' : '#2b6f9c'} opacity=".88" />
     </svg>
   )
 }
@@ -129,6 +182,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
   const solved = recordOpen && titleOpen
   const mood = moodOf(t)
   const askedRecordCold = log.some((l) => l.kind === 'record' && l.t <= 0.3)
+  const hard = useHardMode() // 하드 모드에서만 보존실이 변한다
+  const dread: Dread = !hard ? 0 : recordOpen || titleOpen ? 3 : log.length > 0 ? 2 : 1
 
   function stamp(text: string, bad: boolean) {
     setBurst({ text, bad })
@@ -229,6 +284,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
       />
 
       <div className="proto-body cards-first">
+        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={dread} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">
@@ -244,12 +301,18 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
           </div>
 
           <div className="room-scene">
-            <div className={calm ? 'gallery lab calm' : 'gallery lab'}>
+            <div className={`gallery lab${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
               <span className="gallery-tube" aria-hidden="true" />
+              {/* 랙 사이에 선 그림자. 3단계에는 반대편에도 하나 더 */}
+              {dread >= 2 && <img className="annex-wraith left" src="/art/fx/wraith-1.webp" alt="" aria-hidden="true" />}
+              {dread === 3 && <img className="annex-wraith right near" src="/art/fx/wraith-2.webp" alt="" aria-hidden="true" />}
               <div className="gallery-stage">
-                <Device t={t} mood={mood} busy={busy} />
+                <Device t={t} mood={mood} busy={busy} dread={dread} />
               </div>
-              <p className="gallery-mood">{MOOD_TEXT[mood]}</p>
+              <p className="gallery-mood">
+                {MOOD_TEXT[mood]}
+                {dread ? `. ${DREAD_LINE[dread]}` : ''}
+              </p>
               {burst && <span className={burst.bad ? 'burst' : 'burst ok'}>{burst.text}</span>}
               <div className="gallery-objs" role="group" aria-label="보존실에서 살펴볼 곳">
                 {SPOTS.map((s, i) => (

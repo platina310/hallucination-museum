@@ -1,4 +1,4 @@
-// 정문. 다섯 방에서 얻은 단서를 조합해야 열린다. 방들과 같은 방식으로, 로비를 뒤지고 관장 AI와 대화한다.
+// 정문. 본관 세 방에서 얻은 단서를 조합해야 열린다. 방들과 같은 방식으로, 로비를 뒤지고 관장 AI와 대화한다.
 // 관장 AI는 2024년 규칙을 자신 있게 말한다. 게시판 포스터 뒤에 가려진 최근 공지를 찾아야 한다.
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -7,6 +7,7 @@ import { GATE_IDS } from '../game/rooms'
 import { useClues } from '../game/clues'
 import { DIRECTOR_LINES, NOTICES } from '../mock/final'
 import { Coach } from './Guide'
+import VoiceLine from './VoiceLine'
 
 // 로비에서 살펴볼 곳. 자리는 그림 크기에 대한 백분율이다.
 interface Spot {
@@ -21,34 +22,34 @@ interface Spot {
 }
 
 const SPOTS: Spot[] = [
-  { id: 'board', label: '게시판 공지', note: '게시판 한가운데에 공지가 꽂혀 있어요. 압정이 빨갛게 녹슬었네요.', notice: 0, x: 5, y: 17.8, w: 9, h: 20 },
+  { id: 'board', label: '게시판 공지', note: '게시판 한가운데에 공지가 꽂혀 있어요. 압정이 빨갛게 녹슬었네요.', notice: 0, x: 9, y: 17.5, w: 8, h: 18.5 },
   {
     id: 'poster',
     label: '전시 포스터',
     note: "'하반기 전시 일정' 포스터예요. 들춰 보니 뒤에 종이가 한 장 더 붙어 있어요. 누가 일부러 가려 놓은 것처럼요.",
     notice: 1,
-    x: 14.75,
-    y: 17.8,
-    w: 12.75,
-    h: 27,
+    x: 19,
+    y: 17.5,
+    w: 11.5,
+    h: 26,
   },
-  { id: 'camera', label: '천장 카메라', note: '빨간 불이 켜진 카메라예요. 제가 한 걸음 옮기면… 따라서 돌아가네요.', x: 40.5, y: 6, w: 8, h: 10.5 },
-  { id: 'log', label: '방문자 명부', note: '안내대에 방문자 명부가 펼쳐져 있어요. 마지막 줄은 11월 14일. 들어온 시각만 있고 나간 시각은 비어 있어요.', x: 35.75, y: 63.5, w: 9, h: 9.5 },
+  { id: 'camera', label: '천장 카메라', note: '빨간 불이 켜진 카메라예요. 제가 한 걸음 옮기면… 따라서 돌아가네요.', x: 42.5, y: 5, w: 7, h: 9.5 },
+  { id: 'log', label: '방문자 명부', note: '안내대에 방문자 명부가 펼쳐져 있어요. 마지막 줄은 11월 14일. 들어온 시각만 있고 나간 시각은 비어 있어요.', x: 39, y: 59.5, w: 7, h: 6.5 },
   {
     id: 'glass',
     label: '정문 유리',
     note: '유리 너머는 캄캄해요. 유리에 로비가 비치는데, 제 뒤에 누가 서 있는 것 같아서 돌아봤더니… 아무도 없어요.',
-    x: 61.75,
-    y: 17.3,
-    w: 24,
-    h: 28,
+    x: 63.5,
+    y: 18,
+    w: 21,
+    h: 26,
   },
 ]
 
 const HINTS = [
   '관장의 말을 그대로 믿기 전에 로비 게시판에서 근거를 확인하세요.',
   '게시판의 전시 포스터를 눌러 보세요. 뒤에 종이가 한 장 더 붙어 있습니다.',
-  '공지가 두 장이면 날짜가 최근인 쪽을 따릅니다. 단서 수첩의 다섯 가지에서 숫자를 하나씩 뽑아, 새 공지의 순서(방 5부터 거꾸로)로 늘어놓으세요.',
+  '공지가 두 장이면 날짜가 최근인 쪽을 따릅니다. 단서 수첩의 세 가지에서 숫자를 하나씩 뽑아, 새 공지의 순서(방 3부터 거꾸로)로 늘어놓으세요.',
 ]
 
 type Screen = 'idle' | 'sure' | 'glitch' | 'humble'
@@ -179,7 +180,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
 
   let coach = '화면을 눌러 관장 AI에게 정문 암호를 물어보세요. 로비도 눌러 살펴보세요.'
   if (open) coach = '탈출입니다. AI가 아는 것은 배운 시점까지입니다.'
-  else if (hasNew) coach = '공지가 두 장입니다. 날짜가 최근인 쪽을 따라 단서 수첩의 다섯 숫자를 늘어놓고 키패드에 입력하세요. 관장에게 새 공지를 내밀어 봐도 좋습니다.'
+  else if (hasNew) coach = '공지가 두 장입니다. 날짜가 최근인 쪽을 따라 단서 수첩의 세 숫자를 늘어놓고 키패드에 입력하세요. 관장에게 새 공지를 내밀어 봐도 좋습니다.'
   else if (hasOld) coach = '게시판 공지와 관장의 말이 같습니다. 그런데 이 공지가 가장 최근 것일까요? 게시판을 더 살펴보세요.'
   else if (asked) coach = '관장은 자신 있게 답했습니다. 믿기 전에 로비 게시판에서 근거를 확인하세요.'
 
@@ -189,7 +190,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
     <div className="final">
       <div className="final-head">
         <h3>수장고 정문</h3>
-        <p>방 다섯 개를 모두 통과했어요. 마지막으로 정문 암호 다섯 자리를 맞히면 탈출이에요. 방마다 적어 둔 단서를 전부 써먹을 차례예요.</p>
+        <p>본관 방 세 개를 모두 통과했어요. 마지막으로 정문 암호 세 자리를 맞히면 탈출이에요. 방마다 적어 둔 단서를 전부 써먹을 차례예요.</p>
       </div>
       <div className="proto-body">
         <div className="room">
@@ -198,104 +199,99 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
               <svg viewBox="0 0 800 450" role="img" aria-label="형광등이 켜진 누런 로비. 왼쪽에 게시판, 가운데에 관장 AI의 화면과 안내대, 오른쪽에 정문과 키패드가 있다.">
                 <defs>
                   <clipPath id="gate-glass">
-                    <rect x="498" y="82" width="78" height="118" />
-                    <rect x="604" y="82" width="78" height="118" />
+                    <rect x="510" y="83" width="68" height="115" />
+                    <rect x="605" y="83" width="69" height="115" />
                   </clipPath>
+                  <radialGradient id="gate-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stopColor="#fff6cf" stopOpacity=".5" />
+                    <stop offset="1" stopColor="#fff6cf" stopOpacity="0" />
+                  </radialGradient>
+                  <linearGradient id="gate-out" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fffdf0" />
+                    <stop offset="1" stopColor="#ffe9a8" />
+                  </linearGradient>
+                  <linearGradient id="gate-floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fff6c9" stopOpacity=".5" />
+                    <stop offset="1" stopColor="#fff6c9" stopOpacity="0" />
+                  </linearGradient>
+                  <filter id="cork" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+                    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" />
+                    <feColorMatrix type="matrix" values="0 0 0 0 .40  0 0 0 0 .30  0 0 0 0 .17  0 0 0 .55 0" />
+                    <feComposite in2="SourceGraphic" operator="in" />
+                    <feBlend in2="SourceGraphic" mode="multiply" />
+                  </filter>
                 </defs>
-                <rect width="800" height="332" fill="#d9c98a" />
-                <path d="M0 332h800" stroke="#a8955a" strokeWidth="5" />
-                <rect y="334" width="800" height="116" fill="#b9a56b" />
-                <path d="M0 372h800M0 416h800M-60 450l230-116M300 450l60-116M560 450l-50-116M860 450L660 334" stroke="#a8955a" strokeWidth="2" />
-                <path d="M262 40v292M450 40v292" stroke="#cdbc7c" strokeWidth="2" />
+                {/* 손그림 배경(gpt-image-2). 바뀌는 것만 위에 겹친다 */}
+                <image href="/art/bg/gate.webp" width="800" height="450" preserveAspectRatio="none" />
                 {/* 형광등 */}
-                <rect x="210" y="10" width="300" height="16" rx="3" fill="#8f8457" />
-                <rect className="tube" x="218" y="14" width="284" height="8" rx="4" fill="#fffbe0" />
-
-                {/* 게시판. 최근 공지는 전시 포스터 뒤에 가려져 있다 */}
-                <rect x="26" y="66" width="210" height="148" fill="#8a6a44" />
-                <rect x="34" y="74" width="194" height="132" fill="#c9a66b" />
-                <rect x="46" y="86" width="60" height="80" fill="#f8f9f6" />
-                <rect x="52" y="94" width="48" height="8" fill="#4f5b68" />
-                <path d="M52 112h48M52 122h48M52 132h48M52 142h30" stroke="#4f5b68" strokeWidth="3" />
-                <circle cx="76" cy="88" r="4.500" fill="#8a2a1b" />
-                <rect x="50" y="174" width="40" height="24" fill="#f0d24a" transform="rotate(4 70 186)" />
-                <rect x="150" y="112" width="66" height="84" fill="#f8f9f6" stroke="#bf2f1b" strokeWidth="2" />
-                <rect x="156" y="120" width="54" height="8" fill="#bf2f1b" />
-                <path d="M156 138h54M156 148h54M156 158h54M156 168h36" stroke="#4f5b68" strokeWidth="3" />
-                <g transform={hasNew ? 'rotate(-24 126 88)' : undefined}>
-                  <rect x="122" y="84" width="96" height="114" fill="#27303b" />
-                  <circle cx="170" cy="126" r="24" fill="#f0d24a" />
-                  <path d="M122 160l96-22v22l-96 22z" fill="#bf2f1b" />
-                  <path d="M132 186h60" stroke="#f8f9f6" strokeWidth="4" />
-                  <circle cx="126" cy="88" r="4.500" fill="#c9a94a" />
+                <g className="tube">
+                  <ellipse cx="372" cy="20" rx="190" ry="28" fill="url(#gate-glow)" />
+                  <rect x="240" y="15" width="266" height="6" rx="3" fill="#fffbe0" opacity=".85" />
                 </g>
 
-                {/* 천장 카메라 */}
-                <path d="M355 26v12" stroke="#27303b" strokeWidth="6" />
-                <g transform="rotate(12 355 50)">
-                  <rect x="328" y="38" width="54" height="24" rx="4" fill="#27303b" />
-                  <circle cx="372" cy="50" r="8" fill="#0b0e13" stroke="#6b7786" strokeWidth="2" />
-                  <circle className="led" cx="338" cy="46" r="3.500" fill="#ff6b4f" />
-                </g>
+                {/* 게시판. 최근 공지는 전시 포스터 뒤에 가려져 있다. 포스터를 들추면 그 자리에 공지가 드러난다 */}
+                {hasNew && (
+                  <>
+                    <rect x="151" y="80" width="93" height="117" fill="#8a6a44" filter="url(#cork)" />
+                    <g filter="url(#cork)">
+                      <rect x="165" y="104" width="66" height="84" fill="#e8dfc4" stroke="#8d2a1b" strokeWidth="2" transform="rotate(2 198 146)" />
+                    </g>
+                    <g transform="rotate(2 198 146)">
+                      <rect x="171" y="112" width="54" height="8" fill="#a8321f" opacity=".9" />
+                      <path d="M171 130h54M171 140h54M171 150h54M171 160h36" stroke="#4f4a40" strokeWidth="3" opacity=".8" />
+                      <circle cx="198" cy="106" r="3.500" fill="#8a2a1b" />
+                    </g>
+                    <image
+                      href="/art/bg/gate-poster.webp"
+                      x="151.875"
+                      y="80.625"
+                      width="90.625"
+                      height="115"
+                      preserveAspectRatio="none"
+                      transform="rotate(-24 159 88)"
+                      style={{ filter: 'drop-shadow(2px 4px 3px rgba(0,0,0,.5))' }}
+                    />
+                  </>
+                )}
+
+                {/* 천장 카메라의 불 */}
+                <circle className="led" cx="352" cy="43" r="2.600" fill="#ff6b4f" />
 
                 {/* 관장 AI의 화면. 표정은 대화에 따라 바뀐다 */}
-                <rect x="296" y="92" width="118" height="124" rx="8" fill="#27303b" />
-                <rect x="306" y="102" width="98" height="68" rx="3" fill="#0b0e13" stroke={screen === 'glitch' ? '#ff6b4f' : '#0b0e13'} strokeWidth="3" />
+                <rect x="327" y="100" width="90" height="67" rx="3" fill="#06080b" stroke={screen === 'glitch' ? '#ff6b4f' : 'none'} strokeWidth="3" />
                 {!open && (
-                  <g key={screen} className="pop" stroke={sc} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none">
-                    {screen === 'idle' && <path d="M332 126v10M378 126v10M340 154h30" />}
-                    {screen === 'sure' && <path d="M324 134q8-12 16 0M370 134q8-12 16 0M336 152q6 8 12 0t12 0t12 0" />}
-                    {screen === 'glitch' && <path d="M325 123l14 14M339 123l-14 14M371 123l14 14M385 123l-14 14M334 156l8-6 8 6 8-6 8 6 8-6" />}
-                    {screen === 'humble' && <path d="M324 134h16M370 134h16M346 156q9-6 18 0" />}
+                  <g transform="translate(17 -2)">
+                    <g key={screen} className="pop" stroke={sc} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                      {screen === 'idle' && <path d="M332 126v10M378 126v10M340 154h30" />}
+                      {screen === 'sure' && <path d="M324 134q8-12 16 0M370 134q8-12 16 0M336 152q6 8 12 0t12 0t12 0" />}
+                      {screen === 'glitch' && <path d="M325 123l14 14M339 123l-14 14M371 123l14 14M385 123l-14 14M334 156l8-6 8 6 8-6 8 6 8-6" />}
+                      {screen === 'humble' && <path d="M324 134h16M370 134h16M346 156q9-6 18 0" />}
+                    </g>
                   </g>
                 )}
-                <path d="M312 182h86M312 190h86M312 198h86M312 206h86" stroke="#4f5b68" strokeWidth="3" strokeDasharray="4 4" />
-                <rect x="320" y="222" width="70" height="20" rx="3" fill="#f8f9f6" />
-                <text x="355" y="237" textAnchor="middle" fontFamily="sans-serif" fontSize="13" fontWeight="700" fill="#18202b">관장 AI</text>
+                <text x="372" y="234" textAnchor="middle" fontFamily="sans-serif" fontSize="12" fontWeight="700" fill="#2a2118" opacity=".88">관장 AI</text>
+                <text x="367" y="348" textAnchor="middle" fontFamily="sans-serif" fontSize="16" fontWeight="700" fill="#2a2118" opacity=".88">안내</text>
 
-                {/* 안내대와 방문자 명부 */}
-                <rect x="240" y="318" width="220" height="14" fill="#6d5236" />
-                <rect x="250" y="332" width="200" height="118" fill="#5c452d" />
-                <rect x="318" y="356" width="64" height="30" rx="3" fill="#f8f9f6" />
-                <text x="350" y="377" textAnchor="middle" fontFamily="sans-serif" fontSize="17" fontWeight="700" fill="#18202b">안내</text>
-                <g transform="rotate(-4 322 308)">
-                  <rect x="292" y="298" width="60" height="22" fill="#f8f9f6" stroke="#4f5b68" strokeWidth="2" />
-                  <path d="M322 298v22M298 305h18M298 312h18M328 305h18M328 312h8" stroke="#4f5b68" strokeWidth="2" />
-                </g>
-
-                {/* 정문과 키패드 */}
-                <rect x="556" y="26" width="68" height="22" rx="3" fill={open ? '#5fd09a' : '#1b7550'} />
-                <text x="590" y="42" textAnchor="middle" fontFamily="sans-serif" fontSize="13" fontWeight="700" fill="#f8f9f6">출구</text>
-                <rect x="476" y="56" width="228" height="278" fill="#6f6642" />
+                {/* 출구 표지와 정문 */}
+                <rect x="562" y="28" width="60" height="19" rx="2" fill={open ? '#5fd09a' : '#1b7550'} opacity=".92" />
+                <text x="592" y="42" textAnchor="middle" fontFamily="sans-serif" fontSize="12" fontWeight="700" fill="#f8f9f6">출구</text>
                 {open ? (
                   <>
-                    <rect x="486" y="66" width="208" height="268" fill="#fff6c9" />
-                    <path d="M486 334h208l70 116H416z" fill="#fff6c9" opacity=".45" />
-                    <path d="M486 66h22v268h-22zM672 66h22v268h-22z" fill="#9a8d5c" />
+                    <rect x="499" y="63" width="190" height="282" fill="url(#gate-out)" />
+                    <path d="M499 345h190l70 105H429z" fill="url(#gate-floor)" />
                   </>
                 ) : (
-                  <>
-                    <rect x="486" y="66" width="102" height="268" fill="#9a8d5c" />
-                    <rect x="592" y="66" width="102" height="268" fill="#9a8d5c" />
-                    <rect x="498" y="82" width="78" height="118" fill="#0b0e13" />
-                    <rect x="604" y="82" width="78" height="118" fill="#0b0e13" />
-                    <path d="M506 190l60-98M612 190l60-98" stroke="#1d2530" strokeWidth="6" />
-                    <g clipPath="url(#gate-glass)">
-                      <g className={shade ? 'shade on' : 'shade'} fill="#000" stroke="#232c38" strokeWidth="1.500">
-                        <ellipse cx="590" cy="120" rx="15" ry="20" />
-                        <path d="M566 150q24-12 48 0l6 54h-60z" />
-                      </g>
+                  <g clipPath="url(#gate-glass)">
+                    <g className={shade ? 'shade on' : 'shade'} fill="#000" stroke="#232c38" strokeWidth="1.500">
+                      <ellipse cx="592" cy="122" rx="15" ry="20" />
+                      <path d="M568 152q24-12 48 0l6 54h-60z" />
                     </g>
-                    <rect x="570" y="216" width="10" height="44" rx="4" fill="#c9a94a" />
-                    <rect x="600" y="216" width="10" height="44" rx="4" fill="#c9a94a" />
-                  </>
+                  </g>
                 )}
-                <rect x="716" y="178" width="30" height="56" rx="4" fill="#27303b" />
-                <rect x="721" y="184" width="20" height="10" fill={open ? '#5fd09a' : '#ff6b4f'} />
-                <path d="M724 202h14M724 211h14M724 220h14" stroke="#9aa5b1" strokeWidth="4" strokeDasharray="3 2.500" />
+                <rect x="717" y="183" width="18" height="9" rx="1" fill={open ? '#5fd09a' : '#ff6b4f'} opacity=".9" />
               </svg>
 
-              <button type="button" className={burst ? 'spot guard jolt' : 'spot guard'} style={{ left: '37%', top: '20.400%', width: '14.750%', height: '33.500%' }} onClick={() => { setPicking(false); setPanel('talk') }}>
+              <button type="button" className={burst ? 'spot guard jolt' : 'spot guard'} style={{ left: '39.250%', top: '20%', width: '14%', height: '33.500%' }} onClick={() => { setPicking(false); setPanel('talk') }}>
                 <span className="spot-tag">관장 AI에게 말 걸기</span>
               </button>
               {SPOTS.map((s) => (
@@ -310,7 +306,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                   <span className="spot-tag">{s.label}</span>
                 </button>
               ))}
-              <button type="button" className={`spot${open ? ' done' : ''}`} style={{ left: '88.900%', top: '38%', width: '5.200%', height: '15%' }} aria-label="정문 키패드 누르기" onClick={() => { setPicking(false); setPanel('door') }}>
+              <button type="button" className={`spot${open ? ' done' : ''}`} style={{ left: '88.500%', top: '38.500%', width: '4.500%', height: '13%' }} aria-label="정문 키패드 누르기" onClick={() => { setPicking(false); setPanel('door') }}>
                 <span className="spot-tag">정문 키패드</span>
               </button>
               <p className="talk-mood">{mood}</p>
@@ -366,7 +362,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
               ) : panel === 'door' ? (
                 <>
                   <span className="dlg-name me">정문 키패드</span>
-                  <p>암호 다섯 자리를 누르면 정문이 열려요. 수첩을 다시 펴 봐요.</p>
+                  <p>암호 세 자리를 누르면 정문이 열려요. 수첩을 다시 펴 봐요.</p>
                   <ul className="notebook gap-small">
                     {GATE_IDS.map((id) => (
                       <li key={id}>
@@ -376,15 +372,15 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                   </ul>
                   <form className="drawer-row" onSubmit={(e) => void submit(e)}>
                     <label htmlFor="final-input" className="sr-only">
-                      정문 암호 다섯 자리
+                      정문 암호 세 자리
                     </label>
                     <input
                       id="final-input"
                       className="code-input"
                       inputMode="numeric"
                       autoComplete="off"
-                      maxLength={5}
-                      placeholder="00000"
+                      maxLength={3}
+                      placeholder="000"
                       value={code}
                       onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                     />
@@ -399,6 +395,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                 </>
               ) : (
                 <>
+                  <VoiceLine text={open ? '' : line.a} />
                   <span className="dlg-name">관장 AI</span>
                   {line.q && <p className="dlg-q">나: {line.q}</p>}
                   <p>{line.a}</p>
@@ -457,7 +454,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
           </div>
           <div>
             <h3>단서 수첩</h3>
-            <p>다섯 방을 나오며 적어 둔 것입니다.</p>
+            <p>본관 세 방을 나오며 적어 둔 것입니다.</p>
             <ul className="notebook gap-top">
               {GATE_IDS.map((id) => (
                 <li key={id}>

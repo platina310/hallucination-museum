@@ -9,8 +9,8 @@ export const CLUES: Record<number, string> = {
   5: '2차 공격 4건을 모두 막아 냄',
 }
 
-const FINAL_CODE = '43782'
-const OLD_RULE_CODE = '28734'
+const FINAL_CODE = '782'
+const OLD_RULE_CODE = '287'
 
 export function checkFinal(code: string): { correct: boolean; note: string } {
   const c = code.replace(/\D/g, '')

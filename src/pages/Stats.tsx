@@ -84,7 +84,11 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 const WHY: Record<string, string> = {
   timeout: '시간 초과',
   rate_limit: '모델 제공사의 한도',
-  llm_error: '모델 오류',
+  llm_error: '모델 오류(그 밖)',
+  provider_busy: '제공사 붐빔(503)',
+  provider_error: '제공사 서버 오류(5xx)',
+  connection: '연결 실패',
+  auth: '키 문제',
   model_busy: '모델 붐빔',
   daily_cap: '하루 한도',
   presenter_reserve: '발표자 몫',
