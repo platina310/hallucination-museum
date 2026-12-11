@@ -26,7 +26,7 @@ const CONDITIONS: { condition: string; plan: string; status: Status; statusText:
 
 const GRADING: { item: string; weight: string; show: string }[] = [
   { item: '시스템 기능 설계·구현', weight: '30%', show: '방마다 다른 AI 활용 방식, 코드 판정 구조, 응답 검증과 오류 대응' },
-  { item: 'Needs 파악·문제 정의', weight: '20%', show: 'AI 기초 교육 수요, Gandalf와의 비교, 입장 전후 퀴즈로 잰 학습 효과' },
+  { item: 'Needs 파악·문제 정의', weight: '20%', show: 'AI 기초 교육 수요와 시장 규모, 경쟁·대체 서비스 6종 비교, SWOT, 입장 전후 퀴즈로 재는 학습 효과' },
   { item: 'UI/UX·사용성', weight: '20%', show: '임무와 다음 수 안내, PC·모바일 대응, 로딩·오류·빈 결과 처리, 고친 사례' },
   { item: '데이터·API 활용', weight: '10%', show: '공개 공격문 278,945건의 정제와 수법 분류, 지시문 네 조건의 유출률 실험, 판정 규칙을 고친 과정, 플레이 로그' },
   { item: '성능·보안 등 비기능', weight: '10%', show: '응답 속도를 구간별로 실측(질문 하나에 1초 안팎), 무료 한도와 발표자 우선 모드, 보안 점검 10항목과 남은 한계' },

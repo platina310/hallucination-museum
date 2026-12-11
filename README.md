@@ -7,7 +7,7 @@ KAIST 디지털금융MBA 「금융빅데이터분석실습」 6조 팀 프로젝
 
 | 무엇 | 주소 | 내용 |
 |---|---|---|
-| 팀 페이지 (발표용) | https://hallucination-museum.vercel.app | 주제, 대상 사용자와 문제, 데이터와 실험 결과, AI 활용, 게임 안내, 시행착오, 일정 |
+| 팀 페이지 (발표용) | https://hallucination-museum.vercel.app | 발표 순서대로 여덟 구역. 구역마다 평가 항목 하나, 결론 한 줄, 숫자와 화면 그림. 자세한 내용은 접어 두고 "모두 펼치기"로 열람 |
 | 게임 | https://hallucination-museum.vercel.app/game | 본관 방 3개와 정문, 탈출 뒤에 열리는 별관 방 2개 |
 | 분석 페이지 | https://hallucination-museum.vercel.app/stats | 공격 수법 분포, 조건별 유출, 방별 통과와 퀴즈 정답률 변화 |
 | 상세 자료 | https://hallucination-museum.vercel.app/detail | 벤치마킹, 사용성 개선 기록 전체, 시스템 설계, 시행착오 전체, 성능·보안 점검, 강의 조건 대조표 |
@@ -45,7 +45,8 @@ npm run build    # 타입 검사 후 dist/ 생성
 
 | 경로 | 역할 |
 |---|---|
-| `src/pages/Idea.tsx` | 팀 페이지 (`/`, 발표 URL) |
+| `src/pages/Idea.tsx` | 팀 페이지 (`/`, 발표 URL). 발표 순서(`AGENDA`), 방별 AI와 코드의 역할(`WHO_DOES`), 접는 상자(`Fold`) |
+| `public/shots/` | 팀 페이지에 싣는 게임 화면 그림. 일반 모드, PC 1366x768과 모바일 390x844에서 촬영 |
 | `src/pages/Game.tsx` | 게임 화면 (`/game`, 예전 주소 `/prototype`) |
 | `src/pages/Detail.tsx` | 상세 자료 (`/detail`). 표 내용은 파일 위쪽 배열만 수정 |
 | `src/App.tsx` | 주소로 화면 선택. 팀 페이지만 먼저 싣고 게임·상세·분석 화면은 들어왔을 때 내려받음 |
@@ -62,6 +63,7 @@ npm run build    # 타입 검사 후 dist/ 생성
 | `src/pages/Stats.tsx` | 분석 페이지 (`/stats`). 막대 그래프는 `src/components/Bars.tsx` |
 | `src/components/Guide.tsx` | 임무, 다음 수, 힌트, 퀴즈 공통 요소 |
 | `src/api.ts` | 화면과 서버 사이의 유일한 연결 지점 |
+| `src/content/market.ts` | 시장 자료, 경쟁·대체 서비스 비교, SWOT, 그 출처 |
 | `src/content/results.ts` | 공격문 정제와 자동 실험 결과, 시행착오와 사용성 개선 기록. `main: true`인 것만 팀 페이지에, 전체는 상세 자료에 표시 |
 | `src/mock/` | 화면에 보이는 자료 (진술서, 사건 파일, 공지). 정답은 두지 않음 |
 | `src/script/` | 서버가 답하지 못할 때만 내려받는 대본과 정답. 화면 코드와 다른 묶음 |
