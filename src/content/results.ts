@@ -366,3 +366,31 @@ export const COSTS: { item: string; service: string; paid: string; note: string 
   },
 ]
 export const COST_NOTE = '합계는 $75와 ₩16,500에 목소리 구독료. 목소리는 요금표 정가 기준. 참고: 개발에는 Claude Ultra 구독을 사용. 과제 밖의 용도에도 쓰는 구독이라 합계에는 넣지 않음'
+
+// 영상을 만든 분량과 경로별 단가. 분량은 보관소(studio-assets 가지)에 남은 컷을 하나씩 재서 더한 값
+export const VIDEO_MADE = {
+  total: '24컷 142초',
+  parts: [
+    { what: '인트로 미리보기', cuts: '6컷', seconds: '38초', res: '480p' },
+    { what: '인트로 본 생성 (다시 만든 2컷 포함)', cuts: '10컷', seconds: '62초', res: '720p' },
+    { what: '방 통과 영상', cuts: '5컷', seconds: '20초', res: '480p' },
+    { what: '엔딩', cuts: '3컷', seconds: '22초', res: '720p' },
+  ],
+}
+export const VIDEO_ROUTES: { route: string; p720: string; p480: string; same: string; auto: string }[] = [
+  { route: 'fal (이번에 쓴 곳)', p720: '약 $0.47', p480: '약 $0.22', same: '약 $52', auto: '가능' },
+  { route: 'BytePlus ModelArk (ByteDance 공식 API)', p720: '약 $0.23', p480: '약 $0.10', same: '약 $25', auto: '가능. 그림은 다른 서비스와 키가 따로 필요' },
+  { route: 'Dreamina 구독 (ByteDance 앱)', p720: '약 $0.36', p480: '요금표에 없음', same: '월 $15에 720p 약 42초라 한 달치로 부족', auto: '불가. 앱에서 한 컷씩 직접 생성' },
+]
+export const VIDEO_ROUTE_NOTES = [
+  'fal을 고른 이유: 키 하나와 잔액 하나로 그림(ChatGPT Images 2.0)과 영상(Seedance 2.5)을 함께 쓸 수 있고, Claude가 MCP로 바로 호출 가능',
+  '돌아보면: 영상 단가만 보면 공식 API가 절반 수준. 같은 분량을 공식 API로 만들었다면 영상 비용 약 $27 절감',
+  '그림: fal에서 쓴 약 $67 가운데 영상이 약 $52, 그림 약 69장이 약 $14로 추정. ChatGPT 유료 구독은 앱 안의 그림 생성만 포함하고 API 사용료는 별도라 이 비용을 대신하지 못함',
+  '한계: 단가는 2026년 10~11월 각 사 요금표를 인용한 비교 자료 기준. 실제 청구는 토큰 단위라 초당 값과 차이 가능. 같은 분량 비용과 절감액은 추정',
+]
+export const VIDEO_ROUTE_SOURCES: { label: string; url: string }[] = [
+  { label: 'ArgoLink, Seedance 2.5 API 가격 비교 (BytePlus와 fal)', url: 'https://argolink.io/en/blog/seedance-2-5-api-discounts-checked' },
+  { label: 'AdAnt, Seedance 2.5 초당 가격', url: 'https://adant.ai/guides/seedance-2-5-price' },
+  { label: 'ToolColumn, Seedance 2.5 구독과 API 경로', url: 'https://www.toolcolumn.com/tools/seedance' },
+  { label: 'OpenAI 도움말, API 사용료는 ChatGPT 구독과 별도', url: 'https://help.openai.com/en/articles/8156019-is-api-usage-included-in-chatgpt-subscriptions' },
+]
