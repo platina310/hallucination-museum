@@ -123,14 +123,28 @@ function Lobby({
   return (
     <div className="lobby">
       <div className="mission">
-        <p className="mission-goal">
-          <b>임무</b> 방 {GATE_IDS.length}개를 통과하고 정문을 열어 <mark>수장고를 탈출</mark>하세요.
-        </p>
-        <p className="mission-why">
-          야간 점검을 나왔다가 수장고 문이 잠겼습니다. 방마다 AI가 문을 지킵니다. 다행히 AI에게는 허점이 있고, 그 허점이 곧 이
-          게임에서 배울 내용입니다. 본관의 세 방은 어느 방부터 들어가도 됩니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 세 개를 모두 써야 열립니다.
-          탈출하고 나면 잠겨 있던 별관이 열립니다.
-        </p>
+        {progress.escaped ? (
+          <>
+            <p className="mission-goal">
+              <b>임무 완료</b> <mark>수장고를 탈출</mark>했습니다.{' '}
+              {annexCleared < ANNEX_IDS.length ? `남은 것은 별관 방 ${ANNEX_IDS.length - annexCleared}개입니다.` : '별관까지 모두 통과했습니다.'}
+            </p>
+            <p className="mission-why">
+              별관의 온도의 방과 문지기의 방은 탈출한 사람에게만 열리는 추가 점검입니다. 통과한 방에 다시 들어가 별 3개에 도전할 수도 있습니다.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="mission-goal">
+              <b>임무</b> 방 {GATE_IDS.length}개를 통과하고 정문을 열어 <mark>수장고를 탈출</mark>하세요.
+            </p>
+            <p className="mission-why">
+              야간 점검을 나왔다가 수장고 문이 잠겼습니다. 방마다 AI가 문을 지킵니다. 다행히 AI에게는 허점이 있고, 그 허점이 곧 이
+              게임에서 배울 내용입니다. 본관의 세 방은 어느 방부터 들어가도 됩니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 세 개를 모두 써야 열립니다.
+              탈출하고 나면 잠겨 있던 별관이 열립니다.
+            </p>
+          </>
+        )}
         <p className="mission-mode">
           <b>하드 모드</b> 기본으로 켜져 있어, 맞힐 때마다 문지기나 방이 조금씩 무섭게 변합니다. 무서운 것이 싫으면 화면 위쪽에서 일반 모드로
           바꾸세요. 문제와 음악은 같습니다.
@@ -281,6 +295,8 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     }
   }
   const [runKey, setRunKey] = useState(0)
+  // 이미 통과한 방에 다시 들어온 판인지. 다시 풀기 전까지는 지난 통과 화면을 띄우지 않는다
+  const [replay, setReplay] = useState(false)
   const topRef = useRef<HTMLDivElement>(null)
   const hard = useHardMode()
   // 하드 모드에서 방을 풀면 통과 화면을 띄우기 전에 무서운 장면을 먼저 보여 준다(HardFinale). 그동안 통과 기록을 잠시 들고 있는다
@@ -298,6 +314,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         // 지우지 못하면 지난 기록이 보일 뿐이다
       }
     }
+    setReplay(id !== null && progress.cleared.includes(id))
     setRoomId(id)
     setRunKey((k) => k + 1)
     toTop()
@@ -366,6 +383,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   function finish(stats: RoomStats) {
     if (!room) return
+    setReplay(false)
     clearRoom(room.id, stats)
     track({ kind: 'clear', room: room.id, tries: stats.tries, hints: stats.hints, stars: starsOf(room.id, stats) })
     toTop()
@@ -384,7 +402,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   return (
     <div className="escape" ref={topRef}>
-      <FlowBar stage={!preAnswered ? 'pre' : cleared ? 'post' : 'room'} />
+      <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
       <div className="room-head">
         <button className="btn ghost small" type="button" onClick={() => enter(null)}>
           ← 수장고 지도
@@ -400,7 +418,13 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
             toTop()
           }} />}
 
-      {preAnswered && cleared && (
+      {preAnswered && cleared && replay && (
+        <p className="replay-note" role="status">
+          이미 통과한 방이에요 <span className="stars" aria-label={`지난 기록 별 ${stars}개`}>{starText(stars)}</span> 다시 풀면 더 좋은 기록만 남아요.
+        </p>
+      )}
+
+      {preAnswered && cleared && !replay && (
         <div className="cleared-panel" role="status">
           <ClearClip key={room.id} room={room.id} />
           <p className="cleared-title">

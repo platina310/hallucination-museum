@@ -1,5 +1,6 @@
 // 게임 화면 (/game). 5주차 LMS에 프로토타입 URL로 낸 /prototype도 이 화면으로 이어진다.
-// 위쪽 안내에서 주요 화면 구성과 이용 흐름을 확인하고, 아래에서 바로 해 본다.
+// 배포한 화면에서는 게임만 보인다. 주요 화면 목록과 시연용 조작은 서버 없이 대본만 쓰는 화면(개발용)에서만 보인다.
+// 같은 화면 목록은 팀 페이지의 게임 구역에 있다.
 import { useState } from 'react'
 import EscapeGame from '../components/EscapeGame'
 import { Pill } from '../components/Marks'
@@ -26,6 +27,7 @@ export default function Game() {
         <div className="wrap">
           <h1 className="sr-only">환각 미술관 게임</h1>
 
+          {usingMock && (
           <div className="proto-guide">
             <p>
               <b className="mono">게임</b> 본관 방 셋과 정문, 탈출 뒤에 열리는 별관 방 둘까지 플레이 가능. 환각의 방을 뺀 네 방은 서버의
@@ -43,12 +45,10 @@ export default function Game() {
                   ))}
                 </ol>
               </details>
-              {/* 시연용 조작은 대본만 쓰는 화면에서 로딩과 오류 화면을 보여 줄 때 쓴다. 서버에 연결된 화면에서는 숨긴다 */}
-              {usingMock && (
-                <button className="toggle" type="button" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
-                  시연용 조작 {demo ? '켜짐' : '꺼짐'}
-                </button>
-              )}
+              {/* 시연용 조작은 로딩과 오류 화면을 보여 줄 때 쓴다 */}
+              <button className="toggle" type="button" aria-pressed={demo} onClick={() => setDemo((d) => !d)}>
+                시연용 조작 {demo ? '켜짐' : '꺼짐'}
+              </button>
             </div>
             {demo && (
               <p className="muted proto-guide-note">
@@ -56,6 +56,7 @@ export default function Game() {
               </p>
             )}
           </div>
+          )}
 
           <EscapeGame demoControls={demo} />
         </div>

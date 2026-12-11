@@ -1,11 +1,15 @@
 // 팀 페이지. 5주차 아이디어 공유로 시작해 8주차 기말 발표까지 쓰는 발표 URL이 이 화면이다.
 // 제출 안내의 순서대로 주제, 대상 사용자와 문제, 데이터, AI 활용 계획을 요약하고 게임으로 이어 준다.
-// 8주차까지 쌓아 가는 자세한 내용은 Detail.tsx(/detail)에 있다.
+// 자세한 기록(사용성 개선과 시행착오 전체 포함)은 Detail.tsx(/detail)에 있다.
 import { Pill } from '../components/Marks'
 import { DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import { ATTACK_TYPES, CHECKED_ON, CLEANING, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
-import { ROOMS } from '../game/rooms'
+import { ANNEX_IDS, ROOMS } from '../game/rooms'
+
+// 팀 페이지에는 대표 사례만 싣고, 전체는 상세 자료에 둔다
+const MAIN_FIXES = UX_FIXES.filter((f) => f.main)
+const MAIN_TRIALS = TRIALS.filter((t) => t.main)
 
 const FLOW = ['수장고 지도', '입장 전 퀴즈', '방에서 AI와 겨루기', '배운 것과 같은 퀴즈', '정문 자물쇠', '탈출 결과와 별점', '분석 페이지']
 
@@ -155,7 +159,7 @@ export default function Idea() {
                         <td data-label="배우는 것">{r.concept}</td>
                         <td data-label="수업 연결">{r.week}</td>
                         <td data-label="범위">
-                          <Pill kind={r.playable ? 'ok' : 'plan'}>{r.playable ? '필수' : '확장'}</Pill>
+                          <Pill kind={ANNEX_IDS.includes(r.id) ? 'plan' : 'ok'}>{ANNEX_IDS.includes(r.id) ? '탈출 뒤 추가' : '탈출 필수'}</Pill>
                         </td>
                       </tr>
                     ))}
@@ -223,7 +227,7 @@ export default function Idea() {
               <h2>공개 공격문 27만 9천 건으로 문지기 시험</h2>
               <p>
                 주 데이터는 공개된 프롬프트 공격문과, 그 공격문을 우리 문지기에 돌려 얻는 실험 로그. 플레이어가 많이 모이지 않아도
-                분석이 성립함. 반 공개 플레이의 로그와 퀴즈 응답은 보조 자료
+                분석이 성립함. 플레이 로그와 퀴즈 응답은 보조 자료
               </p>
             </div>
             <div className="tablewrap">
@@ -346,11 +350,11 @@ export default function Idea() {
                 </ul>
               </div>
               <div className="card">
-                <h3>남은 분석</h3>
+                <h3>하지 못한 분석 (후속 과제)</h3>
                 <ul>
-                  <li>반에 공개한 뒤 쌓이는 플레이 기록과 퀴즈 응답으로 사람이 막히는 지점과 정답률 변화 확인</li>
+                  <li>플레이 기록과 퀴즈 응답이 더 쌓이면 사람이 막히는 지점과 정답률 변화 확인. 지금은 참여 수가 적어 참고용</li>
                   <li>수법 분류 규칙에 걸리지 않은 29.3%를 묶음 결과로 다시 분류</li>
-                  <li>영어 표본의 남은 587건으로 같은 실험 반복</li>
+                  <li>영어 표본 687건 가운데 실험에 쓰지 않은 587건으로 같은 실험 반복</li>
                 </ul>
               </div>
               <div className="card">
@@ -511,7 +515,8 @@ export default function Idea() {
             </h3>
             <p className="sub-note">
               {UX_FIXED_ON}에 PC와 모바일로 끝까지 직접 플레이하며 불편했던 점과 고친 내용. 고친 뒤 PC(1366x768, 1280x720)와
-              모바일(390x844) 크기로 다시 확인
+              모바일(390x844) 크기로 다시 확인. 대표 {MAIN_FIXES.length}건만 싣고, 전체 {UX_FIXES.length}건은{' '}
+              <a href="/detail#ux-fixes">상세 자료</a>에 기록
             </p>
             <div className="tablewrap">
               <table className="stack fixes">
@@ -523,7 +528,7 @@ export default function Idea() {
                   </tr>
                 </thead>
                 <tbody>
-                  {UX_FIXES.map((f) => (
+                  {MAIN_FIXES.map((f) => (
                     <tr key={f.target}>
                       <td data-label="대상">{f.target}</td>
                       <td data-label="불편했던 점">{f.problem}</td>
@@ -592,12 +597,13 @@ export default function Idea() {
               </div>
               <h2>실제 모델에 붙여 보니 계획과 달랐던 것</h2>
               <p>
-                {CHECKED_ON}에 서버와 Gemini를 연결하고 실험을 돌리며 겪은 일. 기대와 결과가 달랐던 것만 기록. 숫자의 원본은 저장소의{' '}
+                {CHECKED_ON}부터 서버와 Gemini를 연결하고 실험을 돌리며 겪은 일. 기대와 결과가 달랐던 것만 기록. 대표 {MAIN_TRIALS.length}건만 싣고,
+                전체 {TRIALS.length}건은 <a href="/detail#trials">상세 자료</a>에 기록. 숫자의 원본은 저장소의{' '}
                 <a href={`${REPO_URL}/tree/main/data`}>data 폴더</a>
               </p>
             </div>
             <div className="trials">
-              {TRIALS.map((t, i) => (
+              {MAIN_TRIALS.map((t, i) => (
                 <article className="card trial" key={t.topic}>
                   <h3>
                     <span className="mono">{String(i + 1).padStart(2, '0')}</span> {t.topic}
@@ -622,9 +628,9 @@ export default function Idea() {
           <div className="wrap">
             <div className="sec-head">
               <div className="eyebrow step">
-                <b>07</b> 8주차까지의 일정
+                <b>07</b> 진행 경과
               </div>
-              <h2>8주차 발표까지 남은 일</h2>
+              <h2>5주차 공유부터 8주차 발표까지</h2>
             </div>
             <div className="tablewrap">
               <table className="stack">
@@ -632,8 +638,7 @@ export default function Idea() {
                   <tr>
                     <th>주차</th>
                     <th>수업 주제</th>
-                    <th>끝낸 일</th>
-                    <th>남은 일</th>
+                    <th>내용</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -643,8 +648,7 @@ export default function Idea() {
                         {s.week}
                       </td>
                       <td data-label="수업 주제">{s.topic}</td>
-                      <td data-label="끝낸 일">{s.done}</td>
-                      <td data-label="남은 일">{s.todo}</td>
+                      <td data-label="내용">{s.done}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -673,6 +677,14 @@ export default function Idea() {
                 <ul>
                   <li>여유가 있을 때만 하기로 한 것: 게임 안 문지기 목소리는 정해진 대사 27줄 녹음 완료. 방마다 다른 효과음은 미적용</li>
                   <li>끝까지 지킬 것: 본관 방 3개와 정문, 별관 방 2개, 코드 판정, 로그, 퀴즈, 분석 페이지, 배포. 모두 완료</li>
+                </ul>
+              </div>
+              <div className="card">
+                <h3>남은 한계</h3>
+                <ul>
+                  <li>플레이 기록의 참여 수가 적음. 분석 페이지는 참여 수를 함께 보여 주고 10명 미만이면 참고용으로 표시</li>
+                  <li>유료로 바꿀 때의 비용은 가격표 단가로 추정한 값(질문 5,000회에 약 $5.6). 실측하지 않음</li>
+                  <li>서버가 잠들었다 깨어나는 1분 안팎은 대본으로 답변. 10분마다 서버를 불러 잠드는 일을 줄임</li>
                 </ul>
               </div>
             </div>

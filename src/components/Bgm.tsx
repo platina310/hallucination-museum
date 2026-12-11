@@ -30,8 +30,10 @@ export default function Bgm() {
   }
 
   return (
-    <button type="button" className="toggle bgm" data-no-bgm aria-pressed={wanted} onClick={toggle} title={`배경음: ${title} (Suno로 생성)`}>
-      {!wanted ? '♪ 배경음 꺼짐' : playing ? '♪ 배경음 켜짐' : '♪ 배경음 켜짐 (화면을 누르면 시작)'}
+    <button type="button" className="toggle bgm" data-no-bgm aria-pressed={wanted} aria-label={wanted ? '배경음 켜짐' : '배경음 꺼짐'} onClick={toggle} title={`배경음: ${title} (Suno로 생성)`}>
+      ♪ <span className="wide-only">배경음 </span>
+      {wanted ? '켜짐' : '꺼짐'}
+      {wanted && !playing && <span className="wide-only"> (화면을 누르면 시작)</span>}
     </button>
   )
 }

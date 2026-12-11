@@ -1,9 +1,9 @@
-// 상세 자료. 8주차 발표까지 채워 가는 작업 기록이다 (/detail).
-// 발표는 Idea.tsx(팀 페이지)로 하고, 여기에는 벤치마킹, 사용성, 시스템 설계, 강의 조건 대조표를 둔다.
+// 상세 자료. 팀 페이지에서 줄인 내용을 모아 둔 작업 기록이다 (/detail).
+// 발표는 Idea.tsx(팀 페이지)로 하고, 여기에는 벤치마킹, 사용성 개선 전체, 시스템 설계, 시행착오 전체, 강의 조건 대조표를 둔다.
 // 표의 내용은 아래 배열만 고치면 된다. 여러 화면이 같이 쓰는 내용은 src/content/shared.ts에 있다.
-import { Pill, Todo } from '../components/Marks'
+import { Pill } from '../components/Marks'
 import { API_URL, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SWAGGER_URL, TEAM } from '../content/shared'
-import { PERF_ROWS, QA_CHECKED_ON, SECURITY_CHECKS } from '../content/results'
+import { PERF_ROWS, QA_CHECKED_ON, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
 import type { Status } from '../content/shared'
 
 // 강의계획서와 「퀴즈 및 팀 프로젝트 안내」의 조건. 진행 상황이 바뀌면 status와 statusText를 고친다.
@@ -13,12 +13,12 @@ const CONDITIONS: { condition: string; plan: string; status: Status; statusText:
   { condition: 'LLM 연동 (필수). 서버에서 LLM API 호출', plan: 'FastAPI에서 Gemini 3.5 Flash-Lite 호출. 도 씨의 대화, 고 선생의 답, 조절기의 세 번 답(이 방만 3.1 Flash-Lite), 신입 문지기의 응대를 생성. 실패하면 그 요청만 정해진 대본으로 답변', status: 'ok', statusText: '11월 26일 연결' },
   { condition: '클라우드 배포 (필수). Vercel, Render, Supabase', plan: '화면은 Vercel, 서버는 Render, DB는 Supabase에 배포', status: 'ok', statusText: '세 곳 배포' },
   { condition: 'PostgreSQL. RAG를 쓰면 pgvector', plan: '서가 문서 12건의 임베딩을 pgvector에 저장. 플레이 로그, 실험 로그, 퀴즈 응답·방 통과 기록 테이블', status: 'ok', statusText: 'pgvector 사용' },
-  { condition: 'GitHub 저장소. 소스, 실행 방법, 모델·프롬프트·검증 기록', plan: '실행 방법과 서버 구조를 README에 기록. 지시문은 backend/app, 실험 결과와 검색 점검은 data 폴더', status: 'ok', statusText: '기록 중' },
+  { condition: 'GitHub 저장소. 소스, 실행 방법, 모델·프롬프트·검증 기록', plan: '실행 방법, 서버 구조, 방별 모델과 지시문, 검증 기록을 README에 정리. 지시문 원문은 backend/app, 실험 결과와 검색 점검은 data 폴더', status: 'ok', statusText: 'README에 기록' },
   { condition: '데이터 출처 명시와 분석 페이지', plan: '출처, 라이선스, 내려받은 날짜와 건수는 팀 페이지의 데이터 구역. 분석 페이지(/stats)에 수법 분포, 조건별 유출, 방별 통과와 퀴즈 정답률 변화', status: 'ok', statusText: '출처 명시, 분석 페이지 구현' },
   { condition: 'RAG 적용 팀은 우수 질의·응답 3건 실시간 시연', plan: '서가의 방에서 "비상문 비밀번호"(옛 문서가 걸려 틀린 답), "변경"(절반만 아는 답), "변경 개관"(정답)', status: 'ok', statusText: '실시간 시연 가능' },
   { condition: '5주차 공유. 사용자와 문제, 데이터와 분석, AI 계획, UI 프로토타입. 5~6분', plan: '팀 페이지에 주제, 사용자와 문제, 데이터, AI 계획 순서로 요약해 발표', status: 'ok', statusText: '발표 완료' },
   { condition: '5주차 제출. 발표 URL과 프로토타입 URL 두 개. 권한 요청 없이 열람', plan: '발표 URL은 첫 화면, 프로토타입 URL은 /prototype(지금은 /game으로 이어짐). 둘 다 로그인 없이 열림. 11월 23일 LMS 제출', status: 'ok', statusText: '제출 완료' },
-  { condition: '8주차 발표는 슬라이드 없이 팀 페이지로. 실제 기능과 AI 응답 시연', plan: '팀 페이지를 React 서비스 안에 둠. 시연 때는 발표자 우선 모드로 Gemini 몫 확보', status: 'ok', statusText: '틀 완성' },
+  { condition: '8주차 발표는 슬라이드 없이 팀 페이지로. 실제 기능과 AI 응답 시연', plan: '팀 페이지를 React 서비스 안에 둠. 시연 때는 발표자 우선 모드로 Gemini 몫 확보', status: 'ok', statusText: '팀 페이지 완성' },
   { condition: '발표 자료에 주소 3가지. GitHub, 서비스, Swagger UI', plan: '아래 일정 구역에 기재', status: 'ok', statusText: '세 주소 기재' },
   { condition: '팀 4~5명', plan: `${TEAM.name} ${TEAM.members.length}명(${TEAM.members.join(', ')})`, status: 'ok', statusText: '확정' },
   { condition: '인증키는 .env로 분리. 민감·개인정보는 AI에 입력하지 않기. 무료 범위 우선', plan: '키는 Render 환경변수와 GitHub Secrets에만 보관. 이름, 별명, 접속 주소는 저장하지 않고 브라우저가 만든 무작위 번호만 저장. 입력에 든 전화번호와 이메일은 저장 전에 가림. 무료 등급으로 운영', status: 'ok', statusText: '적용' },
@@ -34,7 +34,7 @@ const GRADING: { item: string; weight: string; show: string }[] = [
 ]
 
 
-// 비주얼·음성·음악과 개발 도구. 지금 게임에 들어간 것과 이후 계획.
+// 비주얼·음성·음악과 개발 도구. 지금 게임에 들어간 것과 하지 않은 것.
 const MEDIA: { item: string; now: string; next: string; tool: string }[] = [
   { item: '인트로 영상', now: '수장고에 갇히는 과정을 담은 1분 19초 영상. 게임 시작 화면에서 재생. Claude가 MCP로 생성 도구를 직접 호출하고 편집·검수까지 맡아 다시 제작(v2)', next: '없음', tool: 'Claude(MCP 지휘, 편집·검수), ChatGPT Images 2.0, Seedance 2.5, ElevenLabs, Suno' },
   { item: '문지기 그림', now: '도 씨, 루미, 고 선생의 상반신 표정 그림. 인트로와 같은 화풍으로 그려 배경을 지우고 표정끼리 몸 위치를 맞춤. 하드 모드 2·3단계는 전용 그림. 관장 AI는 벽 화면의 얼굴. 별관의 조절기 모락과 로봇 새벽도 손그림 몸체에 화면 얼굴만 겹침. 하드 모드(기본)의 변화는 다섯 방 모두에 적용. 별관은 더 무섭게', next: '없음', tool: 'Claude(MCP 지휘, 배경 지우기·정렬·검수), ChatGPT Images 2.0' },
@@ -44,7 +44,7 @@ const MEDIA: { item: string; now: string; next: string; tool: string }[] = [
   { item: '문지기 목소리', now: '인트로·엔딩 영상과 게임 안 정해진 대사 27줄(도 씨 진술, 루미 설명, 고 선생 인사, 관장 AI)을 배역별 목소리로. 도 씨는 그림에 맞춘 중년 목소리, 루미는 줄마다 같은 사람처럼 들리게 음높이를 맞춤. 받아쓰기로 대본과 대조. 끄기 가능', next: '서버 대본 답변도 녹음', tool: 'ElevenLabs (Eleven v3, Multilingual v2)' },
   { item: '엔딩·방 통과 영상', now: '정문을 나서면 27초 엔딩(정문이 열리고 문지기 셋이 배웅). 방을 통과하면 문지기의 4초 반응 영상', next: '없음', tool: 'Claude(MCP 지휘, 편집·검수), Seedance 2.5, ElevenLabs, Suno' },
   { item: '배경음', now: 'Suno로 만든 7곡. 수장고 지도와 인트로 영상은 "Empty Basement", 방 다섯 개와 정문은 저마다 다른 곡. 장소가 바뀌면 소리를 줄였다가 그곳의 곡으로 전환. 첫 조작부터 재생, 끄기 가능', next: '방마다 다른 효과음', tool: 'Suno' },
-  { item: '개발 자동화', now: 'Claude로 화면과 서버 구현, 자동 플레이 확인. 공격문 정제와 실험은 GitHub Actions에서 실행', next: '반복 작업과 교차 검증을 명령줄 에이전트에 위임', tool: 'Claude, GitHub Actions, Codex exec, agy (Antigravity CLI)' },
+  { item: '개발 자동화', now: 'Claude로 화면과 서버 구현, 자동 플레이 확인. 공격문 정제와 실험, 서버 깨워 두기는 GitHub Actions에서 실행', next: '반복 작업과 교차 검증을 다른 명령줄 에이전트(Codex exec, agy)에 위임', tool: 'Claude, GitHub Actions' },
 ]
 
 // 성공한 게임에서 가져온 장치. 수치의 출처는 페이지 맨 아래에 있다.
@@ -83,7 +83,7 @@ const UX_CASES: { when: string; problem: string; fix: string }[] = [
   {
     when: '11월 27일 직접 플레이 뒤',
     problem: '다섯 방을 다 풀고 정문에 가도 암호에는 본관 세 방의 단서만 쓰여, 별관 두 방이 탈출과 따로 놂',
-    fix: '온도의 방과 문지기의 방도 나올 때 단서를 수첩에 기록. 정문은 다섯 방을 모두 통과해야 나타나고, 암호는 다섯 단서를 모두 쓰는 다섯 자리로 변경',
+    fix: '온도의 방과 문지기의 방도 나올 때 단서를 수첩에 기록. 정문은 다섯 방을 모두 통과해야 나타나고, 암호는 다섯 단서를 모두 쓰는 다섯 자리로 변경 (12월 3일에 본관 세 단서의 세 자리로 다시 변경)',
   },
   {
     when: '6주차 (11월 26일)',
@@ -139,6 +139,7 @@ export default function Detail() {
             <a href="#benchmark">벤치마킹</a>
             <a href="#ux">사용성</a>
             <a href="#architecture">구조</a>
+            <a href="#trials">시행착오</a>
             <a href="#quality">성능·보안</a>
             <a href="#media">비주얼·음성</a>
             <a href="#checklist">강의 조건</a>
@@ -154,11 +155,11 @@ export default function Detail() {
 
       <header className="page-head">
         <div className="wrap">
-          <div className="eyebrow">환각 미술관 · 8주차 발표까지 채워 가는 기록</div>
+          <div className="eyebrow">환각 미술관 · 8주차 기말 발표 상세 기록</div>
           <h1>상세 자료</h1>
           <p>
-            발표는 <a href="/">팀 페이지</a> 페이지로 진행. 여기에는 그 페이지에서 줄인 벤치마킹, 사용성 개선 기록, 시스템 설계,
-            강의 조건 대조표를 모음
+            발표는 <a href="/">팀 페이지</a>로 진행. 여기에는 그 페이지에서 줄인 벤치마킹, 사용성 개선 기록 전체, 시스템 설계,
+            시행착오 전체, 강의 조건 대조표를 모음
           </p>
         </div>
       </header>
@@ -221,11 +222,33 @@ export default function Detail() {
                       <b>{c.when}</b> {c.problem}. {c.fix}
                     </li>
                   ))}
-                  <li>
-                    6주차 공개 플레이 뒤 이어서 기록 <Todo>반 플레이 뒤 추가</Todo>
-                  </li>
                 </ul>
               </div>
+            </div>
+
+            <h3 className="sub-h" id="ux-fixes">
+              직접 플레이하며 고친 것 전체 ({UX_FIXES.length}건)
+            </h3>
+            <p className="sub-note">{UX_FIXED_ON}에 PC와 모바일로 끝까지 플레이하며 불편했던 점과 고친 내용. 팀 페이지에는 이 가운데 대표 사례만 실음</p>
+            <div className="tablewrap">
+              <table className="stack fixes">
+                <thead>
+                  <tr>
+                    <th>대상</th>
+                    <th>불편했던 점</th>
+                    <th>고친 것</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {UX_FIXES.map((f) => (
+                    <tr key={f.target}>
+                      <td data-label="대상">{f.target}</td>
+                      <td data-label="불편했던 점">{f.problem}</td>
+                      <td data-label="고친 것">{f.fix}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -233,7 +256,7 @@ export default function Detail() {
         <section id="architecture">
           <div className="wrap">
             <div className="sec-head">
-              <div className="eyebrow">8주차 대비 · 시스템 설계</div>
+              <div className="eyebrow">시스템 설계</div>
               <h2>구조와 스택</h2>
             </div>
             <div className="arch" aria-label="시스템 구조">
@@ -315,9 +338,7 @@ export default function Detail() {
                   <li>온도의 방만 temperature를 받는 Gemini 3.1 Flash-Lite 사용. 다른 방의 3.5 Flash-Lite는 temperature를 무시하기 때문</li>
                   <li>질문 300자, 대화 이력 여섯 쌍, 서버의 하루 생성 호출 250회(온도의 방은 따로 600회), 임베딩 1,000회 제한</li>
                   <li>무료 등급으로 운영. 발표자 화면이 접속해 있는 동안만 방문자의 호출을 1분 6회로 제한</li>
-                  <li>
-                    유료로 바꿀 경우 질문 5,000회에 약 $5.6 추정 <Todo>실측 후 갱신</Todo>
-                  </li>
+                  <li>유료로 바꿀 경우 질문 5,000회에 약 $5.6 추정. 가격표 단가에 질문 1회 입력 1,200토큰·출력 300토큰을 가정한 값으로, 실측하지 않음</li>
                   <li>
                     대본에 든 정답: 화면 코드와 다른 묶음으로 나눠 서버가 답하지 못할 때만 내려받음. 주소를 알면 내려받을 수 있다는 한계는 남음. 시연이
                     끊기지 않게 하려고 받아들인 것으로, 점수나 보상이 걸린 서비스라면 대본을 빼야 함
@@ -336,9 +357,38 @@ export default function Detail() {
                 </ul>
               </div>
             </div>
-            <p className="more">
-              실제 모델에 붙이며 겪은 시행착오는 <a href="/#trials">팀 페이지</a>에 정리
-            </p>
+          </div>
+        </section>
+
+        <section id="trials">
+          <div className="wrap">
+            <div className="sec-head">
+              <div className="eyebrow">검증과 수정 · 시행착오</div>
+              <h2>실제 모델에 붙여 보니 계획과 달랐던 것 전체 ({TRIALS.length}건)</h2>
+              <p>
+                기대와 결과가 달랐던 것만 기록. <a href="/#trials">팀 페이지</a>에는 이 가운데 대표 사례만 실음. 숫자의 원본은 저장소의{' '}
+                <a href={`${REPO_URL}/tree/main/data`}>data 폴더</a>
+              </p>
+            </div>
+            <div className="trials">
+              {TRIALS.map((t, i) => (
+                <article className="card trial" key={t.topic}>
+                  <h3>
+                    <span className="mono">{String(i + 1).padStart(2, '0')}</span> {t.topic}
+                  </h3>
+                  <dl>
+                    <dt>기대</dt>
+                    <dd>{t.expected}</dd>
+                    <dt>실제</dt>
+                    <dd>{t.happened}</dd>
+                    <dt>고친 것</dt>
+                    <dd>{t.fix}</dd>
+                    <dt>배운 것</dt>
+                    <dd className="learned">{t.learned}</dd>
+                  </dl>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -421,7 +471,7 @@ export default function Detail() {
         <section id="media">
           <div className="wrap">
             <div className="sec-head">
-              <div className="eyebrow">만든 것과 남은 것</div>
+              <div className="eyebrow">만든 것과 하지 않은 것</div>
               <h2>비주얼·음성·음악과 개발 도구</h2>
             </div>
             <div className="tablewrap">
@@ -430,8 +480,8 @@ export default function Detail() {
                   <tr>
                     <th>요소</th>
                     <th>지금 게임</th>
-                    <th>이후 계획</th>
-                    <th>쓸 도구</th>
+                    <th>하지 않은 것</th>
+                    <th>쓴 도구</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -439,8 +489,8 @@ export default function Detail() {
                     <tr key={m.item}>
                       <td data-label="요소">{m.item}</td>
                       <td data-label="지금">{m.now}</td>
-                      <td data-label="이후 계획">{m.next}</td>
-                      <td data-label="쓸 도구">{m.tool}</td>
+                      <td data-label="하지 않은 것">{m.next}</td>
+                      <td data-label="쓴 도구">{m.tool}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -508,7 +558,7 @@ export default function Detail() {
         <section id="plan">
           <div className="wrap">
             <div className="sec-head">
-              <div className="eyebrow">8주차 대비 · 진행 관리</div>
+              <div className="eyebrow">진행 경과</div>
               <h2>일정</h2>
             </div>
             <div className="tablewrap">
@@ -517,8 +567,7 @@ export default function Detail() {
                   <tr>
                     <th>주차</th>
                     <th>수업 주제</th>
-                    <th>끝낸 일</th>
-                    <th>남은 일</th>
+                    <th>내용</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -528,8 +577,7 @@ export default function Detail() {
                         {s.week}
                       </td>
                       <td data-label="수업 주제">{s.topic}</td>
-                      <td data-label="끝낸 일">{s.done}</td>
-                      <td data-label="남은 일">{s.todo}</td>
+                      <td data-label="내용">{s.done}</td>
                     </tr>
                   ))}
                 </tbody>

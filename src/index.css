@@ -902,8 +902,10 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   .room-act > .dlg:first-child{margin-top:16px}
   .talk-cols > .chat{height:200px}
   .locks{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .doors{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .doors .door,.doors .door:nth-child(n+4){grid-column:auto}
+  /* 본관 셋과 별관 둘이 저마다 한 줄을 채운다 (예전에는 다섯 방을 한 줄에 두던 다섯 칸이라 오른쪽이 비었다) */
+  .doors{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wing.annex .doors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doors .door,.doors .door:nth-child(n+4),.wing.annex .doors .door{grid-column:auto}
 }
 /* 좁은 화면: 이용 흐름 표시줄은 한 줄. 넘치는 단계는 옆으로 밀어서 본다 */
 @media (max-width:640px){
@@ -1070,3 +1072,16 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 /* 좁은 화면에서는 핏줄기 굵기를 줄여 화면이 통째로 덮이지 않게 */
 .room-dread,.finale{--k:1}
 @media (max-width:640px){.room-dread,.finale{--k:.55}}
+
+/* 통과한 방에 다시 들어왔을 때의 한 줄 안내 */
+.replay-note{margin:0 0 10px;padding:8px 12px;border:1px solid var(--ok);background:var(--sheet);font-size:.9rem}
+.replay-note .stars{margin:0 4px;color:var(--seal)}
+/* 좁은 화면의 위쪽 줄: 긴 설명과 '모드' 이름표를 빼고, 서버 상태·모드·배경음·목소리를 두 줄 안에 둔다 */
+@media (max-width:640px){
+  .wide-only{display:none}
+  .flow-tools{width:100%;gap:6px}
+  .flow-tools .seg-label{display:none}
+  .flow-tools .seg.mode button{padding:4px 11px}
+  .flow-tools .toggle.bgm{padding:5px 9px}
+}
+.page-loading{margin:0;padding:48px 16px;text-align:center;color:var(--ink-soft);font-size:.9rem}
