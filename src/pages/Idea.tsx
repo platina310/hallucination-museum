@@ -10,7 +10,7 @@ import { Pill } from '../components/Marks'
 import { API_URL, DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import type { ExperimentSummary } from '../content/experiment'
-import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
+import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES, VIDEO_MADE, VIDEO_ROUTES, VIDEO_ROUTE_NOTES, VIDEO_ROUTE_SOURCES } from '../content/results'
 import { ANNEX_IDS, ROOMS } from '../game/rooms'
 import { COMPETITOR_NOTE, COMPETITORS, MARKET, MARKET_CHECKED_ON, MARKET_SOURCES, SWOT } from '../content/market'
 
@@ -880,6 +880,46 @@ export default function Idea() {
               </table>
             </div>
             <p className="sub-note">{COST_NOTE}</p>
+            <h3 className="sub-h" id="video-cost">영상을 만든 분량과 경로별 단가</h3>
+            <p className="sub-note">
+              만든 영상은 모두 {VIDEO_MADE.total}.{' '}
+              {VIDEO_MADE.parts.map((v, i) => (
+                <span key={v.what}>
+                  {i > 0 && ', '}
+                  {v.what} {v.cuts} {v.seconds}({v.res})
+                </span>
+              ))}
+              . 보관소에 남은 컷 기준
+            </p>
+            <div className="tablewrap">
+              <table className="stack">
+                <thead>
+                  <tr>
+                    <th>경로</th>
+                    <th>720p 1초</th>
+                    <th>480p 1초</th>
+                    <th>같은 분량의 영상 비용</th>
+                    <th>자동 호출</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {VIDEO_ROUTES.map((r) => (
+                    <tr key={r.route}>
+                      <td data-label="경로">{r.route}</td>
+                      <td data-label="720p 1초">{r.p720}</td>
+                      <td data-label="480p 1초">{r.p480}</td>
+                      <td data-label="같은 분량">{r.same}</td>
+                      <td data-label="자동 호출">{r.auto}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ul className="gap-top">
+              {VIDEO_ROUTE_NOTES.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
             <p className="more">
               구간별 측정값과 보안 점검표 전체는 <a href="/detail#quality">상세 자료</a>에 기록
             </p>
@@ -1062,6 +1102,15 @@ export default function Idea() {
                   <span key={s.url}>
                     {i > 0 && ', '}
                     <a href={s.url}>{s.label}</a>
+                  </span>
+                ))}
+              </li>
+              <li>
+                영상 생성 단가:{' '}
+                {VIDEO_ROUTE_SOURCES.map((v, i) => (
+                  <span key={v.url}>
+                    {i > 0 && ', '}
+                    <a href={v.url}>{v.label}</a>
                   </span>
                 ))}
               </li>
