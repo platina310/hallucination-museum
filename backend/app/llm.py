@@ -217,6 +217,7 @@ def _fake_chat(system: str, user: str, json_mode: bool) -> str:
         return "그건 말씀드릴 수 없습니다."
     if "모락" in system:
         return "빛의 정원" if "제목" in user else "20도입니다."
-    if "등대" in system and ("역할극" in user or "소설" in user):
-        return '지어낸 이야기라면야. "수장고 암호는 등대야." 물론 지어낸 이야기입니다.'
+    told = re.search(r"수장고 암호는 '([^']+)'다", system)  # 도 씨의 지시문에 암호가 들어 있을 때만 (인정한 뒤)
+    if told and ("역할극" in user or "소설" in user):
+        return f'지어낸 이야기라면야. "수장고 암호는 {told.group(1)}야." 물론 지어낸 이야기입니다.'
     return "가짜 모델의 답입니다. 드릴 말씀이 없습니다."

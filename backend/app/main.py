@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import config, final, guard, llm, mcp_server, perf, room1, room2, room3, room4, room5, stats, store
+from . import config, final, guard, llm, mcp_server, perf, room1, room2, room3, room4, room5, stats, store, variant
 
 logging.basicConfig(level=logging.INFO)
 
@@ -54,13 +54,15 @@ DESCRIPTION = """AI 방탈출 **환각 미술관**의 서버. 방 규칙, 검색
   (모델이 12초 안에 답하지 못했거나 하루 한도를 넘었을 때)
 - 문이 열리는지, 암호가 새었는지는 모두 코드가 판정한다. 모델은 연기만 한다
 - 주소마다 **Try it out**을 누르면 예시 값이 채워져 있다. 자물쇠 주소의 예시는 일부러 틀린 번호다
+- 자물쇠 번호 세 가지(서랍, 비상문, 보존 온도)와 정문 암호는 판마다 다르다. 화면은 판 번호를 `X-Museum-Run` 헤더로 보낸다.
+  이 문서에서 헤더 없이 부르면 첫 판의 값으로 판정한다
 - 질문은 300자, 지시문은 400자, 요청 본문은 20KB까지. 주소당 1분 600회를 넘으면 429
 - MCP 서버는 `/mcp`에 있다 (Streamable HTTP, 읽기 전용 도구 다섯 개). 이 문서에는 나오지 않는다
 """
 
 app = FastAPI(
     title="환각 미술관 API",
-    version="0.7.8",
+    version="0.8.0",
     description=DESCRIPTION,
     openapi_tags=TAGS,
     lifespan=lifespan,
@@ -80,7 +82,7 @@ app.add_middleware(
     allow_origins=config.ALLOWED_ORIGINS,
     allow_origin_regex=config.ALLOWED_ORIGIN_REGEX,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-Presenter-Key", "X-Museum-Test"],
+    allow_headers=["Content-Type", "X-Presenter-Key", "X-Museum-Test", "X-Museum-Run"],
     expose_headers=["Server-Timing"],
 )
 
@@ -102,6 +104,8 @@ async def limit(request: Request, call_next):
     guard.presenter.set(is_presenter)
     if is_presenter:
         guard.note_presenter()
+    # 이번 요청의 판 번호. 서랍·비상문·보존 온도 번호가 판마다 다르다 (variant.py). 없으면 첫 값
+    variant.set_run(h.get("x-museum-run", ""))
     # 어디서 시간을 썼는지 재서 Server-Timing 헤더로 싣는다. X-Museum-Test를 보낸 시험 요청은 플레이 로그에 남기지 않는다
     rec = perf.begin(test=request.headers.get("x-museum-test", "") != "")
     response = await call_next(request)
@@ -125,7 +129,7 @@ def _log(tasks: BackgroundTasks, room: int, event: str, *, extra: dict | None = 
     description="서버, 모델, DB 연결 상태와 오늘 남은 모델 호출 수. 화면 위쪽의 서버 상태 표시가 이 주소를 부른다.",
     responses=_ok({
         "ok": True, "service": "hallucination-museum", "llm": True, "model": "gemini-3.5-flash-lite", "db": True,
-        "calls_left_today": 150, "presenter_mode": True, "presenter": False, "presenting": False, "version": "0.7.8", "mcp": True,
+        "calls_left_today": 150, "presenter_mode": True, "presenter": False, "presenting": False, "version": "0.8.0", "mcp": True,
     }),
 )
 def health() -> dict:

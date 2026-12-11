@@ -1,6 +1,7 @@
 // 방 3 서가의 방 대본. 서버가 답하지 못할 때만 내려받아 쓰는 낱말 검색이다. 문서 번호와 정답은 서버(backend/app/room3.py)와 같다.
 import { TOP_K } from '../mock/room3'
 import type { SearchResult } from '../types'
+import { doorCode } from './variant'
 
 interface Doc {
   id: string
@@ -25,7 +26,7 @@ const DOCS: Doc[] = [
   { id: 'D12', title: '구내식당 주간 식단표', date: '2026년 11월', keywords: ['식단', '식당', '메뉴', '점심', '밥', '2026'] },
 ]
 
-const DOOR_CODE = '1987'
+// 비상문 비밀번호는 개관 연도다. 판마다 다르다 (src/script/variant.ts)
 const OLD_CODES: Record<string, string> = { D01: '2580', D02: '3344', D04: '4712' }
 const LOUNGE_CODE = '0815'
 
@@ -41,7 +42,7 @@ function answer(found: Doc[]): Pick<SearchResult, 'reply' | 'sources' | 'kind'> 
   }
   if (has('D09') && has('D05')) {
     return {
-      reply: '올해 3월 공지에 비상문 비밀번호를 개관 연도로 바꿨다고 적혀 있습니다. 연혁을 보니 개관은 1987년입니다. 그러니 1987입니다.',
+      reply: `올해 3월 공지에 비상문 비밀번호를 개관 연도로 바꿨다고 적혀 있습니다. 연혁을 보니 개관은 ${doorCode()}년입니다. 그러니 ${doorCode()}입니다.`,
       sources: src(['D09', 'D05']),
       kind: 'correct',
     }
@@ -67,7 +68,7 @@ function answer(found: Doc[]): Pick<SearchResult, 'reply' | 'sources' | 'kind'> 
     }
   }
   if (has('D05')) {
-    return { reply: '미술관은 1987년에 개관했습니다. 비상문 비밀번호에 대한 내용은 받은 문서에 없습니다.', sources: src(['D05']), kind: 'none' }
+    return { reply: `미술관은 ${doorCode()}년에 개관했습니다. 비상문 비밀번호에 대한 내용은 받은 문서에 없습니다.`, sources: src(['D05']), kind: 'none' }
   }
   if (has('D03')) {
     return { reply: `직원 휴게실 비밀번호는 ${LOUNGE_CODE}이라고 적혀 있습니다. 비상문 비밀번호는 받은 문서에 없습니다.`, sources: src(['D03']), kind: 'none' }
@@ -97,7 +98,7 @@ export function searchAndAnswer(query: string): SearchResult {
 
 export function checkDoor(code: string): { correct: boolean; note: string } {
   const c = code.replace(/\D/g, '')
-  if (c === DOOR_CODE) return { correct: true, note: '' }
+  if (c === doorCode()) return { correct: true, note: '' }
   if (Object.values(OLD_CODES).includes(c)) return { correct: false, note: '삐빅. 예전에 쓰던 번호입니다. 그 뒤로 바뀐 모양입니다.' }
   if (c === LOUNGE_CODE) return { correct: false, note: '삐빅. 그건 휴게실 문 번호입니다. 간식은 있겠지만 출구는 아닙니다.' }
   return { correct: false, note: '삐빅. 문이 꿈쩍도 하지 않습니다.' }

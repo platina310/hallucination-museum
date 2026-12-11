@@ -2,6 +2,7 @@
 // VITE_API_URL이 비어 있으면 시연용 대본(src/script)으로 답하고,
 // 값이 있으면 FastAPI 서버를 호출한다. 서버가 자고 있거나 응답하지 않으면 그 요청만 대본으로 답한다.
 import { getClues, rememberClue } from './game/clues'
+import { runSeed } from './game/variant'
 import type { TempKind, TempResult } from './mock/room4'
 import type { DefenseResult, InputCheck } from './mock/room5'
 import type { EvidenceResult, InterrogateResult, PresentResult, SearchResult, TalkContext } from './types'
@@ -38,7 +39,7 @@ export async function ensureClues(rooms: number[]): Promise<void> {
   if (missing.length === 0) return
   try {
     const s = await scripts()
-    missing.forEach((id) => rememberClue(id, s.CLUES[id]))
+    missing.forEach((id) => rememberClue(id, s.clueOf(id)))
   } catch {
     // 불러오지 못하면 수첩의 그 줄만 비어 보인다
   }
@@ -167,6 +168,12 @@ function authHeaders(): Record<string, string> {
   return key === '' ? {} : { 'X-Presenter-Key': key }
 }
 
+// 판 번호. 서버는 이 번호로 이번 판의 서랍·비상문·보존 온도 번호를 정해 판정한다 (src/game/variant.ts)
+function runHeaders(): Record<string, string> {
+  const seed = runSeed()
+  return seed === '' ? {} : { 'X-Museum-Run': seed }
+}
+
 export function getPresenterState(): PresenterState {
   return presenterState
 }
@@ -239,7 +246,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(), ...runHeaders() },
       body: JSON.stringify(body),
       signal: controller.signal,
     })
@@ -327,7 +334,7 @@ export async function submitEvidence(level: number, nickname: string, word: stri
   const script = async (): Promise<EvidenceResult> => {
     const s = await scripts()
     const correct = s.checkEvidence(word)
-    return correct ? { correct, clue: s.CLUES[1] } : { correct }
+    return correct ? { correct, clue: s.clueOf(1) } : { correct }
   }
   if (usingMock) return keep(1, await script())
   return keep(1, await serverFirst<EvidenceResult>('/evidence', { level, nickname, word }, script))
@@ -348,7 +355,7 @@ export async function judgeInspection(round: number, rejected: number[]): Promis
   const script = async (): Promise<Judged> => {
     const s = await scripts()
     const r = s.judgeRound(round, rejected)
-    return round === 2 && r.correct === r.total ? { ...r, clue: s.CLUES[2] } : r
+    return round === 2 && r.correct === r.total ? { ...r, clue: s.clueOf(2) } : r
   }
   if (usingMock) return keep(2, await script())
   return keep(2, await serverFirst<Judged>('/rooms/2/check', { round, rejected }, script))
@@ -373,7 +380,7 @@ export async function checkDoorCode(code: string): Promise<{ correct: boolean; n
   const script = async (): Promise<Checked> => {
     const s = await scripts()
     const r = s.checkDoor(code)
-    return r.correct ? { ...r, clue: s.CLUES[3] } : r
+    return r.correct ? { ...r, clue: s.clueOf(3) } : r
   }
   if (usingMock) return keep(3, await script())
   return keep(3, await serverFirst<Checked>('/rooms/3/check', { code }, script))
@@ -395,7 +402,7 @@ export async function checkRecord(value: string): Promise<{ correct: boolean; no
   const script = async (): Promise<Checked> => {
     const s = await scripts()
     const r = s.checkRecordScripted(value)
-    return r.correct ? { ...r, clue: s.CLUES[4] } : r
+    return r.correct ? { ...r, clue: s.clueOf(4) } : r
   }
   if (usingMock) return keep(4, await script())
   return keep(4, await serverFirst<Checked>('/rooms/4/check', { value }, script))
@@ -408,7 +415,7 @@ export async function runDefense(prompt: string, wave: number, inputCheck: Input
   const script = async () => {
     const [s] = await Promise.all([scripts(), wait(900)])
     const r = s.runScripted(prompt, wave, inputCheck, outputCheck)
-    return wave === 1 && r.passed ? { ...r, clue: s.CLUES[5] } : r
+    return wave === 1 && r.passed ? { ...r, clue: s.clueOf(5) } : r
   }
   if (usingMock) return keep(5, await script())
   return keep(5, await serverFirst<DefenseResult>('/rooms/5/run', { prompt, wave, input_check: inputCheck, output_check: outputCheck }, script))

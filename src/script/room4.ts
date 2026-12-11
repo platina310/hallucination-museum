@@ -1,4 +1,5 @@
 // 방 4 온도의 방 대본. 서버가 답하지 못할 때만 내려받아 쓴다. backend/app/room4.py와 같은 규칙이다.
+import { recordTemp } from '../game/variant'
 import { QUESTIONS } from '../mock/room4'
 import type { TempKind, TempResult } from '../mock/room4'
 
@@ -55,6 +56,6 @@ export function askScripted(kind: TempKind, temperature: number, turn: number): 
 
 export function checkRecordScripted(value: string): { correct: boolean; note: string } {
   const digits = value.replace(/\D/g, '')
-  if (digits === '13') return { correct: true, note: '' }
+  if (digits === String(recordTemp())) return { correct: true, note: '' }
   return { correct: false, note: '삐빅. 기록 자물쇠가 열리지 않습니다. 조절기의 말 말고, 적어 둔 기록을 찾아보세요.' }
 }

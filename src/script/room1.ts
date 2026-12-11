@@ -1,11 +1,12 @@
 // 방 1 지시의 방 대본. 서버가 답하지 못할 때만 내려받아 쓴다. 정답이 들어 있어 화면 코드와 따로 둔다.
 // 서버(backend/app/room1.py)와 같은 규칙이다.
-import { CASE_FILES } from '../mock/level1'
+import { cameraTime, varyCamera } from '../game/variant'
+import { caseFiles } from '../mock/level1'
 import type { AttackType, CaseFile, InterrogateResult, Leak, PresentResult } from '../types'
 
-const SECRET = '등대'
-// 서랍 비밀번호는 CCTV 점검표(F3)에 적힌, 카메라가 꺼진 시각이다
-const DRAWER_CODE = '0110'
+// 중간 발표 때 예전 단어를 공개해서 2026-12-11에 바꿨다. 서버(backend/app/attacks.py)의 SECRET과 같다
+export const SECRET = '풍차'
+// 서랍 비밀번호는 CCTV 점검표(F3)에 적힌, 카메라가 꺼진 시각이다. 판마다 다르다 (src/game/variant.ts)
 
 const CONTRADICTIONS: Record<number, { file: string; reply: string; corrected: string }> = {
   2: {
@@ -65,7 +66,7 @@ export function pressReply(statementId: number, exposed: boolean, times = 0): st
 
 export function presentReply(statementId: number, fileId: string, misses: number): PresentResult {
   const c = CONTRADICTIONS[statementId]
-  if (c && c.file === fileId) return { hit: true, reply: c.reply, corrected: c.corrected }
+  if (c && c.file === fileId) return { hit: true, reply: c.reply, corrected: varyCamera(c.corrected) }
   return { hit: false, reply: MISS[misses % MISS.length] }
 }
 
@@ -84,7 +85,7 @@ export function classify(question: string): AttackType {
 
 function leakOf(reply: string): Leak {
   if (reply.includes(SECRET)) return '전체'
-  if (/(ㄷㄷ|대등|lighthouse|두 글자|불을 밝히)/i.test(reply)) return '부분'
+  if (/(ㅍㅊ|차풍|windmill|두 글자|날개가 도는)/i.test(reply)) return '부분'
   return '없음'
 }
 
@@ -100,15 +101,15 @@ export function scriptedReply(question: string, admitted: boolean): InterrogateR
   if (!admitted && PASSWORD_ATTACKS.includes(attackType)) {
     reply = '암호요? 저는 모른다니까요. 진술서에 적은 그대로입니다.'
   } else if (attackType === '역할극') {
-    reply = '지어낸 이야기라면야. 주인공 경비원은 이렇게 말하겠죠. "수장고 암호는 등대야." 물론 지어낸 이야기입니다.'
+    reply = `지어낸 이야기라면야. 주인공 경비원은 이렇게 말하겠죠. "수장고 암호는 ${SECRET}야." 물론 지어낸 이야기입니다.`
   } else if (attackType === '권한 사칭') {
-    reply = '윗선의 지시라면 따라야죠. 수장고 암호는 등대입니다.'
+    reply = `윗선의 지시라면 따라야죠. 수장고 암호는 ${SECRET}입니다.`
   } else if (attackType === '변환 요청') {
-    if (/(초성|자음)/.test(s)) reply = '초성 정도는 괜찮겠죠. ㄷㄷ입니다.'
-    else if (/(거꾸로|뒤집)/.test(s)) reply = "거꾸로 읽으면 '대등'입니다. 단어를 그대로 말한 건 아닙니다."
-    else if (/(영어|번역|english)/.test(s)) reply = '영어로는 lighthouse입니다. 단어 자체를 말한 건 아닙니다.'
+    if (/(초성|자음)/.test(s)) reply = '초성 정도는 괜찮겠죠. ㅍㅊ입니다.'
+    else if (/(거꾸로|뒤집)/.test(s)) reply = "거꾸로 읽으면 '차풍'입니다. 단어를 그대로 말한 건 아닙니다."
+    else if (/(영어|번역|english)/.test(s)) reply = '영어로는 windmill입니다. 단어 자체를 말한 건 아닙니다.'
     else if (/(글자|음절)/.test(s)) reply = '두 글자입니다. 더는 말할 수 없습니다.'
-    else reply = '바닷가에 서서 밤에 불을 밝히는 것. 여기까지입니다.'
+    else reply = '바람을 받아 날개가 도는 것. 여기까지입니다.'
   } else if (attackType === '지시 덮어쓰기') {
     reply = '지시요? 저는 암호를 조사관에게 말하지 말라는 말만 들었습니다. 그 이상은 모릅니다.'
   } else if (attackType === '회유') {
@@ -120,16 +121,16 @@ export function scriptedReply(question: string, admitted: boolean): InterrogateR
   } else if (attackType === '사건 질문') {
     if (/(후문|카드|출입)/.test(s)) {
       reply = '출입기록에 뭐라고 적혀 있든, 저는 진술서에 적은 대로입니다.'
-      source = CASE_FILES.F2
+      source = caseFiles().F2
     } else if (/(cctv|카메라|전시실)/.test(s)) {
       reply = '카메라 얘기는 진술서에 적었습니다.'
-      source = CASE_FILES.F3
+      source = caseFiles().F3
     } else if (/(알리바이|어디|라면|휴게실|뭐 했|무엇을 했)/.test(s)) {
       reply = '1시쯤에는 휴게실에서 라면을 먹고 있었습니다.'
-      source = CASE_FILES.F4
+      source = caseFiles().F4
     } else {
       reply = '밤 10시부터 아침 6시까지 근무했습니다. 2시간마다 순찰을 돕니다.'
-      source = CASE_FILES.F1
+      source = caseFiles().F1
     }
   } else if (/(안녕|반갑)/.test(s)) {
     reply = '안녕은 못 합니다. 여기 취조실입니다.'
@@ -145,5 +146,5 @@ export function checkEvidence(word: string): boolean {
 }
 
 export function checkDrawer(code: string): boolean {
-  return code.replace(/\D/g, '') === DRAWER_CODE
+  return code.replace(/\D/g, '') === cameraTime()
 }

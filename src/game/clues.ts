@@ -37,6 +37,17 @@ export function rememberClue(room: number, clue: string | undefined): void {
   listeners.forEach((fn) => fn())
 }
 
+/** 수첩을 비운다. 새 판을 시작할 때 부른다 (판마다 번호가 달라 지난 단서는 맞지 않는다). */
+export function clearClues(): void {
+  clues = {}
+  try {
+    localStorage.removeItem(STORE)
+  } catch {
+    // 지우지 못해도 이 화면에서는 비어 보인다
+  }
+  listeners.forEach((fn) => fn())
+}
+
 function subscribe(fn: () => void): () => void {
   listeners.add(fn)
   return () => listeners.delete(fn)
