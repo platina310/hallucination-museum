@@ -1085,3 +1085,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   .flow-tools .toggle.bgm{padding:5px 9px}
 }
 .page-loading{margin:0;padding:48px 16px;text-align:center;color:var(--ink-soft);font-size:.9rem}
+/* 시장·경쟁·SWOT (팀 페이지) */
+tr.ours td{background:color-mix(in srgb,var(--mark) 22%,transparent);font-weight:500}
+.swot-key{display:inline-block;min-width:1.6em;text-align:center;margin-right:4px;border:1px solid var(--seal);color:var(--seal);border-radius:3px;font-size:.8rem}
+@media (min-width:641px){.rivals td:first-child{font-weight:600;width:19%}.rivals td:nth-child(4){width:15%}}

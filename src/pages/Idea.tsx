@@ -6,6 +6,7 @@ import { DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL,
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import { ATTACK_TYPES, CHECKED_ON, CLEANING, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
 import { ANNEX_IDS, ROOMS } from '../game/rooms'
+import { COMPETITOR_NOTE, COMPETITORS, MARKET, MARKET_CHECKED_ON, MARKET_SOURCES, SWOT } from '../content/market'
 
 // 팀 페이지에는 대표 사례만 싣고, 전체는 상세 자료에 둔다
 const MAIN_FIXES = UX_FIXES.filter((f) => f.main)
@@ -26,6 +27,7 @@ export default function Idea() {
           <nav aria-label="페이지 구역">
             <a href="#topic">주제</a>
             <a href="#problem">사용자·문제</a>
+            <a href="#market">시장·경쟁</a>
             <a href="#data">데이터</a>
             <a href="#ai">AI 활용</a>
             <a href="#play">게임</a>
@@ -211,6 +213,69 @@ export default function Idea() {
                   <li>판정은 코드가 하고 AI는 연기만 해서, 방별 결과를 그대로 측정 가능</li>
                 </ul>
               </div>
+            </div>
+            <h3 className="sub-h" id="market">
+              시장
+            </h3>
+            <p className="sub-note">바깥 수치는 {MARKET_CHECKED_ON}에 출처를 열어 확인. 출처는 페이지 맨 아래</p>
+            <div className="cols">
+              {MARKET.map((m) => (
+                <div className="card" key={m.head}>
+                  <h3>{m.head}</h3>
+                  <ul>
+                    {m.points.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <h3 className="sub-h" id="competitors">
+              경쟁·대체 서비스 비교
+            </h3>
+            <div className="tablewrap">
+              <table className="stack rivals">
+                <thead>
+                  <tr>
+                    <th>서비스</th>
+                    <th>형식</th>
+                    <th>다루는 범위</th>
+                    <th>학습 확인</th>
+                    <th>규모와 성과</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPETITORS.map((c) => (
+                    <tr key={c.name} className={c.ours ? 'ours' : undefined}>
+                      <td data-label="서비스">{c.name}</td>
+                      <td data-label="형식">{c.form}</td>
+                      <td data-label="다루는 범위">{c.scope}</td>
+                      <td data-label="학습 확인">{c.check}</td>
+                      <td data-label="규모와 성과">{c.scale}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="more">{COMPETITOR_NOTE}</p>
+
+            <h3 className="sub-h" id="swot">
+              SWOT
+            </h3>
+            <div className="cols two swot">
+              {SWOT.map((q) => (
+                <div className="card" key={q.key}>
+                  <h3>
+                    <span className="mono swot-key">{q.key}</span> {q.title}
+                  </h3>
+                  <ul>
+                    {q.points.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
             <p className="more">
               방의 구조는 성공한 게임 7종의 장치를 옮겨 만든 것. <a href="/detail#benchmark">벤치마킹 표 보기</a>
@@ -727,6 +792,15 @@ export default function Idea() {
               <a href="https://www.lakera.ai/news/defcon-welcomes-mosscap-lakeras-ai-security-game-to-tackle-top-llm-vulnerabilities">
                 Lakera 보도자료: OWASP LLM Top 10의 프롬프트 인젝션 순위 언급
               </a>
+            </li>
+            <li>
+              시장과 경쟁 서비스:{' '}
+              {MARKET_SOURCES.map((s, i) => (
+                <span key={s.url}>
+                  {i > 0 && ', '}
+                  <a href={s.url}>{s.label}</a>
+                </span>
+              ))}
             </li>
             <li>
               벤치마킹 수치와 비용 추정의 출처는 <a href="/detail">상세 자료</a> 맨 아래에 기재
