@@ -361,8 +361,8 @@ export const COSTS: { item: string; service: string; paid: string; note: string 
   {
     item: '배경음',
     service: 'Suno',
-    paid: '₩15,000',
-    note: 'Pro 월간 구독 한 달(11월 25일 결제). 방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
+    paid: '₩16,500',
+    note: 'Pro 월간 구독 한 달(11월 25일 결제). ₩15,000에 부가세 포함. 방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
   },
 ]
-export const COST_NOTE = '합계는 $75와 ₩15,000에 목소리 구독료. 목소리는 요금표 정가 기준. 참고: 개발에는 Claude Ultra 구독을 사용. 과제 밖의 용도에도 쓰는 구독이라 합계에는 넣지 않음'
+export const COST_NOTE = '합계는 $75와 ₩16,500에 목소리 구독료. 목소리는 요금표 정가 기준. 참고: 개발에는 Claude Ultra 구독을 사용. 과제 밖의 용도에도 쓰는 구독이라 합계에는 넣지 않음'
