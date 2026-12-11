@@ -1,5 +1,7 @@
 // 탈출 진행 상황. 새로고침해도 이어지도록 브라우저에 저장한다.
 import { useEffect, useState } from 'react'
+import { clearClues } from './clues'
+import { newRun, runSeed } from './variant'
 
 export interface RoomStats {
   tries: number
@@ -36,6 +38,8 @@ export function starText(n: number): string {
 }
 
 function load(): Progress {
+  // 판 번호를 먼저 정한다. 아래에서 진행 상황을 저장하기 전에 불러야, 처음 온 사람과 예전부터 하던 사람을 가릴 수 있다
+  runSeed()
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return EMPTY
@@ -82,6 +86,9 @@ export function useProgress() {
       } catch {
         // 지우지 못해도 아래 초기화는 된다
       }
+      // 새 판: 서랍, 비상문, 보존 온도의 번호가 바뀐다. 지난 판의 단서는 수첩에서 지운다
+      newRun()
+      clearClues()
       setProgress(EMPTY)
     },
   }

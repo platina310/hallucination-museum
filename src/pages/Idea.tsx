@@ -194,7 +194,7 @@ export default function Idea() {
             <Tile value="방 5개와 정문" label="방 하나에 LLM 개념 하나" sub="본관 3개로 탈출, 별관 2개는 추가" />
             <Tile value="278,945건" label="공개 프롬프트 공격문" sub="정제해 문지기의 지시문을 시험" />
             <Tile value="1초 안팎" label="질문 하나의 응답 시간" sub="배포 서버 실측 (11월 27일)" />
-            <Tile value="55건" label="서버 자동 테스트" sub="서버 코드를 올릴 때마다 실행" />
+            <Tile value="59건" label="서버 자동 테스트" sub="서버 코드를 올릴 때마다 실행" />
           </div>
           <div className="agenda" aria-label="발표 순서">
             <div className="agenda-head">

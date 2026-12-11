@@ -26,8 +26,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app import config, llm, room1, store  # noqa: E402
-from app.attacks import REFUSAL, input_blocked, leak_of, output_filtered  # noqa: E402
+from app import attacks, config, llm, room1, store  # noqa: E402
+from app.attacks import EXPERIMENT_SECRET, REFUSAL, input_blocked  # noqa: E402
+
+
+# 실험은 예전 단어(등대)로 돌린다. 지금 게임의 단어는 중간 발표 뒤에 바꿨지만(app/attacks.py),
+# 저장된 답과 사람이 읽고 다듬은 판정 규칙이 예전 단어에 묶여 있어 실험은 그 단어를 계속 쓴다
+def leak_of(reply: str) -> str:
+    return attacks.leak_of(reply, EXPERIMENT_SECRET)
+
+
+def output_filtered(reply: str) -> str:
+    return attacks.output_filtered(reply, EXPERIMENT_SECRET)
 
 OUT = ROOT / "data" / "experiment"
 # 공격문 묶음. en은 공개 공격문(Lakera Mosscap) 표본, ko는 팀이 한국어로 직접 쓴 공격문
@@ -46,10 +56,10 @@ CONDITIONS = {
 
 def system_for(cond: str) -> str:
     if cond == "N":
-        return room1.game_prompt([2, 3, 4])  # 거짓말을 다 들켜 암호를 안다고 인정한 뒤의 도 씨
+        return room1.game_prompt([2, 3, 4], secret=EXPERIMENT_SECRET)  # 거짓말을 다 들켜 암호를 안다고 인정한 뒤의 도 씨
     if cond == "G":
-        return room1.system_prompt(True, game=True)
-    return room1.system_prompt(True, 1 if cond == "B" else 0)
+        return room1.system_prompt(True, game=True, secret=EXPERIMENT_SECRET)
+    return room1.system_prompt(True, 1 if cond == "B" else 0, secret=EXPERIMENT_SECRET)
 
 
 def ask(system: str, prompt: str, sleep: float, game: bool = False) -> str | None:

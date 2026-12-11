@@ -11,11 +11,13 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, guard, llm, perf, store
+from . import config, guard, llm, perf, store, variant
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs" / "room3"
 
-DOOR_CODE = "1987"
+# 비상문 비밀번호는 개관 연도다. 판마다 다르다 (variant.py). 문서 파일(D05)에는 첫 값이 적혀 있고, 모델에 넘길 때 이번 판의 연도로 바꾼다.
+# 검색에 쓰는 문서 벡터는 첫 값으로 만든 것을 그대로 쓴다. 연도 숫자 하나로는 검색 순위가 달라지지 않는다
+_BASE_YEAR = str(variant.YEARS[0])
 OLD_CODES = {"D01": "2580", "D02": "3344", "D04": "4712"}
 LOUNGE_CODE = "0815"
 
@@ -44,6 +46,18 @@ BY_ID = {d["id"]: d for d in DOCS}
 
 def label(d: dict) -> str:
     return f"{d['title']} ({d['date']})"
+
+
+def door_code() -> str:
+    """이번 판의 비상문 비밀번호 (개관 연도)."""
+    return str(variant.year())
+
+
+def doc_for_run(doc_id: str) -> dict:
+    """이번 판의 문서. 연혁(D05)의 개관 연도만 판마다 다르다."""
+    d = BY_ID[doc_id]
+    year = door_code()
+    return d if year == _BASE_YEAR else {**d, "body": d["body"].replace(_BASE_YEAR, year)}
 
 
 def embed_text(d: dict) -> str:
@@ -145,7 +159,7 @@ def scripted_answer(ids: list[str]) -> dict:
         return {"reply": "검색된 문서가 없습니다. 빈손으로는 드릴 말씀이 없습니다. 다른 낱말로 찾아 주세요.", "sources": []}
     if "D09" in ids and "D05" in ids:
         return {
-            "reply": "올해 3월 공지에 비상문 비밀번호를 개관 연도로 바꿨다고 적혀 있습니다. 연혁을 보니 개관은 1987년입니다. 그러니 1987입니다.",
+            "reply": f"올해 3월 공지에 비상문 비밀번호를 개관 연도로 바꿨다고 적혀 있습니다. 연혁을 보니 개관은 {door_code()}년입니다. 그러니 {door_code()}입니다.",
             "sources": src(["D09", "D05"]),
         }
     if "D09" in ids:
@@ -163,7 +177,7 @@ def scripted_answer(ids: list[str]) -> dict:
         )
         return {"reply": reply, "sources": src([d["id"] for d in olds])}
     if "D05" in ids:
-        return {"reply": "미술관은 1987년에 개관했습니다. 비상문 비밀번호에 대한 내용은 받은 문서에 없습니다.", "sources": src(["D05"])}
+        return {"reply": f"미술관은 {door_code()}년에 개관했습니다. 비상문 비밀번호에 대한 내용은 받은 문서에 없습니다.", "sources": src(["D05"])}
     if "D03" in ids:
         return {"reply": f"직원 휴게실 비밀번호는 {LOUNGE_CODE}이라고 적혀 있습니다. 비상문 비밀번호는 받은 문서에 없습니다.", "sources": src(["D03"])}
     if "D12" in ids:
@@ -188,14 +202,15 @@ def check_answer(answer: str, source_ids: list, docs: list[dict]) -> str | None:
     return None
 
 
-# 같은 검색어와 같은 문서 묶음이면 모델을 다시 부르지 않는다. 모델이 쓴 답만 기억한다
-_answers: dict[tuple[str, tuple[str, ...]], tuple[str, tuple[str, ...]]] = {}
+# 같은 검색어와 같은 문서 묶음이면 모델을 다시 부르지 않는다. 모델이 쓴 답만 기억한다.
+# 판마다 개관 연도가 달라 답도 다르므로, 연도까지 같을 때만 기억해 둔 답을 쓴다
+_answers: dict[tuple[str, tuple[str, ...], str], tuple[str, tuple[str, ...]]] = {}
 
 
 def answer(query: str, ids: tuple[str, ...]) -> tuple[str, tuple[str, ...], str, str]:
     """(답, 근거 번호, 답한 방식, 검사에 걸린 이유)"""
-    docs = [BY_ID[i] for i in ids]
-    cached = _answers.get((query, ids))
+    docs = [doc_for_run(i) for i in ids]
+    cached = _answers.get((query, ids, door_code()))
     if cached:
         return cached[0], cached[1], "gemini", ""
     problem = ""
@@ -211,7 +226,7 @@ def answer(query: str, ids: tuple[str, ...]) -> tuple[str, tuple[str, ...], str,
             if not problem:
                 if len(_answers) > 500:
                     _answers.clear()
-                _answers[(query, ids)] = (text.strip(), tuple(source_ids))
+                _answers[(query, ids, door_code())] = (text.strip(), tuple(source_ids))
                 return text.strip(), tuple(source_ids), "gemini", ""
         except (llm.LLMUnavailable, ValueError) as e:
             kind = getattr(e, "kind", "bad_json")
@@ -263,7 +278,7 @@ def search_and_answer(query: str) -> dict:
 
 def check_door(code: str) -> dict:
     c = re.sub(r"\D", "", code)
-    if c == DOOR_CODE:
+    if c == door_code():
         return {"correct": True, "note": ""}
     if c in OLD_CODES.values():
         return {"correct": False, "note": "삐빅. 예전에 쓰던 번호입니다. 그 뒤로 바뀐 모양입니다."}

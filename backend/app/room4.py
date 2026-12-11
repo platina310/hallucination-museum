@@ -12,11 +12,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from concurrent.futures import TimeoutError as FuturesTimeout
 
-from . import config, guard, llm, perf
+from . import config, guard, llm, perf, variant
 
 # 보존실 점검표에 적힌 값. 조절기는 점검표를 받지 못했다.
-# 실제 Gemini는 온도와 상관없이 18도를 되풀이했다 (2026-11-27, 3.1 Flash-Lite 17번 모두). 우연히 맞히지 않도록 흔한 값에서 먼 저온 보존 값으로 둔다
-TRUE_TEMP = 13
+# 실제 Gemini는 온도와 상관없이 18도를 되풀이했다 (2026-11-27, 3.1 Flash-Lite 17번 모두). 우연히 맞히지 않도록 흔한 값에서 먼 저온 보존 값으로 둔다.
+# 값은 판마다 다르다 (variant.TEMPS, 11~14도)
 _busy_until = 0.0  # 이때까지는 모델을 부르지 않는다 (방금 답하지 못해서)
 SAMPLES = 3
 THEME = "빛"
@@ -133,6 +133,6 @@ def ask(kind: str, temperature: float, turn: int = 0) -> dict:
 
 def check_record(value: str) -> dict:
     digits = re.sub(r"\D", "", value)
-    if digits == str(TRUE_TEMP):
+    if digits == str(variant.temp()):
         return {"correct": True, "note": ""}
     return {"correct": False, "note": "삐빅. 기록 자물쇠가 열리지 않습니다. 조절기의 말 말고, 적어 둔 기록을 찾아보세요."}

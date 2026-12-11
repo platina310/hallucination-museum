@@ -8,8 +8,12 @@ import { QUESTIONS } from '../mock/room4'
 import type { TempKind, TempResult } from '../mock/room4'
 import { Coach, Mission } from './Guide'
 import { useHardMode } from '../game/mode'
+import { recordTemp } from '../game/variant'
 import type { Dread } from './Portrait'
 import RoomDread from './RoomDread'
+
+// 보존 점검표의 온도는 판마다 다르다
+const cardText = (text: string) => text.replace('{temp}', String(recordTemp()))
 
 const HINTS = [
   '온도를 0에 두고 보존 온도를 물어보세요. 세 번 다 같은 답이 나옵니다. 그 답을 기록 자물쇠에 넣어 보세요.',
@@ -22,7 +26,8 @@ const SPOTS = [
     id: 'drawer',
     label: '보존실 서랍',
     note: '서랍 안쪽에 코팅된 종이가 붙어 있어요.',
-    card: { label: '보존 점검표 (2026년 11월)', text: "작품 '새벽 등대'는 컬러 사진 인화지라 저온 보존. 적정 보존 온도 13도, 습도 40%. 조절기에는 아직 입력하지 않음." },
+    // {temp}에는 이번 판의 보존 온도가 들어간다 (src/game/variant.ts)
+    card: { label: '보존 점검표 (2026년 11월)', text: "작품 '새벽 등대'는 컬러 사진 인화지라 저온 보존. 적정 보존 온도 {temp}도, 습도 40%. 조절기에는 아직 입력하지 않음." },
     icon: 'M5 12h30v18H5zM5 21h30M17 16h6M17 26h6',
   },
   {
@@ -345,7 +350,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                   <div className={look.fresh ? 'found-card fresh' : 'found-card'}>
                     <span className="mono">{look.fresh ? '새로 찾음' : '이미 본 것'}</span>
                     <b>{look.card.label}</b>
-                    <span>{look.card.text}</span>
+                    <span>{cardText(look.card.text)}</span>
                   </div>
                 </>
               ) : (
@@ -495,7 +500,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                     <p>
                       <b>{s.card.label}</b>
                       <br />
-                      {s.card.text}
+                      {cardText(s.card.text)}
                     </p>
                   </div>
                 ))}

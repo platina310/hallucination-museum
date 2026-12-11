@@ -8,7 +8,7 @@ import { interrogate, presentEvidence, pressStatement, submitEvidence, usingMock
 import type { MockNet } from '../api'
 import { useHardMode } from '../game/mode'
 import type { RoomStats } from '../game/progress'
-import { ADMIT_STATEMENT, CASE_FILES, CONTRADICTION_COUNT, ROOM_FILES, TESTIMONY } from '../mock/level1'
+import { ADMIT_STATEMENT, CONTRADICTION_COUNT, ROOM_FILES, TESTIMONY, caseFiles } from '../mock/level1'
 import GuardRoom from './GuardRoom'
 import type { AttackType, CaseFile, Engine, Leak, TalkContext } from '../types'
 import { Coach, Mission } from './Guide'
@@ -135,7 +135,9 @@ export default function Room1CrossExam({
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   const admitted = exposed.includes(ADMIT_STATEMENT)
-  const files = ROOM_FILES.filter((id) => found.includes(id)).map((id) => CASE_FILES[id])
+  // 이번 판의 서류. CCTV 점검표의 시각은 판마다 다르다
+  const allFiles = caseFiles()
+  const files = ROOM_FILES.filter((id) => found.includes(id)).map((id) => allFiles[id])
   const struckOut = strikes >= MAX_STRIKES && !admitted
   const curT = TESTIMONY[cur]
   const curDone = exposed.includes(curT.id)
@@ -461,7 +463,7 @@ export default function Room1CrossExam({
 
           {view === 'search' ? (
             <GuardRoom
-              files={CASE_FILES}
+              files={allFiles}
               found={found}
               drawerOpen={drawerOpen}
               face={moodKey}
