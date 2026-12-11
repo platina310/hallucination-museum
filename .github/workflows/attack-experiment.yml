@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: run_experiment.py 옵션 (예 --set ko --conds NAB)
+        description: run_experiment.py 옵션 (예 --set ko --conds NAB). check-word로 시작하면 새 암호 단어 점검
         default: "--set en --conds GAB --n 100"
   push:
     branches: [main]
@@ -39,7 +39,10 @@ jobs:
           PYTHONUNBUFFERED: "1"
           MANUAL_ARGS: ${{ github.event.inputs.args }}
         run: |
-          if [ -n "$MANUAL_ARGS" ]; then
+          if [ "${MANUAL_ARGS%% *}" = "check-word" ]; then
+            # 지금 게임의 암호 단어로 유출 판정 규칙을 점검할 답을 모은다 (예: check-word --n 2 --repeat 1)
+            python experiments/check_game_word.py ${MANUAL_ARGS#check-word}
+          elif [ -n "$MANUAL_ARGS" ]; then
             python experiments/run_experiment.py $MANUAL_ARGS
           else
             # '#'으로 시작하지 않는 줄을 옵션으로 보고 차례로 실행한다. 허용한 글자만 통과시킨다
@@ -57,5 +60,5 @@ jobs:
           git add data
           git diff --cached --quiet && exit 0
           git commit -m "자동 실험 결과 기록"
-          git pull --rebase origin main
-          git push
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin HEAD:"$GITHUB_REF_NAME"
