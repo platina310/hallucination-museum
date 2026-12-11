@@ -361,8 +361,8 @@ export const COSTS: { item: string; service: string; paid: string; note: string 
   {
     item: '배경음',
     service: 'Suno',
-    paid: 'Pro 구독 (정가 월 $10)',
-    note: '방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
+    paid: '₩15,000',
+    note: 'Pro 월간 구독 한 달(11월 25일 결제). 방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
   },
 ]
-export const COST_NOTE = '확인된 지출은 그림·영상 약 $67와 구독 두 가지. 개발에 쓴 Claude 구독료는 이 표에 넣지 않음'
+export const COST_NOTE = '확인된 지출은 그림·영상 약 $67, 배경음 ₩15,000, 목소리 구독. 개발에 쓴 Claude 구독료는 이 표에 넣지 않음'
