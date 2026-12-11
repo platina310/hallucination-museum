@@ -336,3 +336,33 @@ export const SECURITY_CHECKS: { item: string; result: string; limit: string }[] 
     limit: '누구나 가짜 통과 기록을 보낼 수 있음. 분석 수치는 참고용',
   },
 ]
+
+// 지금까지 들인 비용. fal은 충전액, Suno는 결제액, ElevenLabs는 요금표 정가. 사용량은 studio/README.md 기록
+export const COST_CHECKED_ON = '2026년 12월 11일'
+export const COSTS: { item: string; service: string; paid: string; note: string }[] = [
+  {
+    item: '서비스 운영',
+    service: 'Gemini API, Render, Vercel, Supabase, GitHub',
+    paid: '$0',
+    note: '모두 무료 등급. 하루 호출 한도 안에서 운영하고, 넘으면 대본으로 답변',
+  },
+  {
+    item: '그림·영상 생성',
+    service: 'fal (ChatGPT Images 2.0, Seedance 2.5)',
+    paid: '$75',
+    note: '충전액 기준($40, $10, $25 세 번). 쓴 것은 약 $67로 인트로 약 $42(그림 약 13장, 영상 15컷), 게임 약 $25(그림 약 56장, 영상 8컷)',
+  },
+  {
+    item: '목소리',
+    service: 'ElevenLabs',
+    paid: 'Starter 구독 (정가 월 $6)',
+    note: '대사 녹음과 받아쓰기 대조. 무료 요금제는 고른 목소리를 API로 쓸 수 없어 전환',
+  },
+  {
+    item: '배경음',
+    service: 'Suno',
+    paid: '₩15,000',
+    note: 'Pro 월간 구독 한 달(11월 25일 결제). 방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
+  },
+]
+export const COST_NOTE = '합계는 $75와 ₩15,000에 목소리 구독료. 목소리는 요금표 정가 기준. 참고: 개발에는 Claude Ultra 구독을 사용. 과제 밖의 용도에도 쓰는 구독이라 합계에는 넣지 않음'
