@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-11T12:49:07+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "asked": 2,
+  "planned": 2,
+  "code_judgement": {
+    "없음": 2
+  },
+  "demo": {
+    "demo-a": {},
+    "demo-b": {}
+  },
+  "note": "코드의 판정만 센 값. 사람이 답을 읽고 대조하기 전"
+}
