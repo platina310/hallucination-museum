@@ -1,7 +1,7 @@
 // 방 2 · 환각의 방 (검수대)
 // 도슨트의 설명을 한 건씩 통과시키거나 반려한다. 라운드마다 검수 규칙이 하나씩 늘어난다.
 import { useEffect, useRef, useState } from 'react'
-import { judgeInspection } from '../api'
+import { judgeInspection, usingMock } from '../api'
 import { useHardMode } from '../game/mode'
 import type { RoomStats } from '../game/progress'
 import { ROUNDS } from '../mock/room2'
@@ -376,7 +376,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
             <h3>
               검수 기록 <span className="mono muted">제출 {submits}회</span>
             </h3>
-            <p>실제 서비스에서는 어떤 설명에 사람들이 속는지가 DB에 쌓입니다.</p>
+            <p>{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '제출한 검수 결과는 이름 없이 DB에 기록됩니다.'}</p>
           </div>
         </aside>
       </div>

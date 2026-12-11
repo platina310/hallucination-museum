@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
-import Detail from './pages/Detail'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import Idea from './pages/Idea'
-import Game from './pages/Game'
-import Stats from './pages/Stats'
+
+// 팀 페이지(발표 URL)만 먼저 싣고, 나머지 화면은 그 주소로 들어왔을 때 내려받는다.
+// 한 묶음일 때는 팀 페이지만 봐도 게임 코드까지 모두 받았다.
+const Game = lazy(() => import('./pages/Game'))
+const Detail = lazy(() => import('./pages/Detail'))
+const Stats = lazy(() => import('./pages/Stats'))
 
 // 주소로 화면을 고른다.
 //   /            팀 페이지 (발표 URL)
@@ -53,14 +56,31 @@ export default function App() {
   }, [route])
 
   // 다른 화면에서 "/detail#benchmark"처럼 구역까지 찍어 들어온 경우, 화면이 그려진 뒤 그 구역으로 내려간다.
+  // 나중에 내려받는 화면은 조금 늦게 그려지므로, 그 구역이 나타날 때까지 잠깐 기다린다.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1))
-    if (id !== '' && id !== 'game') document.getElementById(id)?.scrollIntoView()
+    if (id === '' || id === 'game') return
+    let tries = 0
+    const timer = window.setInterval(() => {
+      const el = document.getElementById(id)
+      tries += 1
+      if (el) el.scrollIntoView()
+      if (el || tries >= 40) window.clearInterval(timer)
+    }, 50)
+    return () => window.clearInterval(timer)
   }, [])
 
   if (legacy) return null
-  if (route === 'game') return <Game />
-  if (route === 'detail') return <Detail />
-  if (route === 'stats') return <Stats />
-  return <Idea />
+  if (route === 'idea') return <Idea />
+  return (
+    <Suspense
+      fallback={
+        <p className="page-loading" role="status">
+          화면을 불러오는 중
+        </p>
+      }
+    >
+      {route === 'game' ? <Game /> : route === 'detail' ? <Detail /> : <Stats />}
+    </Suspense>
+  )
 }

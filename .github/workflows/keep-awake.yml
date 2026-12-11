@@ -1,0 +1,31 @@
+name: 서버 깨워 두기
+
+# Render 무료 서버는 15분 동안 요청이 없으면 잠들고, 깨어나는 데 1분쯤 걸린다. 그동안 게임은 대본으로 답한다.
+# 채점이나 발표 때 처음 연 화면이 "AI 서버 깨우는 중"으로 뜨지 않게 10분마다 서버를 부른다.
+# /health는 서버를, /stats는 DB(Supabase)를 깨운다. 모델은 부르지 않으므로 하루 호출 몫은 쓰지 않는다.
+# GitHub의 예약 작업은 몇 분씩 늦게 돌 때가 있어 잠드는 일을 완전히 막지는 못한다. 발표 직전에는 게임을 한 번 직접 연다.
+# 끄기: 저장소 Actions 탭에서 이 작업을 고르고 Disable workflow
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: 서버와 DB 부르기
+        run: |
+          set -u
+          api=https://hallucination-museum-api.onrender.com
+          # 잠들어 있으면 깨어날 때까지 기다린다 (최대 150초)
+          curl -fsS --max-time 150 --retry 2 --retry-delay 5 "$api/health"
+          echo
+          curl -fsS --max-time 60 "$api/stats" -o /dev/null && echo "stats ok"

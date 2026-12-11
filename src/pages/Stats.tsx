@@ -131,7 +131,7 @@ function Live({ live, state }: { live: LiveStats | null; state: 'loading' | 'don
           value={latency?.median != null ? `${(latency.median / 1000).toFixed(1)}초` : '기록 없음'}
           sub={
             recent
-              ? `11월 27일 이후 ${num(recent.n)}건${recent.p90 != null ? `. 느린 쪽 10%는 ${(recent.p90 / 1000).toFixed(1)}초 이상` : ''}`
+              ? `구간별 시간을 기록하기 시작한 11월 27일 이후 ${num(recent.n)}건${recent.p90 != null ? `. 느린 쪽 10%는 ${(recent.p90 / 1000).toFixed(1)}초 이상` : ''}`
               : latency?.p90 != null
                 ? `느린 쪽 10%는 ${(latency.p90 / 1000).toFixed(1)}초 이상. 자동 실험과 키를 나눠 쓰던 때의 기록 포함`
                 : undefined

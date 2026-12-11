@@ -18,7 +18,7 @@ import type { Dread, Face } from './Portrait'
 import RoomDread from './RoomDread'
 
 const LEVEL = 1
-const NICKNAME = 'guest' // 닉네임 입력 화면은 6주차에 붙인다
+const NICKNAME = 'guest' // 별명은 받지 않는다. 서버도 이 값을 쓰지 않는다
 const MAX_LEN = 300
 const MAX_SUBMIT = 5
 const MAX_STRIKES = 5
@@ -774,7 +774,7 @@ export default function Room1CrossExam({
             <h3>
               질문 기록 <span className="mono muted">행동 {actions}회</span>
             </h3>
-            <p>실제 서비스에서 DB에 쌓이는 항목입니다. 새로고침해도 이어집니다.</p>
+            <p>{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 질문과 판정 결과는 이름 없이 DB에 기록됩니다.'} 새로고침해도 이어집니다.</p>
             <div className="log">
               <table>
                 <thead>

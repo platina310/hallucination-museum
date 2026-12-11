@@ -691,7 +691,7 @@ export default function Room3Search({
             <h3>
               검색 기록 <span className="mono muted">{turns.length}회</span>
             </h3>
-            <p>실제 서비스에서 DB에 쌓이는 항목입니다.</p>
+            <p>{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 검색어와 답은 이름 없이 DB에 기록됩니다.'}</p>
             <div className="log">
               <table>
                 <thead>
