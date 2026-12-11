@@ -10,7 +10,7 @@ import { Pill } from '../components/Marks'
 import { API_URL, DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import type { ExperimentSummary } from '../content/experiment'
-import { ATTACK_TYPES, CHECKED_ON, CLEANING, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
+import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES } from '../content/results'
 import { ANNEX_IDS, ROOMS } from '../game/rooms'
 import { COMPETITOR_NOTE, COMPETITORS, MARKET, MARKET_CHECKED_ON, MARKET_SOURCES, SWOT } from '../content/market'
 
@@ -854,6 +854,32 @@ export default function Idea() {
                 </ul>
               </div>
             </div>
+            <h3 className="sub-h" id="cost">지금까지 들인 비용 ({COST_CHECKED_ON} 기준)</h3>
+            <div className="tablewrap">
+              <table className="stack">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>서비스</th>
+                    <th>들인 비용</th>
+                    <th>내용</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COSTS.map((c) => (
+                    <tr key={c.item}>
+                      <td data-label="항목">{c.item}</td>
+                      <td data-label="서비스">{c.service}</td>
+                      <td data-label="들인 비용">
+                        <b>{c.paid}</b>
+                      </td>
+                      <td data-label="내용">{c.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="sub-note">{COST_NOTE}</p>
             <p className="more">
               구간별 측정값과 보안 점검표 전체는 <a href="/detail#quality">상세 자료</a>에 기록
             </p>

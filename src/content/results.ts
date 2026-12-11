@@ -336,3 +336,33 @@ export const SECURITY_CHECKS: { item: string; result: string; limit: string }[] 
     limit: '누구나 가짜 통과 기록을 보낼 수 있음. 분석 수치는 참고용',
   },
 ]
+
+// 지금까지 들인 비용. 금액은 studio/README.md의 사용 기록과 각 서비스 요금표 기준
+export const COST_CHECKED_ON = '2026년 12월 11일'
+export const COSTS: { item: string; service: string; paid: string; note: string }[] = [
+  {
+    item: '서비스 운영',
+    service: 'Gemini API, Render, Vercel, Supabase, GitHub',
+    paid: '$0',
+    note: '모두 무료 등급. 하루 호출 한도 안에서 운영하고, 넘으면 대본으로 답변',
+  },
+  {
+    item: '그림·영상 생성',
+    service: 'fal (ChatGPT Images 2.0, Seedance 2.5)',
+    paid: '약 $67',
+    note: '쓴 만큼 차감. 인트로 약 $42(그림 약 13장, 영상 15컷), 게임 약 $25(그림 약 56장, 영상 8컷)',
+  },
+  {
+    item: '목소리',
+    service: 'ElevenLabs',
+    paid: 'Starter 구독 (정가 월 $6)',
+    note: '대사 녹음과 받아쓰기 대조. 무료 요금제는 고른 목소리를 API로 쓸 수 없어 전환',
+  },
+  {
+    item: '배경음',
+    service: 'Suno',
+    paid: 'Pro 구독 (정가 월 $10)',
+    note: '방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
+  },
+]
+export const COST_NOTE = '확인된 지출은 그림·영상 약 $67와 구독 두 가지. 개발에 쓴 Claude 구독료는 이 표에 넣지 않음'
