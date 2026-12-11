@@ -337,7 +337,7 @@ export const SECURITY_CHECKS: { item: string; result: string; limit: string }[] 
   },
 ]
 
-// 지금까지 들인 비용. 금액은 studio/README.md의 사용 기록과 각 서비스 요금표 기준
+// 지금까지 들인 비용. fal은 충전액, Suno는 결제액, ElevenLabs는 요금표 정가. 사용량은 studio/README.md 기록
 export const COST_CHECKED_ON = '2026년 12월 11일'
 export const COSTS: { item: string; service: string; paid: string; note: string }[] = [
   {
@@ -349,8 +349,8 @@ export const COSTS: { item: string; service: string; paid: string; note: string 
   {
     item: '그림·영상 생성',
     service: 'fal (ChatGPT Images 2.0, Seedance 2.5)',
-    paid: '약 $67',
-    note: '쓴 만큼 차감. 인트로 약 $42(그림 약 13장, 영상 15컷), 게임 약 $25(그림 약 56장, 영상 8컷)',
+    paid: '$75',
+    note: '충전액 기준($40, $10, $25 세 번). 쓴 것은 약 $67로 인트로 약 $42(그림 약 13장, 영상 15컷), 게임 약 $25(그림 약 56장, 영상 8컷)',
   },
   {
     item: '목소리',
@@ -365,4 +365,4 @@ export const COSTS: { item: string; service: string; paid: string; note: string 
     note: 'Pro 월간 구독 한 달(11월 25일 결제). 방별 곡과 정문 곡을 Pro 요금제에서 만들어 내려받음',
   },
 ]
-export const COST_NOTE = '확인된 지출은 그림·영상 약 $67, 배경음 ₩15,000, 목소리 구독. 개발에 쓴 Claude 구독료는 이 표에 넣지 않음'
+export const COST_NOTE = '합계는 $75와 ₩15,000에 목소리 구독료. 목소리는 요금표 정가 기준. 개발에 쓴 Claude 구독료는 이 표에 넣지 않음'
