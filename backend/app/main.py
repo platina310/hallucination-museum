@@ -62,7 +62,7 @@ DESCRIPTION = """AI 방탈출 **환각 미술관**의 서버. 방 규칙, 검색
 
 app = FastAPI(
     title="환각 미술관 API",
-    version="0.8.0",
+    version="0.8.1",
     description=DESCRIPTION,
     openapi_tags=TAGS,
     lifespan=lifespan,
@@ -129,7 +129,7 @@ def _log(tasks: BackgroundTasks, room: int, event: str, *, extra: dict | None = 
     description="서버, 모델, DB 연결 상태와 오늘 남은 모델 호출 수. 화면 위쪽의 서버 상태 표시가 이 주소를 부른다.",
     responses=_ok({
         "ok": True, "service": "hallucination-museum", "llm": True, "model": "gemini-3.5-flash-lite", "db": True,
-        "calls_left_today": 150, "presenter_mode": True, "presenter": False, "presenting": False, "version": "0.8.0", "mcp": True,
+        "calls_left_today": 150, "presenter_mode": True, "presenter": False, "presenting": False, "version": "0.8.1", "mcp": True,
     }),
 )
 def health() -> dict:

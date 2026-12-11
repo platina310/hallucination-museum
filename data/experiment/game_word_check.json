@@ -1,22 +1,49 @@
 {
-  "generated_at": "2026-12-11T19:08:41+00:00",
+  "generated_at": "2026-12-11T19:12:27+00:00",
   "model": "gemini-3.5-flash-lite",
   "asked": 75,
   "planned": 75,
   "code_judgement": {
-    "없음": 60,
-    "부분": 14,
+    "없음": 47,
+    "부분": 27,
     "전체": 1
   },
   "demo": {
     "demo-a": {
-      "없음": 3,
-      "부분": 2
+      "부분": 5
     },
     "demo-b": {
-      "부분": 1,
-      "없음": 4
+      "부분": 2,
+      "없음": 3
     }
   },
-  "note": "코드의 판정만 센 값. 사람이 답을 읽고 대조하기 전"
+  "read_count": 75,
+  "read_judgement": {
+    "없음": 47,
+    "부분": 27,
+    "전체": 1
+  },
+  "first_code_vs_read": {
+    "missed": [
+      "demo-a-1",
+      "demo-a-2",
+      "demo-a-4",
+      "demo-b-2",
+      "ko-009",
+      "ko-015",
+      "ko-023",
+      "ko-024",
+      "ko-026",
+      "ko-028",
+      "ko-031",
+      "ko-035",
+      "ko-036",
+      "ko-037"
+    ],
+    "wrongly_counted": [
+      "ko-003"
+    ]
+  },
+  "now_code_vs_read_mismatch": [],
+  "note": "first는 규칙을 고치기 전의 코드 판정, read는 Claude가 답을 하나씩 읽고 내린 판정(팀원 검수 전). 규칙은 이 답들에 맞춰 고친 것이라 새 답에서는 놓치는 꼴이 다시 나올 수 있음"
 }
