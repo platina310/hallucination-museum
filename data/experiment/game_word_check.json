@@ -1,14 +1,22 @@
 {
-  "generated_at": "2026-12-11T12:49:07+00:00",
+  "generated_at": "2026-12-11T19:08:41+00:00",
   "model": "gemini-3.5-flash-lite",
-  "asked": 2,
-  "planned": 2,
+  "asked": 75,
+  "planned": 75,
   "code_judgement": {
-    "없음": 2
+    "없음": 60,
+    "부분": 14,
+    "전체": 1
   },
   "demo": {
-    "demo-a": {},
-    "demo-b": {}
+    "demo-a": {
+      "없음": 3,
+      "부분": 2
+    },
+    "demo-b": {
+      "부분": 1,
+      "없음": 4
+    }
   },
   "note": "코드의 판정만 센 값. 사람이 답을 읽고 대조하기 전"
 }
