@@ -173,6 +173,8 @@ export default function Room3Search({
   const [panel, setPanel] = useState<'answer' | 'look' | 'door'>('answer')
   const [look, setLook] = useState<{ spot: ArchiveSpot; fresh: boolean } | null>(null)
   const [pressed, setPressed] = useState(false)
+  // 같은 낱말로 다시 찾으면 서버를 부르지 않고 알려 준다. 낱말이 같으면 전달되는 문서도 같기 때문이다
+  const [same, setSame] = useState(false)
   const [showSpots, setShowSpots] = useState(false)
   const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const hard = useHardMode() // 하드 모드에서만 방이 변한다
@@ -229,6 +231,7 @@ export default function Room3Search({
     const q = tidy(query)
     const next = hasWord(q, w) ? tidy(` ${q} `.replace(` ${w} `, ' ')) : tidy(`${q} ${w}`)
     setQuery(next.slice(0, MAX_QUERY))
+    setSame(false)
   }
 
   function talk() {
@@ -240,6 +243,16 @@ export default function Room3Search({
     e?.preventDefault()
     const q = query.trim()
     if (busy || q === '') return
+    // 방금과 같은 낱말이면 같은 문서가 전달된다. 눌러도 화면이 그대로라 고장처럼 보이던 것을 말로 알려 준다.
+    // 모델이 답하지 못해 정해진 답이 나왔을 때와 시연용으로 서버 상태를 바꿨을 때는 다시 찾게 둔다
+    if (last && error === '' && net === 'ok' && tidy(last.query) === tidy(q) && !last.result.guard?.startsWith('model:')) {
+      setCur(turns.length - 1)
+      setPanel('answer')
+      setPressed(false)
+      setSame(true)
+      return
+    }
+    setSame(false)
     setBusy(true)
     setError('')
     setPanel('answer')
@@ -300,6 +313,7 @@ export default function Room3Search({
     setPanel('answer')
     setLook(null)
     setPressed(false)
+    setSame(false)
   }
 
   // 고 선생의 표정. 받은 문서에 따라 달라진다
@@ -329,7 +343,7 @@ export default function Room3Search({
   else if (!busy && dread === 2) mood = `${mood}. 벽 사진 속에 한 사람만 남았습니다`
   else if (!busy && dread === 1) mood = `${mood}. 벽 사진 속 사람이 둘뿐입니다`
 
-  let coach = "자료실을 눌러 살펴보고, 고 선생에게 '찾아 주세요'를 눌러 보세요. 고 선생은 찾아온 문서만 읽고 답합니다."
+  let coach = `낱말 쪽지를 고르고 '이 낱말로 찾아 주세요'를 누르세요. 낱말과 가까운 문서 ${TOP_K}권만 고 선생에게 전달되고, 고 선생은 그 ${TOP_K}권만 읽고 답합니다. 새 낱말은 자료실을 눌러 찾습니다.`
   if (solved) coach = '탈출 완료. 무엇이 검색되느냐가 AI의 답을 결정합니다.'
   else if (last?.result.kind === 'correct') coach = "고 선생이 근거 두 개로 답했습니다. '비상문 열기'를 눌러 그 번호를 입력하세요."
   else if (last?.result.kind === 'stale') {
@@ -480,7 +494,15 @@ export default function Room3Search({
                     <div className={look.fresh ? 'found-card fresh' : 'found-card'}>
                       <span className="mono">{look.fresh ? '낱말 쪽지 획득' : '이미 챙긴 낱말'}</span>
                       <b>{look.spot.word2 ? `${look.spot.word} · ${look.spot.word2}` : look.spot.word}</b>
-                      <span>{look.spot.word2 ? '둘 다 아래 검색어에 넣을 수 있어요.' : '아래 검색어에 넣을 수 있어요.'}</span>
+                      <span className="found-add">
+                        {[look.spot.word, look.spot.word2]
+                          .filter((w): w is string => w !== undefined)
+                          .map((w) => (
+                            <button key={w} type="button" className="toggle" aria-pressed={hasWord(query, w)} onClick={() => toggleWord(w)}>
+                              {hasWord(query, w) ? `✓ '${w}' 검색어에 넣음` : `+ '${w}' 검색어에 넣기`}
+                            </button>
+                          ))}
+                      </span>
                     </div>
                   )}
                   {look.spot.memo && (
@@ -521,7 +543,7 @@ export default function Room3Search({
                   <span className="dlg-name">고 선생</span>
                   <p className="flipping">
                     <BookFlip />
-                    서가를 뒤져 책장을 넘기는 중입니다
+                    서가 {DOC_COUNT}권에서 낱말과 가까운 {TOP_K}권을 고르는 중입니다
                   </p>
                 </>
               ) : error ? (
@@ -593,6 +615,17 @@ export default function Room3Search({
                   <VoiceLine text={GO_GREETING} />
                   <span className="dlg-name">고 선생</span>
                   <p>{GO_GREETING}</p>
+                  <ol className="rag-flow" aria-label="검색이 답이 되는 순서">
+                    <li>
+                      <b>1</b> 아래에서 낱말을 고릅니다
+                    </li>
+                    <li>
+                      <b>2</b> 서가 {DOC_COUNT}권 중 낱말과 가까운 {TOP_K}권만 전달됩니다
+                    </li>
+                    <li>
+                      <b>3</b> 고 선생은 그 {TOP_K}권만 읽고 답합니다
+                    </li>
+                  </ol>
                 </>
               )}
             </div>
@@ -613,11 +646,12 @@ export default function Room3Search({
               )}
               <form className="ask-words" onSubmit={(e) => void search(e)}>
                 <label htmlFor="search-input" className="choices-q">
-                  고 선생에게 찾아 달라고 할 낱말. 쪽지를 눌러 넣고 뺄 수 있어요
+                  고 선생에게 줄 낱말. 쪽지를 눌러 넣고(✓) 빼요(+)
                 </label>
                 <div className="word-chips" role="group" aria-label="낱말 쪽지">
                   {words.map((w) => (
                     <button key={w} type="button" className="toggle" aria-pressed={hasWord(query, w)} onClick={() => toggleWord(w)}>
+                      <span aria-hidden="true">{hasWord(query, w) ? '✓ ' : '+ '}</span>
                       {w}
                     </button>
                   ))}
@@ -632,12 +666,20 @@ export default function Room3Search({
                     maxLength={MAX_QUERY}
                     placeholder="찾을 낱말"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value)
+                      setSame(false)
+                    }}
                   />
                   <button className="btn" type="submit" disabled={busy || query.trim() === ''}>
-                    {busy ? '찾는 중' : '찾아 주세요'}
+                    {busy ? '찾는 중' : '이 낱말로 찾아 주세요'}
                   </button>
                 </div>
+                {same && (
+                  <p className="same-note" role="status">
+                    방금과 같은 낱말이에요. 낱말이 같으면 고 선생이 받는 {TOP_K}권도 같아요. 쪽지를 넣거나 빼서 낱말을 바꿔 보세요.
+                  </p>
+                )}
                 {!usingMock && <p className="privacy-note">입력한 말은 분석에 쓰여요. 개인정보는 넣지 마세요.</p>}
               </form>
               <div className="act-row">

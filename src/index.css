@@ -1154,3 +1154,79 @@ footer .fold{margin-top:0}
   .agenda-head .toggle{margin-left:0}
 }
 .tablewrap+.sub-note{margin-top:10px}
+
+/* 서가의 방: 검색이 답이 되는 순서, 같은 낱말 알림, 살펴본 곳에서 낱말을 바로 넣는 단추 */
+.rag-flow{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed var(--rule);display:grid;gap:4px;font-size:.84rem;color:var(--ink-soft)}
+.rag-flow li{margin:0;display:flex;gap:8px;align-items:baseline}
+.rag-flow b{font-family:var(--f-mono);font-size:.72rem;font-weight:500;border:1px solid currentColor;min-width:20px;height:20px;display:inline-grid;place-items:center;flex:none;border-radius:50%}
+.same-note{font-size:.86rem;color:var(--seal);border-left:3px solid var(--seal);padding:2px 0 2px 10px}
+.found-card .found-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.found-add .toggle{white-space:normal;text-align:left;color:var(--ink)}
+.found-add .toggle[aria-pressed="true"]{color:var(--sheet)}
+
+/* 환각의 방: 전시실의 물건을 그림에서 직접 눌러 기록 카드를 찾는다 (지시의 방, 서가의 방과 같은 방식) */
+.gspot{position:absolute;z-index:3;font:inherit;line-height:1.3;padding:0;border:2px dashed transparent;border-radius:6px;background:transparent;color:#fff;cursor:pointer;min-width:44px;min-height:44px}
+.gspot:hover,.gspot:focus-visible,.show-spots .gspot{border-color:var(--mark);background:rgba(240,210,74,.16)}
+.gspot.done{border-color:transparent;background:transparent}
+.show-spots .gspot.done{border-color:rgba(95,208,154,.9);background:rgba(95,208,154,.12)}
+.gspot:hover .spot-tag,.gspot:focus-visible .spot-tag{opacity:1}
+.gspot .spot-tag{z-index:1}
+/* 명판: 작품 이름표가 곧 살펴볼 곳이다. 뒤에 꽂힌 서류가 위로 삐져나와 있다 */
+.art-label.has-spot{position:relative;z-index:2}
+.gspot.plate{inset:-6px}
+.plate-paper{position:absolute;right:12px;bottom:100%;width:38px;height:11px;background:#f6f1e2;border:1px solid #b9ad8c;border-bottom:0;transform:rotate(3deg);transform-origin:left bottom;box-shadow:0 -1px 2px #0004}
+/* 액자 뒤에서 위로 삐져나온 꼬리표. 명판, 루미와 겹치지 않게 액자 위쪽 모서리에 둔다 */
+.gspot.tag{right:5%;bottom:calc(100% - 9px);width:44px;height:44px}
+.tag-shape{position:absolute;left:50%;bottom:9px;width:22px;height:27px;margin-left:-11px;background:radial-gradient(circle at 50% 24%,#5c4d2c 0 2px,transparent 2.6px),#efe6cd;border-radius:2px;clip-path:polygon(24% 0,76% 0,100% 24%,100% 100%,0 100%,0 24%);transform:rotate(8deg);transform-origin:50% 100%;filter:drop-shadow(0 1px 1px #0006)}
+.gspot.tag .spot-tag{bottom:auto;top:2px;left:auto;right:calc(100% + 3px);transform:none}
+/* 벽 안내판. 구석에 종이가 덧붙어 있다 */
+.gspot.sign{left:2.5%;top:30px;width:54px;height:64px}
+.sign-board{position:absolute;inset:6px 7px;background:linear-gradient(#5a4a25,#5a4a25) 6px 9px/60% 2px no-repeat,linear-gradient(#8a7b55,#8a7b55) 6px 17px/72% 1.5px no-repeat,linear-gradient(#8a7b55,#8a7b55) 6px 24px/72% 1.5px no-repeat,linear-gradient(#8a7b55,#8a7b55) 6px 31px/50% 1.5px no-repeat,#e9e1c8;border:2px solid #5a4a25;box-shadow:0 2px 5px #0007}
+.sign-board::after{content:"";position:absolute;right:-7px;bottom:-6px;width:19px;height:15px;background:#fbf7ea;border:1px solid #b9ad8c;transform:rotate(-9deg);box-shadow:0 1px 2px #0005}
+.gspot.sign.done .sign-board::after{display:none}
+.gspot.sign .spot-tag{bottom:auto;top:calc(100% + 2px);left:0;transform:none}
+/* 맨 앞의 안내 데스크. 지시의 방 심문 화면의 책상 그림 왼쪽을 쓴다 */
+.gallery-desk{position:relative;z-index:1;height:0;padding-bottom:14.3%;background:url(/art/bg/talk-desk.webp) left bottom/150% auto no-repeat}
+.gspot.folder{left:9%;bottom:40%;width:26%;height:78%}
+.gspot.folder .spot-tag{bottom:auto;top:50%;left:calc(100% + 4px);transform:translateY(-50%)}
+.art-label .spot-tag{color:#fff}
+.folder-art{position:absolute;left:50%;bottom:8%;width:min(74%,74px);height:auto;transform:translateX(-50%);filter:drop-shadow(0 2px 2px #0008)}
+.folder-art .sheet{fill:#f6f1e2;stroke:#b9ad8c;stroke-width:1}
+.folder-art .back{fill:#a8843f}
+.folder-art .front{fill:#c9a45c;stroke:#8b6c33;stroke-width:1}
+.folder-art .band{fill:#f3ecd6;stroke:#8b6c33;stroke-width:.8}
+/* 장면 아래의 한 줄은 어두운 바닥 위에 놓이므로 흰 글씨로 쓴다. 하드 모드 2단계부터는 밝은 띠 위에 쓰므로 그대로 둔다 */
+.gallery:not(.booth):not(.lab):not(.dread-2):not(.dread-3) .gallery-mood{color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+/* 환각의 방 검수 칸: 기록 카드를 다 찾기 전의 안내, 처리한 설명의 색 구분 */
+.gate-note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1.5px dashed var(--seal);background:var(--paper);padding:12px 14px}
+.gate-note p{flex:1 1 220px;font-size:.92rem;line-height:1.55}
+.gate-note p b{display:block;font-family:var(--f-display);font-size:1.1rem;color:var(--seal)}
+.gate-note .toggle{min-height:44px}
+.claim-list button.pass{border-color:var(--ok)}
+.claim-list button.pass .d{color:var(--ok);font-weight:600}
+.claim-list button.reject{border-color:var(--seal)}
+.claim-list button.reject .d{color:var(--seal);font-weight:600}
+.submit-row[hidden]{display:none}
+
+/* 수장고 지도: 방 이름을 누르면 그 방에서 하는 일이 펼쳐진다. 긴 이야기와 규칙은 접어 둔다 */
+.mission-more{margin-top:6px;font-size:.84rem;color:var(--ink-soft)}
+.mission-more summary{cursor:pointer;width:fit-content;min-height:32px;display:flex;align-items:center;gap:6px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.mission-more summary::before{content:"▸";text-decoration:none}
+.mission-more[open] summary::before{content:"▾"}
+.mission-more summary::-webkit-details-marker{display:none}
+.mission-more p{margin-top:4px}
+.door{position:relative}
+.door-toggle{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%}
+.door-toggle::after{content:"";position:absolute;inset:0}
+.door-toggle:focus-visible{outline:none}
+.door-toggle:focus-visible::after{outline:2px solid var(--seal);outline-offset:2px}
+.door-more{font-family:var(--f-body);font-weight:500;font-size:.78rem;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.door-more::after{content:" ▾"}
+.door.open .door-more::after{content:" ▴"}
+.door:has(.door-toggle:hover){background:var(--paper)}
+.door.open{box-shadow:inset 0 3px 0 var(--mark)}
+.door-detail{margin:2px 0 0;padding-top:8px;border-top:1px dashed var(--rule);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:.86rem;line-height:1.55}
+.door-detail[hidden]{display:none}
+.door-detail dt{font-family:var(--f-mono);font-size:.74rem;color:var(--seal);white-space:nowrap;padding-top:2px}
+.door-detail dd{margin:0}
+.door .btn{position:relative;z-index:1}
