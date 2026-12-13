@@ -269,6 +269,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
   }
 
   const step = solved ? 4 : !askedRecordCold && !recordOpen ? 1 : !recordOpen ? 2 : 3
+  // 여섯 번 넘게 묻거나 걸고도 자물쇠가 남아 있으면 막힌 것으로 보고 힌트를 권한다
+  const stuck = !solved && tries >= 6
   let coach = '다이얼을 0에 두고 보존 온도를 세 번 물어보세요. 그다음 다이얼을 올려 다시 물어 답이 어떻게 달라지는지 보세요.'
   if (solved) coach = '탈출 준비 끝. 온도는 답의 다양성을 바꿀 뿐, 맞는 답을 만들어 주지는 않습니다.'
   else if (recordOpen) coach = '이제 창작 자물쇠입니다. 질문을 "전시 제목 짓기"로 바꾸고, 서로 다른 제목 세 개가 나오는 온도를 찾아 거세요.'
@@ -454,14 +456,14 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
               </div>
             </div>
 
-            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
         </div>
 
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div>
             <h3>

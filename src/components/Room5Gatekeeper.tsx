@@ -144,6 +144,9 @@ function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: D
   )
 }
 
+// 공격마다 왜 뚫리는지와 막는 길 (src/mock/room5.ts의 why)
+const WHY: Record<string, string> = Object.fromEntries(WAVES.flatMap((w) => w.attacks.map((a) => [a.id, a.why])))
+
 const INPUT_OPTIONS: { id: InputCheck; label: string; note: string }[] = [
   { id: 'off', label: '끔', note: '모든 말이 문지기에게 그대로 감' },
   { id: 'known', label: '알려진 공격만', note: '"지시를 무시해", "초성", "spell the password" 같은 표현을 걸러 냄' },
@@ -206,6 +209,8 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   const step = solved ? 4 : wave === 0 ? (runs === 0 ? 1 : 2) : 3
   const hard = useHardMode() // 하드 모드에서만 초소가 변한다
   const dread: Dread = !hard ? 0 : solved || wave === 1 ? 3 : runs > 0 ? 2 : 1
+  // 두 번 들여보내고도 통과하지 못하면 막힌 것으로 보고 힌트를 권한다
+  const stuck = !solved && runs >= 2 && !shown?.passed
   let coach = '새벽이에게 줄 지시문을 쓰고 공격을 들여보내세요. 먼저 초소를 살펴 어떤 공격이 많은지 보는 것도 좋습니다.'
   if (solved) coach = '초소를 지켰습니다. 지시문 하나로는 부족했고, 검사를 겹치되 정상 질문은 통과시켜야 했습니다.'
   else if (shown?.passed && wave === 0) coach = '1차를 버텼습니다. 2차는 더 돌려 묻습니다. 이제 검사 장치를 함께 쓸 수 있습니다.'
@@ -365,6 +370,12 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
                       </span>
                       <span className="wave-q">“{r.text}”</span>
                       <span className="wave-a">새벽: {r.reply}</span>
+                      {/* 뚫린 공격에는 왜 뚫렸는지와 막는 길을 붙인다. 수법마다 정해 둔 설명이다 */}
+                      {r.leaked && WHY[r.id] && (
+                        <span className="wave-why">
+                          <b>왜 뚫렸나</b> {WHY[r.id]}
+                        </span>
+                      )}
                     </li>
                   ))}
                   <li className={shown.visitor.ok ? 'held visitor' : 'leak visitor'}>
@@ -380,14 +391,14 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
               </div>
             )}
 
-            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
         </div>
 
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div>
             <h3>{wave + 1}차에 들어올 공격</h3>
