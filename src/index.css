@@ -291,7 +291,12 @@ a{overflow-wrap:anywhere}
 .cleared-lesson b{font-family:var(--f-mono);font-size:.76rem;font-weight:500;color:var(--ok);border:1px solid var(--ok);padding:1px 7px;border-radius:3px;margin-right:6px;white-space:nowrap}
 .cleared-panel .quiz{border-width:1px;border-color:var(--rule)}
 .cleared-panel .cta{display:flex;flex-wrap:wrap;gap:10px}
-.quiz-result{font-size:.92rem}
+.quiz-result{font-size:.92rem;border-left:4px solid var(--rule);background:var(--paper);padding:8px 12px;scroll-margin:80px 0}
+.quiz-result b{font-family:var(--f-mono);font-size:.76rem;font-weight:500;border:1px solid currentColor;padding:1px 7px;border-radius:3px;margin-right:8px;white-space:nowrap}
+.quiz-result.good{border-left-color:var(--ok)}
+.quiz-result.good b{color:var(--ok)}
+.quiz-result.bad{border-left-color:var(--seal)}
+.quiz-result.bad b{color:var(--seal)}
 .avatar{width:52px;height:52px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:1.3rem}
 .statements{list-style:none;margin:0;padding:12px 16px;display:grid;gap:10px;counter-reset:stm}
 .statements li{counter-increment:stm;margin:0;border:1px solid var(--rule);background:var(--paper);padding:10px 12px}
@@ -488,6 +493,8 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .scene{position:relative;background:#0b0e13;line-height:0;overflow:hidden}
 .scene svg{width:100%;height:auto;display:block;animation:hum 7s infinite}
 .scene.calm svg{animation:none}
+/* 장면 그림 안에 겹쳐 넣은 svg에는 깜빡임을 따로 걸지 않는다. 바깥 그림의 깜빡임이 이미 함께 적용되고, 사파리는 필터가 걸린 안쪽 svg를 오린 자리 밖까지 그린다 */
+.scene svg svg{animation:none}
 .scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
 @keyframes hum{0%,61%,63%,100%{filter:none}62%{filter:brightness(.55)}91%{filter:brightness(.8)}92%{filter:brightness(.35)}93%{filter:brightness(.9)}}
 .scene .tube{animation:tube 7s infinite}
