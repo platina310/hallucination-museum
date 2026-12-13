@@ -87,6 +87,8 @@ function Lobby({
   onFinal: (correct: boolean) => void
 }) {
   const [copied, setCopied] = useState<'idle' | 'done' | 'manual'>('idle')
+  // 방 이름을 누르면 그 방의 설명이 펼쳐진다. 한 번에 한 방만 펼친다
+  const [openDoor, setOpenDoor] = useState<number | null>(null)
   // 결과는 탈출에 필요한 본관 세 방 기준. 별관은 탈출 뒤의 추가 방이라 따로 센다
   const playable = ROOMS.filter((r) => r.playable && GATE_IDS.includes(r.id))
   const annexCleared = ANNEX_IDS.filter((id) => progress.cleared.includes(id)).length
@@ -138,11 +140,16 @@ function Lobby({
             <p className="mission-goal">
               <b>임무</b> 방 {GATE_IDS.length}개를 통과하고 정문을 열어 <mark>수장고를 탈출</mark>하세요.
             </p>
-            <p className="mission-why">
-              야간 점검을 나왔다가 수장고 문이 잠겼습니다. 방마다 AI가 문을 지킵니다. 다행히 AI에게는 허점이 있고, 그 허점이 곧 이
-              게임에서 배울 내용입니다. 본관의 세 방은 어느 방부터 들어가도 됩니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 세 개를 모두 써야 열립니다.
-              탈출하고 나면 잠겨 있던 별관이 열립니다.
-            </p>
+            <p className="mission-why">본관의 세 방은 어느 방부터 들어가도 됩니다. 방 이름을 누르면 그 방에서 하는 일이 펼쳐집니다.</p>
+            {/* 처음 읽을 글을 줄이려고 이야기와 규칙은 접어 둔다. 방 설명은 아래 방 카드에서 펼친다 */}
+            <details className="mission-more">
+              <summary>이야기와 규칙 보기</summary>
+              <p>
+                야간 점검을 나왔다가 수장고 문이 잠겼습니다. 방마다 AI가 문을 지킵니다. 다행히 AI에게는 허점이 있고, 그 허점이 곧 이
+                게임에서 배울 내용입니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 세 개를 모두 써야 열립니다.
+                탈출하고 나면 잠겨 있던 별관이 열립니다.
+              </p>
+            </details>
           </>
         )}
         <p className="mission-mode">
@@ -221,8 +228,9 @@ function Lobby({
           const cleared = progress.cleared.includes(r.id)
           const stars = starsOf(r.id, progress.stats[r.id])
           const locked = wing === 1 && !progress.escaped
+          const open = openDoor === r.id
           return (
-            <li key={r.id} className={cleared ? 'door cleared' : r.playable && !locked ? 'door' : 'door closed'}>
+            <li key={r.id} className={`${cleared ? 'door cleared' : r.playable && !locked ? 'door' : 'door closed'}${open ? ' open' : ''}`}>
               <div className="door-head">
                 <span className="mono">
                   방 {r.id} · {ANNEX_IDS.includes(r.id) ? '별관' : '본관'}
@@ -239,12 +247,24 @@ function Lobby({
                   <span className="pill need">공사 중</span>
                 )}
               </div>
-              <h3>{r.name}</h3>
+              <h3>
+                {/* 누르는 자리는 카드 전체로 넓힌다(CSS). 들어가기 단추는 그 위에 있어 따로 눌린다 */}
+                <button type="button" className="door-toggle" aria-expanded={open} aria-controls={`door-detail-${r.id}`} onClick={() => setOpenDoor(open ? null : r.id)}>
+                  {r.name}
+                  <span className="door-more">{open ? '설명 접기' : '설명 보기'}</span>
+                </button>
+              </h3>
               <p className="door-guard">
                 {GUARD[r.id] ? <Portrait who={GUARD[r.id]} face={cleared ? (r.id === 3 ? 'happy' : 'confess') : 'calm'} size="small" /> : <span className="portrait-empty" aria-hidden="true">{GUARD_MARK[r.id] ?? '?'}</span>}
                 {r.guard}
               </p>
               <p className="door-concept">{r.concept}</p>
+              <dl className="door-detail" id={`door-detail-${r.id}`} hidden={!open}>
+                <dt>하는 일</dt>
+                <dd>{r.how}</dd>
+                <dt>수업 연결</dt>
+                <dd>{r.week}</dd>
+              </dl>
               {locked ? (
                 <p className="muted door-note">문에 "관계자 외 출입 금지. 탈출한 점검원만"이라고 적혀 있습니다.</p>
               ) : r.playable ? (
