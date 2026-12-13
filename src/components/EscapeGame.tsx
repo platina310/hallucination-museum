@@ -71,6 +71,9 @@ function FlowBar({ stage }: { stage: Stage }) {
   )
 }
 
+// 전체 화면 방식을 먼저 적용해 보는 방. 지시의 방 하나로 확인한 뒤 넓힌다
+const STAGE_ROOMS = [1]
+
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {
   return room.quiz !== undefined && answers[room.id] === room.quiz.answer
 }
@@ -333,6 +336,22 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     quizResultRef.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   }, [progress.post])
 
+  // 전체 화면 방식(시제품): 브라우저의 전체 화면을 켜고 끈다. 지원하지 않는 브라우저에서는 단추를 내지 않는다
+  const [isFull, setIsFull] = useState(false)
+  useEffect(() => {
+    const on = () => setIsFull(document.fullscreenElement !== null)
+    document.addEventListener('fullscreenchange', on)
+    return () => document.removeEventListener('fullscreenchange', on)
+  }, [])
+  function toggleFull() {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void document.documentElement.requestFullscreen().catch(() => {})
+  }
+  // 방을 나가 지도로 돌아오면 전체 화면도 함께 끈다. 끄는 단추가 방 안에만 있기 때문이다
+  useEffect(() => {
+    if (roomId === null && document.fullscreenElement) void document.exitFullscreen()
+  }, [roomId])
+
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
@@ -431,8 +450,12 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     setFinale(stats)
   }
 
+  // 전체 화면 방식(시제품): 넓은 화면에서 방을 푸는 동안에는 방이 창 전체를 채우고 페이지는 스크롤되지 않는다(배치는 CSS).
+  // 입장 전 퀴즈와 통과 화면은 예전처럼 보통 페이지로 둔다
+  const stage = STAGE_ROOMS.includes(room.id) && preAnswered && !(cleared && !replay)
+
   return (
-    <div className="escape" ref={topRef}>
+    <div className={stage ? 'escape stage' : 'escape'} ref={topRef}>
       <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
       <div className="room-head">
         <button className="btn ghost small" type="button" onClick={() => enter(null)}>
@@ -441,6 +464,11 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         <h3>
           <span className="mono">방 {room.id}</span> {room.name}
         </h3>
+        {stage && typeof document !== 'undefined' && document.fullscreenEnabled && (
+          <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
+            {isFull ? '전체 화면 끄기' : '전체 화면'}
+          </button>
+        )}
       </div>
 
       {!preAnswered && quiz && <Quiz quiz={quiz} mode="pre" onAnswer={(c) => {

@@ -1257,3 +1257,52 @@ footer .fold{margin-top:0}
 }
 /* 문지기의 방: 뚫린 공격마다 붙는 까닭 */
 .wave-why b{font-family:var(--f-mono);font-size:.74rem;font-weight:500;border:1px solid currentColor;padding:0 6px;border-radius:3px;margin-right:6px;white-space:nowrap}
+
+/* ── 전체 화면 방식 (시제품: 지시의 방) ───────────────────────── */
+/* 넓은 화면에서 방을 푸는 동안에는 방이 창 전체를 채운다. 페이지는 스크롤되지 않고, 길어지는 칸(진술서, 심문 기록, 오른쪽 칸)만 그 안에서 넘긴다.
+   좁거나 낮은 화면에서는 예전 배치 그대로다 */
+.stage-full{display:none}
+@media (min-width:1200px) and (min-height:620px){
+  html:has(.escape.stage){overflow:hidden}
+  .escape.stage{position:fixed;inset:0;z-index:30;background:var(--paper);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:16px}
+  /* 맨 위 한 줄: 지도로 돌아가기와 방 이름, 모드와 소리 */
+  .escape.stage > .room-head{grid-row:1;grid-column:1;margin:0;padding:8px 0 8px 16px;flex-wrap:nowrap}
+  .escape.stage > .room-head h3{font-size:1.15rem;white-space:nowrap}
+  .escape.stage > .replay-note{grid-row:1;grid-column:2;margin:0;justify-self:center;font-size:.86rem}
+  .escape.stage > .flow-row{grid-row:1;grid-column:3;margin:0;padding:8px 16px 8px 0;flex-wrap:nowrap}
+  .escape.stage > .flow-row .flowbar{display:none}
+  .escape.stage .stage-full{display:inline-flex}
+  .escape.stage > .proto{grid-row:2;grid-column:1/-1;align-self:stretch;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;grid-auto-rows:auto;border-width:1.5px 0 0}
+  .escape.stage > .proto > .mission{grid-row:1}
+  .escape.stage > .proto > .proto-bar{grid-row:2}
+  .escape.stage > .proto > .proto-body{grid-row:3}
+  .escape.stage > .proto > .note{grid-row:4;padding:5px 16px;font-size:.78rem}
+  /* 임무는 한 줄. 단계는 지금 단계만 글로 보이고 나머지는 번호만 */
+  .stage .mission{display:flex;align-items:center;gap:8px 18px;padding:8px 16px}
+  .stage .mission-goal{flex:0 1 auto;min-width:0}
+  .stage .steps{flex:1 1 0;min-width:0;margin:0;display:flex;gap:6px}
+  .stage .steps li{flex:0 0 auto;font-size:0;padding:6px 8px;display:flex;align-items:center}
+  .stage .steps li::before{font-size:.74rem;margin-right:0}
+  .stage .steps li.now{flex:0 1 auto;min-width:0;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage .steps li.now::before{margin-right:6px;flex:none}
+  .stage .mission-why{display:none}
+  /* 장면, 판정, 참고 자료 세 칸이 남은 높이를 채운다 */
+  .stage .proto-body{min-height:0;overflow:hidden}
+  .stage .room{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:stretch;min-height:0;overflow:hidden}
+  /* 방을 뒤질 때는 오른쪽에 둘 것이 적으므로 장면을 더 넓게 쓴다 */
+  .stage .room:has(> .scene-wrap){grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}
+  /* 장면 칸의 남는 자리는 장면과 같은 어두운 색으로 채워 화면이 비어 보이지 않게 한다 */
+  .stage .room-scene{background:#0b0e13}
+  .stage .scene-wrap > .room-scene > .scene{margin-block:auto}
+  .stage .room-scene > .scene-bar,.stage .room-scene > .spot-list,.stage .room-scene > .testimony{background:var(--sheet)}
+  .stage .room-scene > .scene-bar{border-bottom:0}
+  .stage .room-scene > .testimony{flex:1 1 auto}
+  .stage .suspect-bar{display:none}
+  .stage .room-scene,.stage .room-act{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .stage .side{position:static;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  /* 심문 장면은 화면 높이에 맞춰 키운다. 아래에 진술서 네 줄이 들어갈 자리를 남긴다 */
+  .stage .scene.talk svg{height:max(300px,calc(100dvh - 440px))}
+  .stage .testimony{border-bottom:0}
+  /* 심문 기록은 남는 높이를 쓰고 그 안에서 넘긴다 */
+  .stage .talk-cols > .chat{flex:1 1 88px;height:auto;min-height:88px}
+}
