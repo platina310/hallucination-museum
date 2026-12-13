@@ -209,11 +209,8 @@ export default function Archive({
 
         {/* 아랫단이 비어 보이지 않게 그림의 윗단 바인더 줄과 선반 판을 오려 가운데 칸에 한 줄 더 놓는다 */}
         {/* 좌우를 뒤집어 윗단과 똑같은 줄이 반복돼 보이지 않게 한다 */}
-        <g transform="translate(1114 0) scale(-1 1)">
-          <svg x="362" y="136" width="390" height="78" viewBox="362 56 390 78" preserveAspectRatio="none" aria-hidden="true">
-            <image href="/art/bg/archive.webp" width="800" height="450" preserveAspectRatio="none" />
-          </svg>
-        </g>
+        {/* 예전에는 화면에서 배경 그림을 겹친 svg로 오려 썼는데, 아이폰 사파리에서 깜빡임이 켜져 있으면 오린 자리 밖까지 그려졌다. 미리 오려 둔 그림을 쓴다 */}
+        <image href="/art/bg/archive-row.webp" x="362" y="136" width="390" height="78" preserveAspectRatio="none" aria-hidden="true" />
         {/* 서가 아랫단의 12권이 검색되는 문서다 */}
         <g className={busy ? 'docs busy' : 'docs'} filter="url(#paint-grain)">
           {Array.from({ length: count }, (_, i) => {

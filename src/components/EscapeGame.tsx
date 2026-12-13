@@ -322,6 +322,17 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   // 하드 모드에서 방을 풀면 통과 화면을 띄우기 전에 무서운 장면을 먼저 보여 준다(HardFinale). 그동안 통과 기록을 잠시 들고 있는다
   const [finale, setFinale] = useState<RoomStats | null>(null)
 
+  // 탈출 후 퀴즈에 답하면 퀴즈 상자가 결과 한 줄로 줄어든다. 그만큼 화면이 아래의 방 쪽으로 밀려 결과를 찾아 올라가야 했다.
+  // 방금 답했을 때만 결과가 보이는 자리로 화면을 옮긴다. 지난 기록을 다시 볼 때는 옮기지 않는다
+  const quizResultRef = useRef<HTMLParagraphElement>(null)
+  const quizJustAnswered = useRef(false)
+  useEffect(() => {
+    if (!quizJustAnswered.current) return
+    quizJustAnswered.current = false
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    quizResultRef.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+  }, [progress.post])
+
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
@@ -466,12 +477,14 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
             </p>
           )}
           {quiz && !postAnswered && <Quiz quiz={quiz} mode="post" onAnswer={(c) => {
+                quizJustAnswered.current = true
                 answerPost(room.id, c)
                 track({ kind: 'quiz', room: room.id, phase: 'post', choice: c })
               }} />}
           {quiz && postAnswered && (
-            <p className="quiz-result">
-              {quizCorrect(room, progress.post) ? '퀴즈 정답입니다.' : `퀴즈는 아쉽습니다. 정답은 "${quiz.options[quiz.answer]}"입니다.`}{' '}
+            <p ref={quizResultRef} className={quizCorrect(room, progress.post) ? 'quiz-result good' : 'quiz-result bad'}>
+              <b>퀴즈 결과</b>
+              {quizCorrect(room, progress.post) ? '✓ 정답입니다.' : `아쉽습니다. 정답은 "${quiz.options[quiz.answer]}"입니다.`}{' '}
               {quizCorrect(room, progress.pre) ? '입장 전에도 맞힌 문제입니다.' : '입장 전에는 맞히지 못한 문제입니다.'}
             </p>
           )}
