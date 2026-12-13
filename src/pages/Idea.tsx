@@ -576,7 +576,7 @@ export default function Idea() {
               사용성 개선 사례
             </h3>
             <p className="sub-note">
-              {UX_FIXED_ON}에 PC와 모바일로 끝까지 직접 플레이하며 불편했던 점과 고친 내용. 고친 뒤 PC(1366x768, 1280x720)와 모바일(390x844)
+              {UX_FIXED_ON}에 PC와 모바일로 끝까지 직접 플레이하며 불편했던 점과 고친 내용. 12월 13일 건은 다른 사람이 플레이하고 준 의견 반영. 고친 뒤 PC(1366x768, 1280x720)와 모바일(390x844)
               크기로 다시 확인. 대표 {MAIN_FIXES.length}건만 싣고, 전체 {UX_FIXES.length}건은 <a href="/detail#ux-fixes">상세 자료</a>에 기록
             </p>
             <div className="tablewrap">

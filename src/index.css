@@ -1197,10 +1197,7 @@ footer .fold{margin-top:0}
 .folder-art .band{fill:#f3ecd6;stroke:#8b6c33;stroke-width:.8}
 /* 장면 아래의 한 줄은 어두운 바닥 위에 놓이므로 흰 글씨로 쓴다. 하드 모드 2단계부터는 밝은 띠 위에 쓰므로 그대로 둔다 */
 .gallery:not(.booth):not(.lab):not(.dread-2):not(.dread-3) .gallery-mood{color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
-/* 환각의 방 검수 칸: 넘겨 보는 단추는 작게, 판단하는 단추는 크게 */
-.stmt-nav.slim{grid-template-areas:"prev next"}
-.stmt-nav.slim .toggle{min-height:44px;font-family:inherit;font-weight:600;font-size:.9rem;letter-spacing:0;padding:6px 10px;border:1px solid var(--rule);border-radius:4px;background:transparent}
-.stmt-nav.slim .toggle:hover:not(:disabled),.stmt-nav.slim .toggle:focus-visible{border-color:var(--ink)}
+/* 환각의 방 검수 칸: 기록 카드를 다 찾기 전의 안내, 처리한 설명의 색 구분 */
 .gate-note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1.5px dashed var(--seal);background:var(--paper);padding:12px 14px}
 .gate-note p{flex:1 1 220px;font-size:.92rem;line-height:1.55}
 .gate-note p b{display:block;font-family:var(--f-display);font-size:1.1rem;color:var(--seal)}

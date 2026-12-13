@@ -347,8 +347,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               </p>
             </div>
             <div className="choices" role="group" aria-label="이 설명 처리">
-              {/* 판단하는 단추(통과, 반려)가 가장 크게 보이도록 넘겨 보는 단추는 작게 둔다 */}
-              <div className="stmt-nav slim">
+              <div className="stmt-nav">
                 <button type="button" className="toggle" onClick={() => setCur((c) => (c + current.claims.length - 1) % current.claims.length)}>
                   ◀ 앞 설명
                 </button>
