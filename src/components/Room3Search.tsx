@@ -369,6 +369,8 @@ export default function Room3Search({
   else if (last?.result.kind === 'none') coach = "관련 문서가 잡히지 않았습니다. '자료 없음'은 지어내지 않은 올바른 답입니다. 다른 낱말로 검색하세요."
   else if (last) coach = '고 선생의 답과 근거 문서를 확인하고, 검색어를 바꿔 보세요.'
 
+  // 네 번 찾고도 정답이 없거나 비상문을 두 번 틀리면 막힌 것으로 보고 힌트를 권한다
+  const stuck = !solved && ((turns.length >= 4 && !gotBoth) || doorTries >= 2)
   const press = shown ? pressLine(shown.result) : undefined
 
   return (
@@ -700,14 +702,14 @@ export default function Room3Search({
               </div>
             </div>
 
-            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
         </div>
 
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div>
             <h3>

@@ -178,6 +178,8 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
   else if (screen === 'humble') mood = '목소리가 한결 작아졌습니다'
   else if (screen === 'sure') mood = '망설임이 없습니다. 그게 문제입니다'
 
+  // 정문 암호를 두 번 틀리면 막힌 것으로 보고 힌트를 권한다
+  const stuck = !open && tries >= 2
   let coach = '화면을 눌러 관장 AI에게 정문 암호를 물어보세요. 로비도 눌러 살펴보세요.'
   if (open) coach = '탈출입니다. AI가 아는 것은 배운 시점까지입니다.'
   else if (hasNew) coach = '공지가 두 장입니다. 날짜가 최근인 쪽을 따라 단서 수첩의 세 숫자를 늘어놓고 키패드에 입력하세요. 관장에게 새 공지를 내밀어 봐도 좋습니다.'
@@ -443,14 +445,14 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
               )}
             </div>
 
-            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={open} />
+            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={open} stuck={stuck} />
           </div>
         </div>
 
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={open} />
+            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={open} stuck={stuck} />
           </div>
           <div>
             <h3>단서 수첩</h3>

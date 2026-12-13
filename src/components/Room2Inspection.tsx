@@ -193,6 +193,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
   else if (dread === 2) mood = `${mood}. 한쪽 눈이 있던 자리가 매끈합니다`
   else if (dread === 1) mood = `${mood}. 그런데 눈썹이 보이지 않습니다`
 
+  // 경고장을 한 장이라도 받으면 막힌 것으로 보고 힌트를 권한다
+  const stuck = !solved && warnings >= 1
   let coach = '설명마다 루미가 댄 출처를 보고, 기록 카드를 펼쳐 대조하세요. 규칙에 걸리면 반려, 아니면 통과입니다.'
   if (!allFound && !solved && !failed) coach = '전시실을 살펴 이 작품의 기록 카드를 먼저 다 찾으세요. 카드 없이는 루미의 말을 확인할 수 없습니다.'
   if (solved) coach = '검수 완료. 출처는 이름이 아니라 내용으로, 그리고 최근 기록으로 확인합니다.'
@@ -396,7 +398,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               )}
             </div>
 
-            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
 
             <div className="submit-row" hidden={!allFound && !locked}>
               <button className="btn submit" type="button" disabled={locked || busy || !allDecided} onClick={() => void submit()}>
@@ -415,7 +417,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div>
             <h3>기록 카드 · {current.artwork}</h3>

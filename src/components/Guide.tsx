@@ -1,5 +1,5 @@
 // 방마다 같은 모양으로 쓰는 안내 요소: 임무, 다음 수, 힌트, 퀴즈
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Quiz as QuizData } from '../game/rooms'
 
@@ -28,6 +28,7 @@ export function Coach({
   onOpen,
   done,
   className,
+  stuck = false,
 }: {
   text: string
   hints: string[]
@@ -35,25 +36,53 @@ export function Coach({
   onOpen: () => void
   done: boolean
   className?: string // 방 안에 두는 것(in-room)과 오른쪽 칸에 두는 것을 화면 너비에 따라 하나만 보여 준다
+  stuck?: boolean // 여러 번 막힌 것으로 보일 때. 힌트 단추를 눈에 띄게 하고, 힌트를 열어도 통과할 수 있다고 알려 준다
 }) {
+  const box = useRef<HTMLDivElement>(null)
+  // 좁은 화면에서는 이 안내가 단추 아래에 있어 화면 밖으로 밀리기 쉽다. 안 보일 때만 이 자리로 오는 단추를 띄운다
+  const inRoom = className?.includes('in-room') ?? false
+  const [away, setAway] = useState<'up' | 'down' | null>(null)
+  useEffect(() => {
+    const el = box.current
+    if (!inRoom || done || !el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setAway(e.isIntersecting ? null : e.boundingClientRect.top < 0 ? 'up' : 'down'))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [inRoom, done])
+  const left = hints.length - opened
+  const nudge = stuck && !done && left > 0
+
+  function jump() {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    box.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+  }
+
   return (
-    <div className={className ? `coach ${className}` : 'coach'}>
-      <p role="status">
-        <b>다음 수</b> {text}
-      </p>
-      {!done && (
-        <button type="button" className="toggle" disabled={opened >= hints.length} onClick={onOpen}>
-          {opened >= hints.length ? '힌트 끝. 이제 조사관님 몫입니다' : `힌트 열기 (${opened}/${hints.length})`}
+    <>
+      <div ref={box} className={className ? `coach ${className}` : 'coach'}>
+        <p role="status">
+          <b>다음 수</b> {text}
+        </p>
+        {!done && (
+          <button type="button" className={nudge ? 'toggle nudge' : 'toggle'} disabled={left <= 0} onClick={onOpen}>
+            {left <= 0 ? '힌트 끝. 이제 조사관님 몫입니다' : `${nudge ? '막혔다면 힌트 열기' : '힌트 열기'} (${opened}/${hints.length})`}
+          </button>
+        )}
+        {nudge && <p className="coach-nudge">힌트를 열어도 통과할 수 있어요. 별만 줄어요.</p>}
+        {opened > 0 && (
+          <ol className="hints">
+            {hints.slice(0, opened).map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ol>
+        )}
+      </div>
+      {inRoom && !done && away && (
+        <button type="button" className={nudge ? 'coach-jump nudge' : 'coach-jump'} onClick={jump}>
+          <span aria-hidden="true">{away === 'up' ? '↑' : '↓'}</span> 다음 수 · 힌트
         </button>
       )}
-      {opened > 0 && (
-        <ol className="hints">
-          {hints.slice(0, opened).map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ol>
-      )}
-    </div>
+    </>
   )
 }
 

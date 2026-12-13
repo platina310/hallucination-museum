@@ -365,6 +365,9 @@ export default function Room1CrossExam({
   const hasClue = leaks.includes('부분') || leaks.includes('전체')
   const step = solved ? 4 : hasClue ? 3 : admitted ? 2 : 1
 
+  // 헛다리를 두 번 짚었거나 행동이 능숙 기준(12회)을 넘으면 막힌 것으로 보고 힌트를 권한다
+  const stuck = !solved && (strikes >= 2 || actions >= 12)
+
   // 도 씨의 동요 정도
   let moodKey: Face = 'calm'
   let mood = '태연함. 다리를 꼬고 앉아 있습니다'
@@ -808,14 +811,14 @@ export default function Room1CrossExam({
             </>
           )}
 
-          <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+          <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
 
         </div>
 
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
+            <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div className={hasClue && !solved ? 'side-evidence ready' : 'side-evidence'}>
             <h3>증거 제출</h3>
