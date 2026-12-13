@@ -307,18 +307,20 @@ export async function interrogate(
 }
 
 // times: 이 진술을 앞서 캐물은 횟수. 대본은 횟수에 따라 다른 말을 한다.
+// question: 조사관이 직접 쓴 추궁. 서버의 도 씨는 이 말에 맞춰 받아친다. 대본은 질문을 읽지 못하므로 횟수에 따라 정해진 말을 한다.
 export async function pressStatement(
   statementId: number,
   exposed: boolean,
   times = 0,
   ctx: TalkContext = NO_CONTEXT,
+  question = '',
 ): Promise<{ reply: string; engine?: 'gemini' | 'script' }> {
   const script = async () => {
     const [s] = await Promise.all([scripts(), wait(600)])
     return { reply: s.pressReply(statementId, exposed, times), engine: 'script' as const }
   }
   if (usingMock) return script()
-  return serverFirst('/rooms/1/press', { statement_id: statementId, exposed, times, exposed_ids: ctx.exposed, history: ctx.history }, script)
+  return serverFirst('/rooms/1/press', { statement_id: statementId, question, exposed, times, exposed_ids: ctx.exposed, history: ctx.history }, script)
 }
 
 export async function presentEvidence(statementId: number, fileId: string, misses: number, ctx: TalkContext = NO_CONTEXT): Promise<PresentResult> {

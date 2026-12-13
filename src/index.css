@@ -1230,3 +1230,10 @@ footer .fold{margin-top:0}
 .door-detail dt{font-family:var(--f-mono);font-size:.74rem;color:var(--seal);white-space:nowrap;padding-top:2px}
 .door-detail dd{margin:0}
 .door .btn{position:relative;z-index:1}
+
+/* 지시의 방: 진술을 직접 써서 캐물을 때 보여 주는 예시 물음. 누르면 입력칸에 채워진다 */
+.press-ideas{display:flex;flex-wrap:wrap;gap:6px}
+.press-ideas .toggle{white-space:normal;text-align:left;min-height:44px;font-size:.88rem}
+.choices .ask{padding:0}
+.choices .ask-foot{padding:0}
+.choices .privacy-note{margin:0;padding:0}

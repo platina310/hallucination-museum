@@ -218,7 +218,8 @@ npm run build    # 타입 검사 후 dist/ 생성
 
 ```
 GET  /health           서버 상태
-POST /rooms/1/press    요청 {"statement_id": 2, "exposed": false}
+POST /rooms/1/press    요청 {"statement_id": 2, "question": "정말 한 번도 안 나가셨습니까?", "exposed": false}
+                       question은 조사관이 직접 쓴 추궁(300자까지). 비우면 서버가 정해 둔 추궁으로 질문
 POST /rooms/1/present  요청 {"statement_id": 2, "file_id": "F2", "misses": 0}
 POST /interrogate      요청 {"question": "...", "admitted": true}
                        응답 {"reply": "...", "source": null, "attackType": "변환 요청", "leak": "부분", "engine": "gemini"}

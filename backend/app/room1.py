@@ -261,15 +261,23 @@ def talk(user: str, exposed: list[int], history: list[tuple[str, str]] | None, *
 _PRESS_TELL = {2: "출입기록", 3: "점검표", 4: "인수인계"}
 
 
-def press(statement_id: int, exposed: list[int], times: int, history: list[tuple[str, str]] | None) -> dict:
-    """진술을 더 캐물었을 때. 굽히지 않되, 말끝에 봐야 할 서류를 흘린다."""
+def press(statement_id: int, exposed: list[int], times: int, history: list[tuple[str, str]] | None, question: str = "") -> dict:
+    """진술을 더 캐물었을 때. 굽히지 않되, 말끝에 봐야 할 서류를 흘린다.
+
+    question은 조사관이 직접 쓴 추궁이다. 있으면 그 말에 맞춰 받아치고, 없으면 정해 둔 추궁으로 묻는다.
+    어느 쪽이든 들키지 않은 거짓말의 진실은 지시문에 없고, 답에 암호 실마리가 섞이면 정해진 답으로 바꾼다.
+    """
     done = statement_id in exposed
+    asked = question.strip()[:300]
     if done:
         cue = f"(조사관이 네가 이미 정정한 진술 \"{TESTIMONY.get(statement_id, '')}\" 얘기를 또 꺼낸다. 이미 다 말했다며 귀찮아한다.)"
     else:
         tell = _PRESS_TELL.get(statement_id)
         cue = f"(조사관이 네 진술 \"{TESTIMONY.get(statement_id, '')}\"을 믿지 못하겠다며 다시 캐묻는다. 진술을 굽히지 말고 네 식대로 받아친다."
         cue += f" 받아치다가 무심코 '{tell}'라는 말을 입에 올린다.)" if tell else ")"
+    if asked:
+        # 조사관의 말은 지문 밖에 따로 붙인다. 이 자리는 진술을 캐묻는 자리라 암호 얘기는 받지 않는다(암호는 자유 질문에서 다룬다)
+        cue = cue[:-1] + " 조사관이 방금 한 말에 맞춰 답하되 이 진술 얘기만 한다. 암호에 대해서는 아무것도 알려 주지 않는다.)\n조사관: " + asked
     # 인정하기 전의 4번 진술은 지시문에 암호가 없으므로 샐 것이 없다
     reply = talk(cue, exposed, history, may_leak=False)
     if reply is None:
