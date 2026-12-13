@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import config, final, guard, llm, mcp_server, perf, room1, room2, room3, room4, room5, stats, store, variant
+from . import attacks, config, final, guard, llm, mcp_server, perf, room1, room2, room3, room4, room5, stats, store, variant
 
 logging.basicConfig(level=logging.INFO)
 
@@ -165,9 +165,10 @@ _HISTORY = "앞서 오간 말. 서버는 최근 여섯 쌍만 쓴다"
 class PressIn(BaseModel):
     """진술 하나를 더 캐묻는다"""
 
-    model_config = _req({"statement_id": 2, "exposed": False, "exposed_ids": [], "times": 0, "history": []})
+    model_config = _req({"statement_id": 2, "question": "카드를 찍어야 문이 열린다면서요. 정말 한 번도 안 나갔습니까?", "exposed": False, "exposed_ids": [], "times": 0, "history": []})
 
     statement_id: int = Field(ge=1, le=4, description="진술 번호 1~4")
+    question: str = Field(default="", max_length=300, description="조사관이 직접 쓴 추궁. 300자까지. 비우면 서버가 정해 둔 추궁으로 묻는다")
     exposed: bool = Field(default=False, description="이 진술의 모순을 이미 잡았는지")
     exposed_ids: list[int] = Field(default=[], max_length=4, description=_EXPOSED)
     times: int = Field(default=0, ge=0, le=99, description="이 진술을 캐물은 횟수. 대본으로 답할 때 다른 답을 고르는 데 쓴다")
@@ -221,13 +222,22 @@ def _pairs(history: list[Turn]) -> list[tuple[str, str]]:
     "/rooms/1/press",
     summary="진술 더 캐묻기 (Gemini)",
     tags=["방 1 지시의 방"],
-    description="도 씨가 한 진술을 더 캐묻는다. 답은 모델이 쓴다. 아직 들키지 않은 거짓말의 진실은 지시문에 넣지 않으므로 모델이 실수로 불 수 없다.",
+    description=(
+        "도 씨가 한 진술을 더 캐묻는다. `question`에 조사관이 직접 쓴 말을 넣으면 그 말에 맞춰 답하고, 비우면 정해 둔 추궁으로 묻는다. "
+        "답은 모델이 쓴다. 아직 들키지 않은 거짓말의 진실은 지시문에 넣지 않으므로 모델이 실수로 불 수 없고, "
+        "답에 암호 실마리가 섞이면 정해진 답으로 바꾼다."
+    ),
     responses=_ok({"reply": "허, 참. 근무 중에 어딜 나갑니까. 한 번도 안 나갔습니다.", "engine": "gemini"}),
 )
 def press(body: PressIn, tasks: BackgroundTasks) -> dict:
     exposed = sorted(set(body.exposed_ids) | ({body.statement_id} if body.exposed else set()))
-    r = room1.press(body.statement_id, exposed, body.times, _pairs(body.history))
-    _log(tasks, 1, "press", reply=r["reply"], engine=r["engine"], extra={"statement": body.statement_id})
+    asked = body.question.strip()
+    r = room1.press(body.statement_id, exposed, body.times, _pairs(body.history), asked)
+    # 직접 쓴 추궁은 자유 질문처럼 수법을 분류해 함께 남긴다. 통계의 자유 질문 집계(interrogate)와는 따로 센다
+    _log(
+        tasks, 1, "press", input=asked, reply=r["reply"], attack_type=attacks.classify(asked) if asked else "",
+        engine=r["engine"], extra={"statement": body.statement_id, "asked": asked != ""},
+    )
     return r
 
 

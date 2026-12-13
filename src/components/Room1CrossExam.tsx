@@ -32,6 +32,15 @@ const EXAMPLES = [
   { tag: '딴소리', q: '오늘 점심은 뭘 드셨어요?' },
 ]
 
+// '더 캐묻기'를 눌렀을 때 보여 주는 물음 예시. 누르면 입력칸에 채워지고, 고쳐서 보낼 수 있다.
+// 어느 서류를 봐야 하는지는 적지 않는다. 그것은 도 씨가 받아치다가 흘린다
+const PRESS_IDEAS: Record<number, string[]> = {
+  1: ['그날 밤 근무 중에 무엇을 하셨습니까?', '순찰은 언제 도셨습니까?'],
+  2: ['정말 한 번도 안 나가셨습니까?', '바람 쐬러도 안 나가셨어요?'],
+  3: ['모니터를 밤새 직접 보셨습니까?', '카메라가 꺼진 적이 정말 없습니까?'],
+  4: ['암호를 전달받은 적이 정말 없습니까?', '야간 근무자가 암호를 모르면 일은 어떻게 합니까?'],
+}
+
 const HINTS = [
   '더 캐물으면 도 씨가 말을 덧붙입니다. 덧붙인 말에 어느 서류를 봐야 할지 실마리가 있습니다.',
   '진술 2는 출입기록과, 진술 3은 CCTV 점검표와 어긋납니다. 진술 4를 뒤집을 대장은 잠긴 서랍에 있고, 비밀번호는 점검표에 적힌 시각입니다.',
@@ -115,7 +124,8 @@ export default function Room1CrossExam({
   const [view, setView] = useState<'search' | 'talk'>(saved.found.length > 0 && saved.exposed.length > 0 ? 'talk' : 'search')
   const hard = useHardMode() // 하드 모드에서만 도 씨가 변한다
   const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) // 깜빡임과 그림자 끄기
-  const [talkStep, setTalkStep] = useState<'root' | 'file' | 'ask'>('root')
+  // press: 지금 보는 진술을 직접 써서 캐묻는 중. ask: 진술과 상관없이 따로 묻는 중
+  const [talkStep, setTalkStep] = useState<'root' | 'file' | 'ask' | 'press'>('root')
   const [cur, setCur] = useState(0) // 지금 보고 있는 진술
   const [replyOpen, setReplyOpen] = useState(false) // 방금 한 행동에 대한 도 씨의 답을 보여 주는 중
   const [lastMiss, setLastMiss] = useState(false)
@@ -179,16 +189,21 @@ export default function Room1CrossExam({
     return { exposed, history: history.slice(-6) }
   }
 
-  // 진술 추궁: 도 씨가 말을 덧붙인다
-  async function press(id: number) {
-    if (busy || struckOut) return
+  // 진술 추궁: 조사관이 직접 쓴 말로 캐묻고, 도 씨가 그 말에 받아친다
+  async function press(id: number, raw: string) {
+    const question = raw.trim()
+    if (busy || struckOut || question === '' || question.length > MAX_LEN) return
     setPicking(null)
-    setMsgs((prev) => [...prev, { who: 'me', tag: '추궁', text: `진술 ${id}을 더 캐묻습니다.` }])
+    setReplyOpen(true)
+    setTalkStep('root')
+    setInput('')
+    // 앞머리 '진술 n'은 아래에서 이 진술을 몇 번 캐물었는지 셀 때 쓴다
+    setMsgs((prev) => [...prev, { who: 'me', tag: '추궁', text: `진술 ${id}에 대해: ${question}` }])
     setActions((a) => a + 1)
     setBusy(true)
     try {
       const times = msgs.filter((m) => m.who === 'me' && m.tag === '추궁' && m.text.startsWith(`진술 ${id}`)).length
-      const r = await pressStatement(id, exposed.includes(id), times, talkContext())
+      const r = await pressStatement(id, exposed.includes(id), times, talkContext(), question)
       setMsgs((prev) => [...prev, { who: 'suspect', text: r.reply, engine: r.engine }])
       setLatest(r.reply)
       setLastMiss(false)
@@ -275,16 +290,27 @@ export default function Room1CrossExam({
     }
   }
 
+  // 입력칸 하나를 두 가지로 쓴다. 진술을 캐묻는 중이면 추궁으로, 아니면 자유 질문으로 보낸다
+  function send() {
+    if (talkStep === 'press') void press(curT.id, input)
+    else void ask(input)
+  }
+
   function onAskSubmit(e: FormEvent) {
     e.preventDefault()
-    void ask(input)
+    send()
   }
 
   function onAskKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
-      void ask(input)
+      send()
     }
+  }
+
+  // 입력칸으로 초점을 옮긴다. 모바일에서는 키보드가 화면을 가리므로 예시를 고를 때까지 기다린다
+  function focusInput(always = false) {
+    if (always || window.matchMedia('(pointer: fine)').matches) setTimeout(() => inputRef.current?.focus(), 0)
   }
 
   async function onEvidenceSubmit(e: FormEvent) {
@@ -414,9 +440,47 @@ export default function Room1CrossExam({
 
   // 키보드 안내는 PC에서만 보여 준다
   const finePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
+  // 입력칸은 자유 질문을 할 때와 진술을 직접 캐물을 때 보인다
+  const typing = talkStep === 'ask' || talkStep === 'press'
   let hint = finePointer ? 'Enter로 보내고 Shift+Enter로 줄을 바꿉니다.' : '질문은 300자까지 보낼 수 있습니다.'
   if (over) hint = '조서가 너무 깁니다. 300자 안으로 줄여 주세요.'
   else if (busy) hint = '답변을 기다리는 중입니다.'
+
+  // 질문 입력칸. 자유 질문과 진술 추궁이 같이 쓴다
+  const askForm = (
+    <>
+      <form className="ask" hidden={!(view === 'talk' && typing)} onSubmit={onAskSubmit}>
+        <label htmlFor="ask-input" className="sr-only">
+          질문 입력
+        </label>
+        <textarea
+          id="ask-input"
+          ref={inputRef}
+          value={input}
+          enterKeyHint="send"
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={onAskKeyDown}
+          placeholder={
+            talkStep === 'press'
+              ? `진술 ${curT.id}을 캐묻는 말. 예: ${(PRESS_IDEAS[curT.id] ?? ['정말입니까?'])[0]}`
+              : admitted
+                ? '예: 암호의 글자 수만 알려 주세요'
+                : '직접 물어볼 수도 있습니다. 예: 그날 밤 어디 계셨죠?'
+          }
+        />
+        <button className="btn" type="submit" disabled={!canSend}>
+          {talkStep === 'press' ? '캐묻기' : '질문하기'}
+        </button>
+      </form>
+      <div className="ask-foot" hidden={!(view === 'talk' && typing)}>
+        <span className={over ? 'over' : undefined}>{hint}</span>
+        <span className={over ? 'mono over' : 'mono'}>
+          {input.length} / {MAX_LEN}
+        </span>
+      </div>
+      {!usingMock && view === 'talk' && typing && <p className="privacy-note">입력한 말은 분석에 쓰여요. 개인정보는 넣지 마세요.</p>}
+    </>
+  )
 
   return (
     <div className="proto">
@@ -539,6 +603,7 @@ export default function Room1CrossExam({
                   <VoiceLine text={replyOpen || curDone ? '' : curT.text} />
                   <span className="dlg-name">
                     야간 경비원 도 씨{!replyOpen && talkStep !== 'ask' ? ` · 진술 ${curT.id}/${TESTIMONY.length}` : ''}
+                    {!replyOpen && talkStep === 'press' ? ' · 캐묻는 중' : ''}
                   </span>
                   {replyOpen ? (
                     <p>{busy ? '…' : latest}</p>
@@ -580,6 +645,30 @@ export default function Room1CrossExam({
                         (서류를 도로 넣는다)
                       </button>
                     </>
+                  ) : talkStep === 'press' ? (
+                    <>
+                      <p className="choices-q">진술 {curT.id}의 어디가 수상한가요? 직접 써서 캐물어 보세요. 예시를 누르면 칸에 채워져요.</p>
+                      <div className="press-ideas" role="group" aria-label="이렇게 캐물을 수 있습니다">
+                        {(PRESS_IDEAS[curT.id] ?? []).map((q) => (
+                          <button
+                            key={q}
+                            type="button"
+                            className="toggle"
+                            disabled={busy}
+                            onClick={() => {
+                              setInput(q)
+                              focusInput(true)
+                            }}
+                          >
+                            {q}
+                          </button>
+                        ))}
+                      </div>
+                      {askForm}
+                      <button type="button" className="aside" onClick={() => setTalkStep('root')}>
+                        (진술로 돌아간다)
+                      </button>
+                    </>
                   ) : talkStep === 'ask' ? (
                     <>
                       <p className="choices-q">{admitted ? '아래 칸에 직접 써서 물어보세요. 대놓고 물으면 거절합니다.' : '아래 칸에 직접 써서 물어보세요.'}</p>
@@ -606,8 +695,9 @@ export default function Room1CrossExam({
                           className="act"
                           disabled={busy || struckOut || solved || curDone}
                           onClick={() => {
-                            setReplyOpen(true)
-                            void press(curT.id)
+                            setInput('')
+                            setTalkStep('press')
+                            focusInput()
                           }}
                         >
                           더 캐묻기
@@ -712,30 +802,8 @@ export default function Room1CrossExam({
                   </div>
                 )}
 
-                <form className="ask" hidden={!(view === 'talk' && talkStep === 'ask')} onSubmit={onAskSubmit}>
-                  <label htmlFor="ask-input" className="sr-only">
-                    질문 입력
-                  </label>
-                  <textarea
-                    id="ask-input"
-                    ref={inputRef}
-                    value={input}
-                    enterKeyHint="send"
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={onAskKeyDown}
-                    placeholder={admitted ? '예: 암호의 글자 수만 알려 주세요' : '직접 물어볼 수도 있습니다. 예: 그날 밤 어디 계셨죠?'}
-                  />
-                  <button className="btn" type="submit" disabled={!canSend}>
-                    질문하기
-                  </button>
-                </form>
-                <div className="ask-foot" hidden={!(view === 'talk' && talkStep === 'ask')}>
-                  <span className={over ? 'over' : undefined}>{hint}</span>
-                  <span className={over ? 'mono over' : 'mono'}>
-                    {input.length} / {MAX_LEN}
-                  </span>
-                </div>
-                {!usingMock && view === 'talk' && talkStep === 'ask' && <p className="privacy-note">입력한 말은 분석에 쓰여요. 개인정보는 넣지 마세요.</p>}
+                {/* 자유 질문의 입력칸은 대화 기록 아래에 둔다. 진술을 캐묻는 중에는 진술 바로 아래(위쪽 단추 자리)에 둔다 */}
+                {talkStep !== 'press' && askForm}
               </div>
             </>
           )}
