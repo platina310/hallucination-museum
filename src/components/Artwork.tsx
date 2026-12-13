@@ -60,6 +60,13 @@ const PIECES: Piece[] = [
 
 export const ARTWORK_COUNT = PIECES.length
 
+// 그림에 딸린 살펴볼 곳. 명판과 액자 뒤 꼬리표는 그림을 따라 움직이므로 그림과 함께 그린다.
+export interface ArtSpot {
+  label: string
+  done: boolean // 여기서 기록 카드를 이미 챙겼는지
+  onInspect: () => void
+}
+
 // 하드 모드에서 검수를 끝내면 그림 위쪽에서 피가 흘러내린다.
 // 줄기마다 자리(x, %), 굵기(w, px), 길이(h, %), 흐르기 시작하는 때(d, 초), 다 흐르는 데 걸리는 시간(t, 초)이 다르다.
 const BLEEDS = [
@@ -76,7 +83,7 @@ const BLEEDS = [
 // 가장 긴 줄기 끝에서 방울이 떨어진다
 const LONGEST = BLEEDS.reduce((a, b) => (b.h > a.h ? b : a))
 
-export default function Artwork({ index, bleed = false }: { index: number; bleed?: boolean }) {
+export default function Artwork({ index, bleed = false, plate, tag }: { index: number; bleed?: boolean; plate?: ArtSpot; tag?: ArtSpot }) {
   const p = PIECES[index] ?? PIECES[0]
   return (
     <figure className="art-wall">
@@ -93,10 +100,30 @@ export default function Artwork({ index, bleed = false }: { index: number; bleed
             <b style={{ '--x': `${LONGEST.x}%`, '--w': `${LONGEST.w}px`, '--h': `${LONGEST.h}%`, '--d': `${LONGEST.d + LONGEST.t}s` } as CSSProperties} />
           </span>
         )}
+        {/* 액자 뒤에서 꼬리표가 위로 삐져나와 있다 */}
+        {tag && (
+          <button type="button" className={tag.done ? 'gspot tag done' : 'gspot tag'} onClick={tag.onInspect}>
+            <i className="tag-shape" aria-hidden="true" />
+            <span className="spot-tag">
+              {tag.done ? '✓ ' : ''}
+              {tag.label}
+            </span>
+          </button>
+        )}
       </div>
-      <figcaption className="art-label">
+      <figcaption className={plate ? 'art-label has-spot' : 'art-label'}>
         <b>「{p.title}」</b>
         <span>한빛미술관 소장 · 검수 대상 {index + 1} / {PIECES.length}</span>
+        {/* 명판 뒤에 서류가 꽂혀 있다. 챙기고 나면 서류는 사라진다 */}
+        {plate && !plate.done && <i className="plate-paper" aria-hidden="true" />}
+        {plate && (
+          <button type="button" className={plate.done ? 'gspot plate done' : 'gspot plate'} onClick={plate.onInspect}>
+            <span className="spot-tag">
+              {plate.done ? '✓ ' : ''}
+              {plate.label}
+            </span>
+          </button>
+        )}
       </figcaption>
     </figure>
   )

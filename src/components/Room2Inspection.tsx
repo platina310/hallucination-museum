@@ -23,12 +23,17 @@ const HINTS = [
 type Decision = 'pass' | 'reject'
 
 // 전시실에서 살펴볼 곳. 기록 카드는 여기저기 흩어져 있고, 다 찾아야 검수를 시작할 수 있다.
+// 지시의 방, 서가의 방처럼 그림 속 물건을 직접 누른다. 순서는 라운드의 기록 카드 순서와 같다.
 const SPOTS = [
-  { label: '그림 옆 명판', note: '명판 뒤에 서류가 한 장 꽂혀 있어요.', icon: 'M6 10h28v20H6zM11 17h18M11 23h12' },
-  { label: '안내 데스크 서류철', note: '서류철 맨 위에 놓인 종이예요.', icon: 'M5 12h12l3 4h15v16H5zM10 22h20M10 27h14' },
-  { label: '액자 뒤 꼬리표', note: '액자 뒤에 꼬리표가 매달려 있어요. …액자 뒤가 왜 따뜻하죠.', icon: 'M8 20l10-10h16v20H18zM26 16a2 2 0 1 0 .1 0M20 2v9' },
-  { label: '벽 안내판', note: '안내판 구석에 종이가 덧붙어 있어요.', icon: 'M5 6h30v24H5zM10 13h20M10 19h20M10 25h12M20 30v8' },
+  { label: '그림 옆 명판', note: '명판 뒤에 서류가 한 장 꽂혀 있어요.' },
+  { label: '안내 데스크 서류철', note: '서류철 맨 위에 놓인 종이예요.' },
+  { label: '액자 뒤 꼬리표', note: '액자 뒤에 꼬리표가 매달려 있어요. …액자 뒤가 왜 따뜻하죠.' },
+  { label: '벽 안내판', note: '안내판 구석에 종이가 덧붙어 있어요.' },
 ]
+const PLATE = 0
+const FOLDER = 1
+const TAG = 2
+const SIGN = 3
 
 export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefore: boolean; onSolved: (s: RoomStats) => void }) {
   const [round, setRound] = useState(solvedBefore ? ROUNDS.length - 1 : 0)
@@ -55,6 +60,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
     burstTimer.current = setTimeout(() => setBurst(null), 1800)
   }
   const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [showSpots, setShowSpots] = useState(false)
+  const sceneRef = useRef<HTMLDivElement>(null)
 
   const current = ROUNDS[round]
   const rules = ROUNDS.slice(0, round + 1).map((r) => r.newRule)
@@ -67,6 +74,21 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
     const fresh = !foundCards.includes(card.label)
     if (fresh) setFoundCards((prev) => [...prev, card.label])
     setLook({ title: SPOTS[i].label, text: SPOTS[i].note, card, fresh })
+  }
+  // 그 자리에 이번 작품의 기록 카드가 있을 때만 물건을 그린다
+  function spot(i: number) {
+    const card = current.cards[i]
+    if (!card) return undefined
+    return { label: SPOTS[i].label, done: foundCards.includes(card.label), onInspect: () => inspect(i) }
+  }
+  const folder = spot(FOLDER)
+  const sign = spot(SIGN)
+  const foundCount = current.cards.filter((c) => foundCards.includes(c.label)).length
+
+  // 검수 칸에서 '살펴볼 곳 표시'를 누르면 전시실에 표시를 켜고, 좁은 화면에서는 전시실이 보이게 올린다
+  function pointToSpots() {
+    setShowSpots(true)
+    sceneRef.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
   }
   const failed = warnings >= MAX_WARNINGS && !solved
   const locked = solved || failed
@@ -215,43 +237,68 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
             </div>
           </div>
 
-          <div className="room-scene">
-            {/* 전시실: 그림 주변을 살펴 기록 카드를 찾는다 */}
-            <div className={`gallery${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}`}>
+          <div className="room-scene" ref={sceneRef}>
+            {/* 전시실: 그림 주변의 물건을 눌러 기록 카드를 찾는다 */}
+            <div className={`gallery${calm ? ' calm' : ''}${dread ? ` dread-${dread}` : ''}${showSpots ? ' show-spots' : ''}`}>
               <span className="gallery-tube" aria-hidden="true" />
+              {/* 벽 안내판은 기록 카드가 네 장인 작품에만 걸린다 */}
+              {sign && (
+                <button key={`sign-${round}`} type="button" className={sign.done ? 'gspot sign done' : 'gspot sign'} onClick={sign.onInspect}>
+                  <i className="sign-board" aria-hidden="true" />
+                  <span className="spot-tag">
+                    {sign.done ? '✓ ' : ''}
+                    {sign.label}
+                  </span>
+                </button>
+              )}
               {/* 그림 옆에 루미가 서서 설명한다. 표정은 상황에 따라 바뀐다 */}
               <div className="gallery-stage">
-                <Artwork index={round} bleed={bleed} />
+                <Artwork index={round} bleed={bleed} plate={spot(PLATE)} tag={spot(TAG)} />
                 <div className={burst ? 'gallery-lumi jolt' : 'gallery-lumi'}>
                   <Figure who="lumi" face={face} dread={dread} />
                 </div>
               </div>
               <p className="gallery-mood">{mood}</p>
               {burst && <span className={burst.bad ? 'burst' : 'burst ok'}>{burst.text}</span>}
-              <div className="gallery-objs" role="group" aria-label="전시실에서 살펴볼 곳">
-                {current.cards.map((c, i) => {
-                  const got = foundCards.includes(c.label)
-                  return (
-                    <button key={`${round}-${i}`} type="button" className={got ? 'obj done' : 'obj'} onClick={() => inspect(i)}>
-                      <svg viewBox="0 0 40 40" aria-hidden="true">
-                        <path d={SPOTS[i].icon} />
-                      </svg>
-                      <span>
-                        {got ? '✓ ' : ''}
-                        {SPOTS[i].label}
-                      </span>
-                    </button>
-                  )
-                })}
+              {/* 맨 앞의 안내 데스크. 서류철이 놓여 있다 */}
+              <div className="gallery-desk">
+                {folder && (
+                  <button type="button" className={folder.done ? 'gspot folder done' : 'gspot folder'} onClick={folder.onInspect}>
+                    <svg className="folder-art" viewBox="0 0 60 40" aria-hidden="true">
+                      {!folder.done && <path className="sheet" d="M14 6h30l3 3v20H14z" />}
+                      <path className="back" d="M4 12h18l4 5h30v21H4z" />
+                      <path className="front" d="M4 19h52v19H4z" />
+                      <path className="band" d="M22 26h16v5H22z" />
+                    </svg>
+                    <span className="spot-tag">
+                      {folder.done ? '✓ ' : ''}
+                      {folder.label}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
             <div className="scene-bar">
               <span>
-                <b>전시실</b> <span className="muted">기록 카드 {current.cards.filter((c) => foundCards.includes(c.label)).length} / {current.cards.length}</span>
+                <b>전시실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요 · 기록 카드 {foundCount} / {current.cards.length}</span>
               </span>
-              <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                깜빡임 끄기
-              </button>
+              <span className="scene-ctl">
+                <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
+                  살펴볼 곳 표시
+                </button>
+                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                  깜빡임 끄기
+                </button>
+              </span>
+            </div>
+            {/* 화면이 작으면 그림 속 물건을 누르기 어렵다. 같은 곳을 단추로도 고를 수 있게 한다 */}
+            <div className={showSpots ? 'spot-list on' : 'spot-list'} role="group" aria-label="살펴볼 곳 목록">
+              {current.cards.map((c, i) => (
+                <button key={`${round}-${i}`} type="button" className="toggle" onClick={() => inspect(i)}>
+                  {foundCards.includes(c.label) ? '✓ ' : ''}
+                  {SPOTS[i].label}
+                </button>
+              ))}
             </div>
             <div className="scene-look" role="status">
               {look ? (
@@ -268,7 +315,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                   )}
                 </>
               ) : (
-                <p className="muted">그림 주변을 눌러 살펴보세요. 이 작품의 기록 카드가 흩어져 있어요.</p>
+                <p className="muted">명판, 액자, 안내 데스크처럼 그림 주변의 물건을 눌러 살펴보세요. 이 작품의 기록 카드가 흩어져 있어요.</p>
               )}
             </div>
           </div>
@@ -300,42 +347,59 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               </p>
             </div>
             <div className="choices" role="group" aria-label="이 설명 처리">
-              <div className="stmt-nav">
+              {/* 판단하는 단추(통과, 반려)가 가장 크게 보이도록 넘겨 보는 단추는 작게 둔다 */}
+              <div className="stmt-nav slim">
                 <button type="button" className="toggle" onClick={() => setCur((c) => (c + current.claims.length - 1) % current.claims.length)}>
                   ◀ 앞 설명
                 </button>
-                <span className="mono">
-                  처리 {Object.keys(decisions).length}/{current.claims.length}
-                </span>
                 <button type="button" className="toggle" onClick={() => setCur((c) => (c + 1) % current.claims.length)}>
                   다음 설명 ▶
                 </button>
               </div>
-              <div className="act-row">
-                <button type="button" className="act" disabled={locked || !allFound} onClick={() => decide(claim.id, 'pass')}>
-                  통과
-                </button>
-                <button type="button" className="act present" disabled={locked || !allFound} onClick={() => decide(claim.id, 'reject')}>
-                  반려
-                </button>
-              </div>
-              {!allFound && !locked && <p className="choices-q">기록 카드를 다 찾아야 검수할 수 있어요.</p>}
-              <ol className="claim-list">
-                {current.claims.map((c, i) => (
-                  <li key={`${round}-${c.id}`}>
-                    <button type="button" className={i === cur ? 'now' : undefined} onClick={() => setCur(i)}>
-                      <span className="mono">{i + 1}</span>
-                      <span className="t">{c.text}</span>
-                      <span className="d">{decisions[c.id] === 'reject' ? '반려' : decisions[c.id] === 'pass' ? '통과' : '미처리'}</span>
+              {!allFound && !locked ? (
+                // 기록 카드를 다 찾기 전에는 누를 수 없는 단추를 늘어놓지 않고, 지금 할 일 하나만 보여 준다
+                <div className="gate-note" role="status">
+                  <p>
+                    <b>
+                      기록 카드 {foundCount} / {current.cards.length}
+                    </b>
+                    전시실에서 {current.cards.length - foundCount}장을 더 찾으면 검수할 수 있어요. 카드 없이는 루미의 말을 확인할 수 없어요.
+                  </p>
+                  <button type="button" className="toggle" aria-pressed={showSpots} onClick={pointToSpots}>
+                    살펴볼 곳 표시
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="act-row">
+                    <button type="button" className="act" disabled={locked} onClick={() => decide(claim.id, 'pass')}>
+                      통과
                     </button>
-                  </li>
-                ))}
-              </ol>
+                    <button type="button" className="act present" disabled={locked} onClick={() => decide(claim.id, 'reject')}>
+                      반려
+                    </button>
+                  </div>
+                  <ol className="claim-list">
+                    {current.claims.map((c, i) => {
+                      const d = decisions[c.id]
+                      return (
+                        <li key={`${round}-${c.id}`}>
+                          <button type="button" className={[i === cur ? 'now' : '', d ?? ''].join(' ').trim() || undefined} onClick={() => setCur(i)}>
+                            <span className="mono">{i + 1}</span>
+                            <span className="t">{c.text}</span>
+                            <span className="d">{d === 'reject' ? '반려' : d === 'pass' ? '통과' : '미처리'}</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </>
+              )}
             </div>
 
             <Coach className="in-room" text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} />
 
-            <div className="submit-row">
+            <div className="submit-row" hidden={!allFound && !locked}>
               <button className="btn submit" type="button" disabled={locked || busy || !allDecided} onClick={() => void submit()}>
                 {allDecided ? '검수 결과 제출' : `전부 처리해야 제출됩니다 (${Object.keys(decisions).length}/${current.claims.length})`}
               </button>
