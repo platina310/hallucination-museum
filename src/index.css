@@ -1407,7 +1407,8 @@ footer .fold{margin-top:0}
 }
 @media (orientation:landscape) and (min-width:1600px) and (min-height:560px){
   .escape.stage .mission-goal{display:block}
-  .escape.stage .replay-more{display:inline}
+  /* 다시 푸는 방에서는 '이미 통과한 방' 표시가 자리를 쓰므로 임무 문장은 접는다 */
+  .escape.stage:has(> .replay-note) .mission-goal{display:none}
 }
 
 /* (가) 넓은 화면의 심문: 화면 가득 키운 도 씨가 너무 커 보여 조금 줄인다. 표정 설명은 머리 바로 위에 둔다 */
@@ -1681,4 +1682,38 @@ footer .fold{margin-top:0}
 /* 가로로 눕힌 폰 가운데 폭이 좁은 것: 맨 위 줄에 방 이름과 "모드" 글자까지는 들어가지 않는다 */
 @media (orientation:landscape) and (min-width:600px) and (min-height:230px) and (max-height:559.98px) and (max-width:859.98px){
   .escape.stage > .room-head h3,.escape.stage .seg.mode .seg-label,.escape.stage > .stage-title{display:none}
+}
+
+/* ── 덜어내기: 한 화면에 같은 무게의 상자와 색이 너무 많아 어수선해 보이던 것을 정리한다 ─────── */
+@media (orientation:landscape) and (min-width:1000px) and (min-height:560px), (orientation:landscape) and (min-width:600px) and (min-height:230px) and (max-height:559.98px){
+  /* 설정 단추(모드, 배경음, 목소리, 전체 화면)는 화면에서 가장 덜 중요하므로 흐리게 둔다. 켜짐·꺼짐은 글로 알 수 있다 */
+  .escape.stage > .flow-row .toggle,.escape.stage > .flow-row .toggle[aria-pressed="true"]{background:transparent;color:var(--ink-soft);border-color:rgba(255,255,255,.2)}
+  .escape.stage > .flow-row .toggle:hover,.escape.stage > .flow-row .toggle:focus-visible{color:var(--ink);border-color:rgba(255,255,255,.5)}
+  .escape.stage .seg.mode{border-color:rgba(255,255,255,.2)}
+  .escape.stage .seg.mode button{color:var(--ink-soft)}
+  .escape.stage .seg.mode button+button{border-left-color:rgba(255,255,255,.2)}
+  .escape.stage .seg.mode button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:var(--ink)}
+  .escape.stage .seg.mode button:last-child[aria-pressed="true"]{background:rgba(255,107,79,.2);color:var(--seal)}
+  .escape.stage > .room-head .stage-full{color:var(--ink-soft);border-color:rgba(255,255,255,.2)}
+  /* 아직 살펴본 곳이 없을 때의 빈 칸은 감춘다. 무엇을 할지는 '다음 수'가 이미 말해 준다 */
+  .escape.stage .scene-look:has(> p.muted:only-child){display:none}
+  /* 점선과 굵은 흰 테두리를 없애 테두리 종류를 줄인다 */
+  .escape.stage .gate-note{border:0;border-radius:8px;background:rgba(255,255,255,.06)}
+  .escape.stage .gate-note p b{color:var(--ink)}
+  .escape.stage .todo{border-style:solid;border-color:rgba(255,107,79,.55)}
+  .escape.stage .stmt-nav .toggle{border:1px solid rgba(255,255,255,.38)}
+  /* 문지기의 말은 초록 대신 흰 글로. 초록은 통과·성공에만 쓴다 */
+  .escape.stage .dlg .stmt{color:var(--ink)}
+  /* 서버 기록 안내 같은 부가 문구는 작고 흐리게 */
+  .escape.stage .side p.fine{font-size:.74rem;line-height:1.45;color:var(--ink-soft);opacity:.75}
+  /* 하드 모드의 핏물은 장면 위, 판 뒤로 흐른다(글을 가리지 않는다). 방을 풀었을 때 쏟아지는 핏물만 화면 전체를 덮는다 */
+  .escape.stage .room-dread:not(.lv-4){z-index:1}
+}
+/* 큰 화면(1600px 이상, 교실 프로젝터): 그림만 커지고 글자는 그대로라 멀리서 읽기 어렵다. 글자와 판을 함께 키운다 */
+@media (orientation:landscape) and (min-width:1600px) and (min-height:800px){
+  html:has(.escape.stage){font-size:clamp(16px,calc(16px + (100vw - 1600px) * .0094),20px)}
+  .escape.stage{--bar:3.25rem;--panel:clamp(520px,42vw,800px)}
+  .escape.stage.talk{--dock:clamp(440px,38vw,740px);--sidew:350px}
+  .escape.stage.dock{--dock:clamp(440px,36vw,720px);--sidew:clamp(270px,20vw,400px);--look-h:min(34%,300px)}
+  .escape.stage.split{--dock:clamp(440px,36vw,720px)}
 }
