@@ -349,6 +349,17 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     if (document.fullscreenElement) void document.exitFullscreen()
     else void document.documentElement.requestFullscreen().catch(() => {})
   }
+  // 전체 화면 방식의 판 크기는 화면 높이로 계산한다. 아이폰 사파리는 주소창과 탭 줄이 보일 때 CSS의 vh, dvh가
+  // 실제로 보이는 높이보다 크게 나와(가로 화면에서 393 대 283) 판이 화면 밖으로 밀렸다. 그래서 화면을 덮는 상자의 실제 크기를 재서 쓴다
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null)
+  useEffect(() => {
+    const el = topRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [roomId])
+
   // 지도로 돌아오거나 전체 화면 방식이 아닌 방으로 넘어가면 전체 화면도 함께 끈다. 끄는 단추가 그 방 안에만 있기 때문이다
   useEffect(() => {
     if ((roomId === null || !(roomId in STAGE_BG)) && document.fullscreenElement) void document.exitFullscreen()
@@ -459,8 +470,8 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   return (
     <div
-      className={stage ? `escape stage ${phase}` : 'escape'}
-      style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})` } as CSSProperties) : undefined}
+      className={stage ? `escape stage ${phase}${box && box.h < 320 ? ' short' : ''}` : 'escape'}
+      style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...(box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px` } : {}) } as CSSProperties) : undefined}
       ref={topRef}
     >
       <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
