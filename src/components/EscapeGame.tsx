@@ -1,5 +1,6 @@
 // 방탈출 전체 흐름: 수장고 지도 → 입장 전 퀴즈 → 방 → 탈출 후 퀴즈 → 지도 → 정문 자물쇠
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { ensureClues, track, usingMock } from '../api'
 import { GAME_URL } from '../content/shared'
 import { ANNEX_IDS, GATE_IDS, ROOMS } from '../game/rooms'
@@ -71,8 +72,9 @@ function FlowBar({ stage }: { stage: Stage }) {
   )
 }
 
-// 전체 화면 방식을 먼저 적용해 보는 방. 지시의 방 하나로 확인한 뒤 넓힌다
-const STAGE_ROOMS = [1]
+// 전체 화면 방식을 먼저 적용해 보는 방과 그 방의 배경 그림. 지시의 방 하나로 확인한 뒤 넓힌다.
+// 배경 그림은 입장 전 퀴즈와 통과 화면에 깐다(방 안에서는 방 장면이 화면을 채운다)
+const STAGE_BG: Record<number, string> = { 1: '/art/bg/guard.webp' }
 
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {
   return room.quiz !== undefined && answers[room.id] === room.quiz.answer
@@ -347,9 +349,9 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     if (document.fullscreenElement) void document.exitFullscreen()
     else void document.documentElement.requestFullscreen().catch(() => {})
   }
-  // 방을 나가 지도로 돌아오면 전체 화면도 함께 끈다. 끄는 단추가 방 안에만 있기 때문이다
+  // 지도로 돌아오거나 전체 화면 방식이 아닌 방으로 넘어가면 전체 화면도 함께 끈다. 끄는 단추가 그 방 안에만 있기 때문이다
   useEffect(() => {
-    if (roomId === null && document.fullscreenElement) void document.exitFullscreen()
+    if ((roomId === null || !(roomId in STAGE_BG)) && document.fullscreenElement) void document.exitFullscreen()
   }, [roomId])
 
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
@@ -450,12 +452,17 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     setFinale(stats)
   }
 
-  // 전체 화면 방식(시제품): 넓은 화면에서 방을 푸는 동안에는 방이 창 전체를 채우고 페이지는 스크롤되지 않는다(배치는 CSS).
-  // 입장 전 퀴즈와 통과 화면은 예전처럼 보통 페이지로 둔다
-  const stage = STAGE_ROOMS.includes(room.id) && preAnswered && !(cleared && !replay)
+  // 전체 화면 방식(시제품): 넓은 화면에서는 입장 전 퀴즈, 방, 통과 화면이 모두 창 전체를 채운다.
+  // 배경 그림이 화면을 덮고 안내와 선택 단추는 그 위에 반투명 판으로 뜬다(배치는 CSS). 좁은 화면에서는 예전 배치 그대로다
+  const stage = room.id in STAGE_BG
+  const phase = !preAnswered ? 'pre' : cleared && !replay ? 'post' : 'play'
 
   return (
-    <div className={stage ? 'escape stage' : 'escape'} ref={topRef}>
+    <div
+      className={stage ? `escape stage ${phase}` : 'escape'}
+      style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})` } as CSSProperties) : undefined}
+      ref={topRef}
+    >
       <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
       <div className="room-head">
         <button className="btn ghost small" type="button" onClick={() => enter(null)}>
@@ -471,6 +478,15 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         )}
       </div>
 
+      {/* 전체 화면 방식의 입장 전 화면에만 보이는 방 이름판 */}
+      {stage && phase === 'pre' && (
+        <div className="stage-title" aria-hidden="true">
+          <span className="mono">방 {room.id} · {room.guard}</span>
+          <b>{room.name}</b>
+          <p>{room.how}</p>
+        </div>
+      )}
+
       {!preAnswered && quiz && <Quiz quiz={quiz} mode="pre" onAnswer={(c) => {
             answerPre(room.id, c)
             track({ kind: 'quiz', room: room.id, phase: 'pre', choice: c })
@@ -479,7 +495,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
       {preAnswered && cleared && replay && (
         <p className="replay-note" role="status">
-          이미 통과한 방이에요 <span className="stars" aria-label={`지난 기록 별 ${stars}개`}>{starText(stars)}</span> 다시 풀면 더 좋은 기록만 남아요.
+          이미 통과한 방이에요 <span className="stars" aria-label={`지난 기록 별 ${stars}개`}>{starText(stars)}</span> <span className="replay-more">다시 풀면 더 좋은 기록만 남아요.</span>
         </p>
       )}
 
