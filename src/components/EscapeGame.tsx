@@ -1,5 +1,5 @@
 // 방탈출 전체 흐름: 수장고 지도 → 입장 전 퀴즈 → 방 → 탈출 후 퀴즈 → 지도 → 정문 자물쇠
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ensureClues, track, usingMock } from '../api'
 import { GAME_URL } from '../content/shared'
@@ -84,8 +84,13 @@ const STAGE_BG: Record<number, string> = {
 // 방마다 장면의 생김새가 달라 배치가 갈린다(배치는 CSS).
 // talk: 지시의 방(뒤지는 화면과 심문 화면이 따로), dock: 그림이 화면을 채우고 판이 그 위에 뜨는 방, split: 눌러 볼 곳이 화면 가득이라 그림과 판을 나누는 방
 const STAGE_KIND: Record<number, string> = { 1: 'talk', 2: 'dock', 3: 'split', 4: 'dock', 5: 'dock' }
-// 좁은 화면에서는 왼쪽 판(참고 자료)을 접어 두고 이 이름의 단추로 펼친다
-const SIDE_LABEL: Record<number, string> = { 2: '기록 카드', 4: '실험 기록', 5: '공격과 기록' }
+// 게임 방식: PC와 가로로 눕힌 태블릿에서는 폭 1366의 기준 화면 하나를 만들어 모니터 크기에 맞춰 통째로 늘리거나 줄인다.
+// 높이는 화면 비율을 따라 620(납작한 창)에서 800(16:10 근처)까지만 달라지고, 그 범위를 벗어나면 남는 곳이 여백이 된다.
+// 가로로 눕힌 폰은 줄이면 글자를 읽을 수 없어 따로 짠 배치를 실제 크기로 쓴다.
+const WIDE_QUERY = '(orientation:landscape) and (min-width:1000px) and (min-height:560px)'
+const DESIGN_W = 1366
+const DESIGN_H_MIN = 620
+const DESIGN_H_MAX = 800
 
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {
   return room.quiz !== undefined && answers[room.id] === room.quiz.answer
@@ -362,7 +367,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   // 전체 화면 방식(시제품): 브라우저의 전체 화면을 켜고 끈다. 지원하지 않는 브라우저에서는 단추를 내지 않는다
   const [isFull, setIsFull] = useState(false)
-  const [sideOpen, setSideOpen] = useState(false)
   // 정문(마지막 탈출)도 방처럼 따로 들어가는 화면이다
   const [gateOpen, setGateOpen] = useState(false)
   useEffect(() => {
@@ -374,16 +378,28 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     if (document.fullscreenElement) void document.exitFullscreen()
     else void document.documentElement.requestFullscreen().catch(() => {})
   }
-  // 전체 화면 방식의 판 크기는 화면 높이로 계산한다. 아이폰 사파리는 주소창과 탭 줄이 보일 때 CSS의 vh, dvh가
-  // 실제로 보이는 높이보다 크게 나와(가로 화면에서 393 대 283) 판이 화면 밖으로 밀렸다. 그래서 화면을 덮는 상자의 실제 크기를 재서 쓴다
-  const [box, setBox] = useState<{ w: number; h: number } | null>(null)
-  useEffect(() => {
-    const el = topRef.current
+  // 전체 화면 방식의 크기는 화면을 덮는 상자(.stage-probe)의 실제 크기를 재서 정한다. 아이폰 사파리는 주소창과 탭 줄이 보일 때
+  // CSS의 vh, dvh가 실제로 보이는 높이보다 크게 나와(가로 화면에서 393 대 283) 판이 화면 밖으로 밀렸기 때문이다.
+  // 넓은 화면이면 기준 화면 크기와 배율을, 폰이면 실제 크기를 넘긴다
+  const probeRef = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<{ w: number; h: number; scale: number | null } | null>(null)
+  useLayoutEffect(() => {
+    const el = probeRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }))
+    const ro = new ResizeObserver(() => {
+      const vw = el.clientWidth
+      const vh = el.clientHeight
+      if (!vw || !vh) return
+      if (window.matchMedia(WIDE_QUERY).matches) {
+        const h = Math.min(DESIGN_H_MAX, Math.max(DESIGN_H_MIN, Math.round((DESIGN_W * vh) / vw)))
+        setBox({ w: DESIGN_W, h, scale: Math.min(vw / DESIGN_W, vh / h) })
+      } else setBox({ w: vw, h: vh, scale: null })
+    })
     ro.observe(el)
     return () => ro.disconnect()
   }, [roomId, gateOpen])
+  const stageVars = box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px`, ...(box.scale ? { '--scale': String(box.scale) } : {}) } : {}
+  const stageFit = box?.scale ? ' fit' : box && box.h < 320 ? ' short' : ''
 
   // 지도로 돌아오거나 전체 화면 방식이 아닌 방으로 넘어가면 전체 화면도 함께 끈다. 끄는 단추가 그 방 안에만 있기 때문이다
   useEffect(() => {
@@ -394,7 +410,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
   function enter(id: number | null) {
-    setSideOpen(false)
     setGateOpen(false)
     // 이미 통과한 방에 다시 들어가면 새 판으로 시작한다 (별 3개 재도전)
     if (id === 1 && progress.cleared.includes(1)) {
@@ -423,9 +438,11 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     // 정문: 다른 방과 같은 전체 화면 방식. 로비 그림은 왼쪽 위에 잘리지 않게 두고, 대화와 키패드는 오른쪽, 단서 수첩은 그림 아래
     if (gateOpen && allCleared && !progress.escaped && !showIntro) {
       return (
+        <>
+        <div className="stage-probe" ref={probeRef} aria-hidden="true" />
         <div
-          className="escape stage play split rg"
-          style={{ '--stage-bg': 'url(/art/bg/gate.webp)', ...(box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px` } : {}) } as CSSProperties}
+          className={`escape stage play split rg${stageFit}`}
+          style={{ '--stage-bg': 'url(/art/bg/gate.webp)', ...stageVars } as CSSProperties}
           ref={topRef}
         >
           <FlowBar stage="final" />
@@ -461,6 +478,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
             }}
           />
         </div>
+        </>
       )
     }
     return (
@@ -530,9 +548,11 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   const phase = !preAnswered ? 'pre' : cleared && !replay ? 'post' : 'play'
 
   return (
+    <>
+    {stage && <div className="stage-probe" ref={probeRef} aria-hidden="true" />}
     <div
-      className={stage ? `escape stage ${phase} ${STAGE_KIND[room.id]} r${room.id}${box && box.h < 320 ? ' short' : ''}${sideOpen ? ' side-open' : ''}` : 'escape'}
-      style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...(box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px` } : {}) } as CSSProperties) : undefined}
+      className={stage ? `escape stage ${phase} ${STAGE_KIND[room.id]} r${room.id}${stageFit}` : 'escape'}
+      style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...stageVars } as CSSProperties) : undefined}
       ref={topRef}
     >
       <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
@@ -546,11 +566,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         {stage && typeof document !== 'undefined' && document.fullscreenEnabled && (
           <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
             {isFull ? '전체 화면 끄기' : '전체 화면'}
-          </button>
-        )}
-        {stage && phase === 'play' && room.id in SIDE_LABEL && (
-          <button className={`btn ghost small side-toggle${sideOpen ? ' on' : ''}`} type="button" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>
-            {SIDE_LABEL[room.id]} {sideOpen ? '닫기 ✕' : '보기'}
           </button>
         )}
       </div>
@@ -641,5 +656,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         />
       )}
     </div>
+    </>
   )
 }
