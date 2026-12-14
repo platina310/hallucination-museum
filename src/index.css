@@ -1362,6 +1362,8 @@ footer .fold{margin-top:0}
   .escape.stage .scene.talk{position:fixed;inset:0;z-index:0}
   .escape.stage .scene.talk svg{width:100%;height:100%}
   .escape.stage.talk .talk-who{left:var(--fig-x);height:82%;bottom:4%}
+  /* 경비실에 선 도 씨: 화면을 채우면 너무 커 보여 줄인다. 아랫부분은 그대로 책상에 가려지게 그만큼 내려 세운다 */
+  .escape.stage.talk .spot.guard.behind .figure.art{height:calc(var(--fig-h,100%) * .84);top:17.6%}
   .escape.stage.talk .burst{left:calc(var(--fig-x) - 21vh);top:14%}
   .escape.stage.talk .talk-mood{left:var(--fig-x);right:auto;top:calc(var(--bar) + 8px);bottom:auto;transform:translateX(-50%);width:max-content;max-width:300px;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.62);font-size:.86rem}
   .escape.stage .proto-body:has(.room-act.talk-cols) .side{--side-top:calc(var(--bar) + var(--gap));top:var(--side-top);left:var(--gap);max-height:calc(100% - var(--bar) - var(--gap) * 3 - var(--tes-h))}
@@ -1410,8 +1412,9 @@ footer .fold{margin-top:0}
 
 /* (가) 넓은 화면의 심문: 화면 가득 키운 도 씨가 너무 커 보여 조금 줄인다. 표정 설명은 머리 바로 위에 둔다 */
 @media (orientation:landscape) and (min-width:1000px) and (min-height:560px){
-  .escape.stage.talk .talk-who{height:70%}
-  .escape.stage.talk .talk-mood{top:max(calc(var(--bar) + 8px),calc(26% - 38px))}
+  .escape.stage.talk .talk-who{height:58%;bottom:7.5%}
+  .escape.stage.talk .talk-mood{top:max(calc(var(--bar) + 8px),calc(34.5% - 38px))}
+  .escape.stage.talk .burst{top:24%}
 }
 /* (가) 그림이 화면을 채우는 방(환각, 온도, 문지기): 전시실이나 보존실이 화면을 덮고, 주인공은 가운데 빈 자리에 선다.
    오른쪽 위에는 판정 판, 왼쪽 위에는 다음 수와 참고 자료, 왼쪽 아래에는 살펴본 결과 */
@@ -1423,18 +1426,24 @@ footer .fold{margin-top:0}
   .escape.stage.dock{--free:calc(var(--vw) - var(--dock) - var(--sidew) - var(--gap) * 4)}
   .escape.stage.dock .art-frame svg{height:clamp(170px,calc(var(--free) * .44),440px)}
   .escape.stage.dock .gallery .burst{left:calc(var(--sidew) + var(--gap) * 2 + var(--free) * .22);top:24%}
-  .escape.stage.dock .gallery-lumi{flex-basis:clamp(130px,39%,340px)}
   /* 방의 주인공은 화면 위쪽, 진행 표시 바로 아래에 둔다. 아래로 처지면 화면이 비어 보인다.
      보존실의 조절기와 초소의 문지기: 맨 위에 크게, 그 아래 살펴볼 곳 단추, 그 아래 표정 설명 */
   .escape.stage.dock .gallery:is(.lab,.booth){justify-content:flex-start;padding-top:calc(var(--bar) + 46px)}
   .escape.stage.dock .device{width:min(100%,calc(var(--vh) * .62));margin-bottom:12px}
   .escape.stage.dock .gallery-objs{order:1;padding-bottom:0}
   .escape.stage.dock .gallery:is(.lab,.booth) .gallery-mood{order:2;position:static;margin:12px auto 0}
-  /* 전시실: 그림은 벽 맨 위에 걸고(액자 위로 삐져나온 꼬리표 자리만 비운다), 루미는 바닥에 그대로 선다. 표정 설명은 데스크 위 가운데 */
+  /* 전시실: 그림은 벽 맨 위에 걸고(액자 위로 삐져나온 꼬리표 자리만 비운다), 루미는 그림 바로 옆에 크게 선다.
+     루미는 그림 옆에 남는 폭을 몸으로 꽉 채우고(그림 파일의 양옆 빈 여백은 밖으로 내보낸다), 데스크를 높여 머리가 그림 높이에 오게 한다 */
   .escape.stage.dock.r2 .gallery{justify-content:flex-start;padding-top:calc(var(--bar) + 66px)}
-  .escape.stage.dock .gallery-stage:has(.art-wall){flex:1 1 auto;min-height:0;align-items:stretch}
-  .escape.stage.dock .gallery-stage .art-wall{align-self:flex-start;padding-top:8px}
-  .escape.stage.dock .gallery-stage .gallery-lumi{align-self:flex-end}
+  .escape.stage.dock .gallery-stage:has(.art-wall){flex:1 1 auto;min-height:0;align-items:stretch;justify-content:flex-start;gap:0;padding:0 4px}
+  .escape.stage.dock .gallery-stage .art-wall{flex:0 0 auto;width:min-content;align-self:flex-start;padding-top:8px;padding-right:0}
+  .escape.stage.dock .gallery-stage .art-frame{flex:none}
+  .escape.stage.dock .gallery-stage .art-frame svg{max-width:none}
+  .escape.stage.dock .gallery-stage .gallery-lumi{flex:1 1 0;min-width:0;align-self:stretch;margin:0 0 0 -28px;container-type:size;pointer-events:none}
+  .escape.stage.dock .gallery-lumi .figure.art{--h:min(100cqh,190cqw,calc(var(--free) * .72));position:absolute;left:calc(var(--h) * -.1576);bottom:0;height:var(--h);width:calc(var(--h) * .8403)}
+  /* 데스크를 높인다. 데스크 그림의 윗부분(다른 방의 소품)은 잘라 내고, 모자라는 아래쪽은 앞판 색으로 잇는다 */
+  .escape.stage.dock.r2 .gallery-desk{height:calc(var(--vh) * .24);background:url(/art/bg/talk-desk.webp) center calc(var(--vw) * -.0234)/100% auto no-repeat,#15100a}
+  .escape.stage.dock.r2 .gspot.folder{bottom:auto;top:calc(var(--vh) * -.022);height:calc(var(--vh) * .094)}
   .escape.stage.dock.r2 .gallery .gallery-mood{top:auto;bottom:10px}
   /* 표정 설명은 진행 표시 바로 아래에 띄운다 */
   .escape.stage.dock .gallery .gallery-mood{position:absolute;z-index:2;top:calc(var(--bar) + 46px);left:calc(var(--sidew) + var(--gap) * 2);right:calc(var(--dock) + var(--gap) * 2);width:fit-content;max-width:calc(var(--free) - 20px);margin:0 auto;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.62);color:#fff;text-shadow:none;font-weight:500;font-size:.86rem}
@@ -1564,6 +1573,7 @@ footer .fold{margin-top:0}
   .escape.stage .talk-cols > .testimony{display:none}
   .escape.stage .drawer-tes .talk-cols > .testimony{display:block;z-index:5;top:calc(var(--bar) + var(--gap));bottom:var(--gap);width:calc(var(--vw) - var(--dock) - var(--gap) * 3);max-height:none}
   .escape.stage.talk .talk-mood{max-width:calc(var(--vw) - var(--dock) - 40px);font-size:.8rem}
+  .escape.stage.talk .talk-who{height:68%;bottom:3%}
   .escape.stage .talk-cols > .dlg{margin:20px 12px 0}
   .escape.stage .talk-cols > .choices{padding:8px 12px 10px}
   .escape.stage .talk-cols > .chat{padding:12px}
@@ -1616,7 +1626,12 @@ footer .fold{margin-top:0}
   .escape.stage.dock .gallery-stage{padding:0 4px}
   .escape.stage.dock .art-wall{padding:6px 4px 6px}
   .escape.stage.dock .art-frame svg{height:max(96px,calc(var(--lh) - 92px))}
-  .escape.stage.dock .gallery-lumi{flex-basis:clamp(84px,34%,190px);margin-left:-18px}
+  .escape.stage.dock .gallery-stage:has(.art-wall){align-items:stretch;justify-content:flex-start;gap:0}
+  .escape.stage.dock .gallery-stage .art-wall{flex:0 0 auto;width:min-content}
+  .escape.stage.dock .gallery-stage .art-frame{flex:none}
+  .escape.stage.dock .gallery-stage .art-frame svg{max-width:none}
+  .escape.stage.dock .gallery-lumi{flex:1 1 0;min-width:0;align-self:stretch;margin:0 0 0 -4px;container-type:size;pointer-events:none}
+  .escape.stage.dock .gallery-lumi .figure.art{--h:min(100cqh,190cqw);position:absolute;left:calc(var(--h) * -.1576);bottom:0;height:var(--h);width:calc(var(--h) * .8403)}
   .escape.stage.dock .gallery-desk{position:static;height:0;padding:0;background:none}
   .escape.stage.dock .gspot{border-color:var(--mark);background:rgba(240,210,74,.16)}
   .escape.stage.dock .gspot.done{border-color:rgba(95,208,154,.9);background:rgba(95,208,154,.12)}
