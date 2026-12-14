@@ -188,6 +188,8 @@ function Lobby({
         </div>
       </div>
 
+      {/* 세로로 든 폰과 태블릿에만 보이는 안내. 세로로도 플레이할 수 있다 */}
+      <p className="rotate-hint">폰이나 태블릿은 화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요. 세로로도 플레이할 수 있어요.</p>
       {/* 정문은 다른 방처럼 따로 들어가는 화면이다. 지도에는 들어가는 문만 둔다 */}
       {allCleared && !progress.escaped && (
         <div className="gate-card">
@@ -459,7 +461,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
               </button>
             )}
           </div>
-          <p className="rotate-hint">화면을 가로로 돌리면 방이 화면 가득 보여요.</p>
+          <p className="rotate-hint">화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요.</p>
           <FinalGate
             tries={progress.finalTries}
             onTry={(correct) => {
@@ -571,7 +573,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
       </div>
 
       {/* 세로로 든 폰과 태블릿에서만 보이는 안내. 가로로 눕히면 전체 화면 방식이 된다 */}
-      {stage && <p className="rotate-hint">화면을 가로로 돌리면 방이 화면 가득 보여요.</p>}
+      {stage && <p className="rotate-hint">화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요.</p>}
 
       {/* 전체 화면 방식의 입장 전 화면에만 보이는 방 이름판 */}
       {stage && phase === 'pre' && (
