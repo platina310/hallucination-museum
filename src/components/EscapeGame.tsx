@@ -478,6 +478,9 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         )}
       </div>
 
+      {/* 세로로 든 폰과 태블릿에서만 보이는 안내. 가로로 눕히면 전체 화면 방식이 된다 */}
+      {stage && <p className="rotate-hint">화면을 가로로 돌리면 방이 화면 가득 보여요.</p>}
+
       {/* 전체 화면 방식의 입장 전 화면에만 보이는 방 이름판 */}
       {stage && phase === 'pre' && (
         <div className="stage-title" aria-hidden="true">

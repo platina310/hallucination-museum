@@ -122,6 +122,10 @@ export default function Room1CrossExam({
   const [drawerOpen, setDrawerOpen] = useState(saved.drawerOpen)
   // 방을 뒤지는 화면과 도 씨와 말하는 화면을 오간다. 서류를 하나도 못 찾았으면 방부터 뒤진다.
   const [view, setView] = useState<'search' | 'talk'>(saved.found.length > 0 && saved.exposed.length > 0 ? 'talk' : 'search')
+  // 전체 화면 방식에서 화면이 작을 때(가로로 눕힌 폰 등)는 증거 제출 칸과 진술서를 접어 두고 맨 위 줄의 단추로 펼친다.
+  // 넓은 화면에서는 둘 다 늘 보이므로 이 값은 쓰이지 않는다(보이고 숨는 것은 CSS가 정한다)
+  const [drawer, setDrawer] = useState<'side' | 'tes' | null>(null)
+  useEffect(() => setDrawer(null), [view])
   const hard = useHardMode() // 하드 모드에서만 도 씨가 변한다
   const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) // 깜빡임과 그림자 끄기
   // press: 지금 보는 진술을 직접 써서 캐묻는 중. ask: 진술과 상관없이 따로 묻는 중
@@ -514,7 +518,24 @@ export default function Room1CrossExam({
         </div>
       )}
 
-      <div className="proto-body">
+      {/* 전체 화면 방식의 작은 화면에서만 보이는 펼침 단추. 맨 위 줄에 놓인다 */}
+      <div className="stage-tabs" role="group" aria-label="접어 둔 칸 펼치기">
+        <button
+          type="button"
+          className={hasClue && !solved ? 'toggle tab-side ready' : 'toggle tab-side'}
+          aria-pressed={drawer === 'side'}
+          onClick={() => setDrawer((d) => (d === 'side' ? null : 'side'))}
+        >
+          증거 제출
+        </button>
+        {view === 'talk' && (
+          <button type="button" className="toggle tab-tes" aria-pressed={drawer === 'tes'} onClick={() => setDrawer((d) => (d === 'tes' ? null : 'tes'))}>
+            진술서
+          </button>
+        )}
+      </div>
+
+      <div className={drawer ? `proto-body drawer-${drawer}` : 'proto-body'}>
         {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
         <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
         <div className="room">

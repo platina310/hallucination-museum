@@ -211,6 +211,19 @@ export default function GuardRoom({
 
       <div className="room-act">
         <div className="scene-look" role="status">
+          {/* 전체 화면 방식의 작은 화면에서는 이 칸이 장면 위에 뜨므로 닫는 단추를 둔다(다른 배치에서는 숨김) */}
+          {(atDrawer || look) && (
+            <button
+              type="button"
+              className="toggle look-close"
+              onClick={() => {
+                setAtDrawer(false)
+                setLook(null)
+              }}
+            >
+              닫기 ✕
+            </button>
+          )}
           {atDrawer ? (
             <form className="drawer" onSubmit={(e) => void tryDrawer(e)}>
               <p>
