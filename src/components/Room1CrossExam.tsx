@@ -536,8 +536,8 @@ export default function Room1CrossExam({
       </div>
 
       <div className={drawer ? `proto-body drawer-${drawer}` : 'proto-body'}>
-        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
-        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
+        {/* 하드 모드: 처음 들어설 때는 핏물이 없고, 진행할수록 방 화면 위에서 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? dread : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="do" face={moodKey} dread={dread} />

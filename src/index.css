@@ -1424,12 +1424,18 @@ footer .fold{margin-top:0}
   .escape.stage.dock .art-frame svg{height:clamp(170px,calc(var(--free) * .44),440px)}
   .escape.stage.dock .gallery .burst{left:calc(var(--sidew) + var(--gap) * 2 + var(--free) * .22);top:24%}
   .escape.stage.dock .gallery-lumi{flex-basis:clamp(130px,39%,340px)}
-  /* 보존실의 조절기와 초소의 문지기는 화면 높이에 맞춰 키우고, 아래로 처지지 않게 위아래 가운데에 둔다(표정 설명 두 줄 자리는 비운다) */
-  .escape.stage.dock .gallery:is(.lab,.booth){justify-content:center;padding-top:calc(var(--bar) + 100px);padding-bottom:calc(var(--vh) * .05)}
-  .escape.stage.dock .device{width:min(100%,calc(var(--vh) * .62));margin-bottom:14px}
-  .escape.stage.dock .gallery-objs{padding-bottom:0}
-  /* 전시실의 그림은 벽 위쪽에 건다. 루미는 바닥에 그대로 선다 */
-  .escape.stage.dock .gallery-stage .art-wall{margin-bottom:clamp(0px,calc(var(--vh) - 600px),calc(var(--vh) * .13))}
+  /* 방의 주인공은 화면 위쪽, 진행 표시 바로 아래에 둔다. 아래로 처지면 화면이 비어 보인다.
+     보존실의 조절기와 초소의 문지기: 맨 위에 크게, 그 아래 살펴볼 곳 단추, 그 아래 표정 설명 */
+  .escape.stage.dock .gallery:is(.lab,.booth){justify-content:flex-start;padding-top:calc(var(--bar) + 46px)}
+  .escape.stage.dock .device{width:min(100%,calc(var(--vh) * .62));margin-bottom:12px}
+  .escape.stage.dock .gallery-objs{order:1;padding-bottom:0}
+  .escape.stage.dock .gallery:is(.lab,.booth) .gallery-mood{order:2;position:static;margin:12px auto 0}
+  /* 전시실: 그림은 벽 맨 위에 걸고(액자 위로 삐져나온 꼬리표 자리만 비운다), 루미는 바닥에 그대로 선다. 표정 설명은 데스크 위 가운데 */
+  .escape.stage.dock.r2 .gallery{justify-content:flex-start;padding-top:calc(var(--bar) + 66px)}
+  .escape.stage.dock .gallery-stage:has(.art-wall){flex:1 1 auto;min-height:0;align-items:stretch}
+  .escape.stage.dock .gallery-stage .art-wall{align-self:flex-start;padding-top:8px}
+  .escape.stage.dock .gallery-stage .gallery-lumi{align-self:flex-end}
+  .escape.stage.dock.r2 .gallery .gallery-mood{top:auto;bottom:10px}
   /* 표정 설명은 진행 표시 바로 아래에 띄운다 */
   .escape.stage.dock .gallery .gallery-mood{position:absolute;z-index:2;top:calc(var(--bar) + 46px);left:calc(var(--sidew) + var(--gap) * 2);right:calc(var(--dock) + var(--gap) * 2);width:fit-content;max-width:calc(var(--free) - 20px);margin:0 auto;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.62);color:#fff;text-shadow:none;font-weight:500;font-size:.86rem}
   /* 안내 데스크는 화면 폭을 다 쓴다. 서류철은 가운데 빈 자리의 왼쪽 끝에 놓는다 */
