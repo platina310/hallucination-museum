@@ -1262,21 +1262,23 @@ footer .fold{margin-top:0}
 /* 넓은 화면에서는 입장 전 퀴즈, 방, 통과 화면이 창 전체를 채운다. 방의 배경 그림이 화면을 덮고, 안내와 선택 단추는 그 위에 반투명 판으로 뜬다.
    페이지는 스크롤되지 않고 길어지는 판만 그 안에서 넘긴다. 좁거나 낮은 화면에서는 예전 배치 그대로다.
    그림과 단추는 예전 배치보다 작아지지 않게 판의 폭을 잡았다(선택 판 500px 이상, 참고 판 300px, 진술서 530px) */
-/* 적용 범위: 가로로 긴 화면 가운데 (가) 가로 1000px, 세로 560px 이상인 PC와 가로로 눕힌 태블릿, (나) 그보다 낮은 화면인 가로로 눕힌 폰.
+/* 적용 범위: 가로로 긴 화면 가운데 (가) 가로 1000px, 세로 560px 이상인 PC와 가로로 눕힌 태블릿, (나) 그보다 낮은 화면인 가로로 눕힌 폰(가로 600px 이상. 아이폰은 눕히면 노치 여백만큼 폭이 줄어 734px쯤 된다).
    (나)에서는 자리가 좁아 증거 제출 칸과 진술서를 접어 두고 맨 위 줄의 단추로 펼친다. 세로로 든 폰과 좁은 창은 예전 배치 그대로다 */
 .stage-full,.stage-title,.stage-tabs,.look-close,.rotate-hint{display:none}
 @media (max-width:1100px) and (orientation:portrait) and (pointer:coarse){
   .rotate-hint{display:block;margin:0 0 10px;padding:6px 10px;font-size:.84rem;color:var(--ink-soft);border:1px dashed var(--rule);border-radius:4px}
 }
-@media (orientation:landscape) and (min-width:1000px) and (min-height:560px), (orientation:landscape) and (min-width:740px) and (min-height:280px) and (max-height:559.98px){
-  html:has(.escape.stage){overflow:hidden}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:560px), (orientation:landscape) and (min-width:600px) and (min-height:280px) and (max-height:559.98px){
+  /* 페이지는 스크롤되지 않는다. 폰의 노치 옆 여백에도 밝은 종이색이 보이지 않게 바탕을 어둡게 한다 */
+  html:has(.escape.stage),html:has(.escape.stage) body{overflow:hidden;overscroll-behavior:none;background:#07090c}
+  @supports (height:100dvh){.escape.stage{--vh:100dvh}}
   .escape.stage{
-    --bar:52px;--gap:10px;--dock:clamp(440px,38vw,640px);--sidew:300px;
+    --vh:100vh;--bar:52px;--gap:10px;--dock:clamp(440px,38vw,640px);--sidew:300px;
     /* 방 장면(16:9)은 화면 폭에 맞춘다. 살펴볼 곳이 좌우 끝까지 있어 좌우는 자르지 않는다.
        화면이 16:9보다 납작하면 위아래가 잘리는데, 위쪽에 눌러 볼 곳이 더 많으므로 아래쪽을 더 많이 자른다(아주 납작한 화면은 폭을 줄여 덜 자른다).
        화면이 16:9보다 길쭉하면 장면을 맨 위 줄 아래에 붙이고 남는 아래쪽은 바닥 색으로 채운다 */
-    --sw:min(100vw,222.2vh);--sh:calc(var(--sw) * .5625);--sx:calc((100vw - var(--sw)) / 2);
-    --sy:min(var(--bar),max((100vh - var(--sh)) * .3,100vh - var(--sh)));
+    --sw:min(100vw,calc(var(--vh) * 2.222));--sh:calc(var(--sw) * .5625);--sx:calc((100vw - var(--sw)) / 2);
+    --sy:min(var(--bar),max((var(--vh) - var(--sh)) * .3,var(--vh) - var(--sh)));
     /* 심문 화면에서 도 씨가 서는 자리: 왼쪽 참고 판과 오른쪽 선택 판 사이의 한가운데 */
     --fig-x:calc((var(--sidew) + 100vw - var(--dock)) / 2);
     /* 진술서 판의 최대 높이. 왼쪽 위 참고 판은 그 위까지만 내려온다 */
@@ -1327,7 +1329,7 @@ footer .fold{margin-top:0}
   .escape.stage .room-dread{top:var(--bar)}
   .escape.stage .suspect-bar,.escape.stage .spot-list,.escape.stage .coach.in-room,.escape.stage .coach-jump{display:none}
   .escape.stage .side > .side-coach{display:block}
-  .escape.stage .side{position:absolute;z-index:2;width:var(--sidew);max-height:calc(100vh - var(--side-top) - var(--gap));overflow-y:auto;overscroll-behavior:contain}
+  .escape.stage .side{position:absolute;z-index:2;width:var(--sidew);max-height:calc(var(--vh) - var(--side-top) - var(--gap));overflow-y:auto;overscroll-behavior:contain}
   .escape.stage .side > div{padding:9px 14px}
   .escape.stage .side > div.side-coach{padding:0}
   .escape.stage .coach{background:transparent;padding:9px 14px}
@@ -1335,7 +1337,7 @@ footer .fold{margin-top:0}
   /* 방 뒤지기: 장면에 눌러 볼 곳이 화면 가득 흩어져 있어, 판은 눌러 볼 곳이 없는 자리에 둔다.
      살펴본 결과와 단서 가방은 왼쪽 아래(책상 앞 바닥), 다음 수와 증거 제출은 오른쪽(문에 난 창 아래) */
   /* 왼쪽 아래 판은 도 씨의 "말 걸기" 이름표(장면 높이의 56% 지점)를 가리지 않는 높이까지만 올라온다 */
-  .escape.stage .scene-wrap{position:absolute;left:var(--gap);bottom:var(--gap);width:min(540px,40vw);max-height:calc(100vh - var(--sy) - var(--sh) * .56 - var(--gap) - 6px);display:flex;flex-direction:column;border:0;pointer-events:none}
+  .escape.stage .scene-wrap{position:absolute;left:var(--gap);bottom:var(--gap);width:min(540px,40vw);max-height:calc(var(--vh) - var(--sy) - var(--sh) * .56 - var(--gap) - 6px);display:flex;flex-direction:column;border:0;pointer-events:none}
   .escape.stage .scene-wrap > *{pointer-events:auto}
   .escape.stage .scene-wrap > .room-scene{display:contents}
   .escape.stage .scene-wrap .scene{position:fixed;z-index:0;left:50%;top:var(--sy);width:var(--sw);transform:translateX(-50%)}
@@ -1354,9 +1356,9 @@ footer .fold{margin-top:0}
   .escape.stage .talk-who{left:var(--fig-x);height:82%;bottom:4%}
   .escape.stage .burst{left:calc(var(--fig-x) - 21vh);top:14%}
   .escape.stage .talk-mood{left:var(--fig-x);right:auto;top:calc(var(--bar) + 8px);bottom:auto;transform:translateX(-50%);width:max-content;max-width:300px;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.62);font-size:.86rem}
-  .escape.stage .proto-body:has(.room-act.talk-cols) .side{--side-top:calc(var(--bar) + var(--gap));top:var(--side-top);left:var(--gap);max-height:calc(100vh - var(--bar) - var(--gap) * 3 - var(--tes-h))}
+  .escape.stage .proto-body:has(.room-act.talk-cols) .side{--side-top:calc(var(--bar) + var(--gap));top:var(--side-top);left:var(--gap);max-height:calc(var(--vh) - var(--bar) - var(--gap) * 3 - var(--tes-h))}
   .escape.stage .talk-cols > .testimony{position:absolute;z-index:2;left:var(--gap);bottom:var(--gap);width:min(530px,calc(100vw - var(--dock) - var(--gap) * 3));max-height:var(--tes-h);overflow-y:auto;overscroll-behavior:contain;padding:10px 14px}
-  .escape.stage .room-act.talk-cols{position:absolute;z-index:2;top:calc(var(--bar) + var(--gap));right:var(--gap);width:var(--dock);max-height:calc(100vh - var(--bar) - var(--gap) * 2);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+  .escape.stage .room-act.talk-cols{position:absolute;z-index:2;top:calc(var(--bar) + var(--gap));right:var(--gap);width:var(--dock);max-height:calc(var(--vh) - var(--bar) - var(--gap) * 2);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
   .escape.stage .talk-cols > .dlg{margin:22px 16px 0;border-top-width:1.5px}
   .escape.stage .talk-cols > .chat{flex:0 1 auto;height:auto;min-height:92px}
 
@@ -1370,7 +1372,7 @@ footer .fold{margin-top:0}
   /* 입장 전 퀴즈: 방 그림을 화면 가득 깔고 문제는 오른쪽 위 판에. 왼쪽 아래에는 방 이름판 */
   .escape.stage.pre,.escape.stage.post{background:#07090c var(--stage-bg) center/cover no-repeat}
   .escape.stage.pre::after,.escape.stage.post::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 40% 50%,rgba(0,0,0,.05) 30%,rgba(0,0,0,.6) 100%)}
-  .escape.stage > .quiz{position:absolute;z-index:2;top:calc(var(--bar) + var(--gap));right:var(--gap);width:clamp(520px,44vw,720px);max-height:calc(100vh - var(--bar) - var(--gap) * 2);overflow-y:auto;padding:18px 18px 16px}
+  .escape.stage > .quiz{position:absolute;z-index:2;top:calc(var(--bar) + var(--gap));right:var(--gap);width:clamp(520px,44vw,720px);max-height:calc(var(--vh) - var(--bar) - var(--gap) * 2);overflow-y:auto;padding:18px 18px 16px}
   .escape.stage > .stage-title{display:block;position:absolute;z-index:2;left:28px;bottom:26px;max-width:min(560px,42vw);text-shadow:0 2px 10px #000}
   .escape.stage > .stage-title .mono{font-size:.86rem;color:var(--mark)}
   .escape.stage > .stage-title b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,5vw,4.4rem);line-height:1.15;margin:2px 0 8px}
@@ -1379,7 +1381,7 @@ footer .fold{margin-top:0}
   /* 통과 화면: 문지기 영상이 화면을 채우고, 배운 것과 같은 문제는 오른쪽 위 판에.
      영상은 판의 바탕보다 뒤에 깔려야 하므로 판에는 z-index와 뒤 흐림을 주지 않는다(주면 영상이 판 위로 올라온다) */
   .escape.stage.post > .proto{display:none}
-  .escape.stage > .cleared-panel{position:absolute;top:calc(var(--bar) + var(--gap));right:var(--gap);width:clamp(520px,42vw,700px);max-height:calc(100vh - var(--bar) - var(--gap) * 2);overflow-y:auto;margin:0;border-color:rgba(111,220,170,.55)}
+  .escape.stage > .cleared-panel{position:absolute;top:calc(var(--bar) + var(--gap));right:var(--gap);width:clamp(520px,42vw,700px);max-height:calc(var(--vh) - var(--bar) - var(--gap) * 2);overflow-y:auto;margin:0;border-color:rgba(111,220,170,.55)}
   .escape.stage .cleared-panel .quiz{background:transparent}
   .escape.stage .clear-clip{position:fixed;inset:0;z-index:-1;max-width:none;margin:0;border:0;aspect-ratio:auto}
 }
@@ -1398,7 +1400,7 @@ footer .fold{margin-top:0}
 }
 
 /* (나) 가로로 눕힌 폰: 화면이 낮아 판을 줄이고 접는다 */
-@media (orientation:landscape) and (min-width:740px) and (min-height:280px) and (max-height:559.98px){
+@media (orientation:landscape) and (min-width:600px) and (min-height:280px) and (max-height:559.98px){
   .escape.stage{--bar:48px;--gap:6px;--dock:clamp(360px,50vw,460px);--fig-x:calc((100vw - var(--dock) - var(--gap)) / 2)}
   /* 맨 위 줄: 지금 단계 대신 펼침 단추를 둔다 */
   .escape.stage > .room-head{padding-left:8px;gap:8px}
@@ -1414,17 +1416,18 @@ footer .fold{margin-top:0}
   .escape.stage .spot-tag{opacity:1}
   .escape.stage .scene-wrap{position:static;display:contents}
   .escape.stage .scene-wrap > .room-act{display:contents}
-  .escape.stage .scene-look{position:fixed;z-index:5;left:50%;top:calc(var(--bar) + var(--gap));transform:translateX(-50%);width:min(460px,62vw);max-height:calc(100vh - var(--bar) - var(--gap) * 2);overflow-y:auto;min-height:0;padding:10px 12px;background:rgba(12,15,21,.9);border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.5);color:var(--ink)}
+  .escape.stage .scene-look{position:fixed;z-index:5;left:50%;top:calc(var(--bar) + var(--gap));transform:translateX(-50%);width:min(460px,62vw);max-height:calc(var(--vh) - var(--bar) - var(--gap) * 2);overflow-y:auto;min-height:0;padding:10px 12px;background:rgba(12,15,21,.9);border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.5);color:var(--ink)}
   .escape.stage .scene-look:has(> p.muted:only-child){display:none}
   .escape.stage .look-close{display:inline-flex;align-items:center;float:right;margin:0 0 6px 10px}
   .escape.stage .bag{position:fixed;z-index:2;left:var(--gap);bottom:var(--gap);max-width:calc(var(--sx) + var(--sw) * .54 - var(--gap));padding:6px 10px;gap:6px 10px;background:var(--glass);border:1px solid var(--glass-line);border-radius:10px;color:var(--ink)}
   .escape.stage .scene-look,.escape.stage .bag{--paper:#10141a;--sheet:#181e27;--ink:#eef0f2;--ink-soft:#b6bfc9;--rule:rgba(255,255,255,.2);--seal:#ff6b4f;--mark:#e3c341;--on-mark:#18202b;--ok:#6fdcaa;--bad:#ff9a91;color-scheme:dark}
-  .escape.stage .scene-bar{position:fixed;left:auto;right:var(--gap);top:calc(var(--bar) + var(--gap));bottom:auto;padding:3px}
+  .escape.stage .scene-bar{position:fixed;left:auto;right:var(--gap);top:calc(max(var(--sy) + var(--sh) * .33,var(--bar)) + 6px);bottom:auto;padding:3px}
   .escape.stage .scene-ctl .toggle:first-child{display:none}
-  .escape.stage .proto-body:has(.scene-wrap):not(.drawer-side) .side{--side-top:calc(max(var(--sy) + var(--sh) * .33,var(--bar) + 50px) + var(--gap));right:var(--gap);width:calc(100vw - var(--sx) - var(--sw) * .8 - var(--gap) - 4px)}
+  .escape.stage .proto-body:has(.scene-wrap):not(.drawer-side) .side{top:auto;bottom:var(--gap);right:var(--gap);width:calc(100vw - var(--sx) - var(--sw) * .735 - var(--gap) - 6px);max-height:calc(var(--vh) - var(--sy) - var(--sh) * .545 - var(--gap) - 6px)}
+  .escape.stage .proto-body:has(.scene-wrap):not(.drawer-side) .coach p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
   .escape.stage .proto-body:not(.drawer-side) .side > div:not(.side-coach){display:none}
   /* 펼친 증거 제출 판: 방 뒤지기에서는 오른쪽, 심문에서는 왼쪽(선택 판을 가리지 않게)에 뜬다 */
-  .escape.stage.play .proto-body.drawer-side .side{--side-top:calc(var(--bar) + var(--gap));z-index:5;top:var(--side-top);bottom:auto;width:var(--sidew);max-height:calc(100vh - var(--side-top) - var(--gap));background:rgba(12,15,21,.92)}
+  .escape.stage.play .proto-body.drawer-side .side{--side-top:calc(var(--bar) + var(--gap));z-index:5;top:var(--side-top);bottom:auto;width:var(--sidew);max-height:calc(var(--vh) - var(--side-top) - var(--gap));background:rgba(12,15,21,.92)}
   .escape.stage .coach{padding:8px 10px}
   .escape.stage .coach p{flex-basis:100%;font-size:.86rem}
 
@@ -1438,7 +1441,8 @@ footer .fold{margin-top:0}
   .escape.stage .talk-cols > .chat{padding:12px}
 
   /* 입장 전 퀴즈와 통과 화면 */
-  .escape.stage > .quiz{width:min(560px,64vw);padding:12px}
+  .escape.stage > .quiz{width:min(640px,80vw);padding:10px 12px}
+  .escape.stage > .quiz .quiz-kicker{margin-bottom:2px}
   .escape.stage > .quiz .quiz-options{grid-template-columns:1fr 1fr;margin:8px 0}
   .escape.stage > .stage-title{left:14px;bottom:12px;max-width:32vw}
   .escape.stage > .stage-title b{font-size:1.9rem}
@@ -1453,7 +1457,7 @@ footer .fold{margin-top:0}
   .escape.stage .spot-tag{opacity:1}
   .escape.stage .scene-ctl .toggle:first-child{display:none}
 }
-/* 가로로 눕힌 폰 가운데 폭이 좁은 것: 맨 위 줄에 방 이름까지는 들어가지 않는다 */
-@media (orientation:landscape) and (min-width:740px) and (min-height:280px) and (max-height:559.98px) and (max-width:859.98px){
-  .escape.stage > .room-head h3{display:none}
+/* 가로로 눕힌 폰 가운데 폭이 좁은 것: 맨 위 줄에 방 이름과 "모드" 글자까지는 들어가지 않는다 */
+@media (orientation:landscape) and (min-width:600px) and (min-height:280px) and (max-height:559.98px) and (max-width:859.98px){
+  .escape.stage > .room-head h3,.escape.stage .seg.mode .seg-label,.escape.stage > .stage-title{display:none}
 }
