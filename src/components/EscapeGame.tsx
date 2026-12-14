@@ -84,6 +84,8 @@ const STAGE_BG: Record<number, string> = {
 // 방마다 장면의 생김새가 달라 배치가 갈린다(배치는 CSS).
 // talk: 지시의 방(뒤지는 화면과 심문 화면이 따로), dock: 그림이 화면을 채우고 판이 그 위에 뜨는 방, split: 눌러 볼 곳이 화면 가득이라 그림과 판을 나누는 방
 const STAGE_KIND: Record<number, string> = { 1: 'talk', 2: 'dock', 3: 'split', 4: 'dock', 5: 'dock' }
+// 좁은 화면에서는 왼쪽 판(참고 자료)을 접어 두고 이 이름의 단추로 펼친다
+const SIDE_LABEL: Record<number, string> = { 2: '기록 카드', 4: '실험 기록', 5: '공격과 기록' }
 
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {
   return room.quiz !== undefined && answers[room.id] === room.quiz.answer
@@ -349,6 +351,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   // 전체 화면 방식(시제품): 브라우저의 전체 화면을 켜고 끈다. 지원하지 않는 브라우저에서는 단추를 내지 않는다
   const [isFull, setIsFull] = useState(false)
+  const [sideOpen, setSideOpen] = useState(false)
   useEffect(() => {
     const on = () => setIsFull(document.fullscreenElement !== null)
     document.addEventListener('fullscreenchange', on)
@@ -378,6 +381,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
   function enter(id: number | null) {
+    setSideOpen(false)
     // 이미 통과한 방에 다시 들어가면 새 판으로 시작한다 (별 3개 재도전)
     if (id === 1 && progress.cleared.includes(1)) {
       try {
@@ -479,7 +483,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   return (
     <div
-      className={stage ? `escape stage ${phase} ${STAGE_KIND[room.id]} r${room.id}${box && box.h < 320 ? ' short' : ''}` : 'escape'}
+      className={stage ? `escape stage ${phase} ${STAGE_KIND[room.id]} r${room.id}${box && box.h < 320 ? ' short' : ''}${sideOpen ? ' side-open' : ''}` : 'escape'}
       style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...(box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px` } : {}) } as CSSProperties) : undefined}
       ref={topRef}
     >
@@ -494,6 +498,11 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         {stage && typeof document !== 'undefined' && document.fullscreenEnabled && (
           <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
             {isFull ? '전체 화면 끄기' : '전체 화면'}
+          </button>
+        )}
+        {stage && phase === 'play' && room.id in SIDE_LABEL && (
+          <button className={`btn ghost small side-toggle${sideOpen ? ' on' : ''}`} type="button" aria-expanded={sideOpen} onClick={() => setSideOpen((v) => !v)}>
+            {SIDE_LABEL[room.id]} {sideOpen ? '닫기 ✕' : '보기'}
           </button>
         )}
       </div>
