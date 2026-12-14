@@ -1364,8 +1364,8 @@ footer .fold{margin-top:0}
   .escape.stage .room-act.talk-cols{position:absolute;z-index:2;top:calc(var(--bar) + var(--gap));right:var(--gap);width:var(--dock);max-height:calc(100% - var(--bar) - var(--gap) * 2);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
   .escape.stage .talk-cols > .dlg{margin:22px 16px 0;border-top-width:1.5px}
   .escape.stage .talk-cols > .chat{flex:0 1 auto;height:auto;min-height:92px}
-  /* 선택 판 안의 칸은 눌려 줄어들지 않는다(줄어들면 글이 칸 밖으로 나와 단추와 겹친다). 넘치면 판 안에서 넘긴다 */
-  .escape.stage .room-act.talk-cols > *{flex-shrink:0}
+  /* 선택 판 안의 칸은 눌려 줄어들지 않는다(줄어들면 글이 칸 밖으로 나와 단추와 겹친다). 자리가 모자라면 심문 기록만 줄어 그 안에서 넘긴다 */
+  .escape.stage .room-act.talk-cols > :not(.chat){flex-shrink:0}
 
   /* 유리 판 위의 칸과 단추: 바탕은 살짝 비치게, 글과 테두리는 또렷하게 */
   .escape.stage .dlg{background:rgba(24,30,39,.78);border-color:rgba(255,255,255,.6)}
