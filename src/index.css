@@ -1386,9 +1386,17 @@ footer .fold{margin-top:0}
   /* 통과 화면: 문지기 영상이 화면을 채우고, 배운 것과 같은 문제는 오른쪽 위 판에.
      영상은 판의 바탕보다 뒤에 깔려야 하므로 판에는 z-index와 뒤 흐림을 주지 않는다(주면 영상이 판 위로 올라온다) */
   .escape.stage.post > .proto{display:none}
-  .escape.stage > .cleared-panel{position:absolute;top:calc(var(--bar) + var(--gap));right:var(--gap);width:clamp(520px,42vw,700px);max-height:calc(100% - var(--bar) - var(--gap) * 2);overflow-y:auto;margin:0;border-color:rgba(111,220,170,.55)}
+  .escape.stage{--panel:clamp(520px,42vw,700px)}
+  .escape.stage > .cleared-panel{position:absolute;top:calc(var(--bar) + var(--gap));right:var(--gap);width:var(--panel);max-height:calc(100% - var(--bar) - var(--gap) * 2);overflow-y:auto;margin:0;border-color:rgba(111,220,170,.55)}
   .escape.stage .cleared-panel .quiz{background:transparent}
-  .escape.stage .clear-clip{position:fixed;inset:0;z-index:-1;max-width:none;margin:0;border:0;aspect-ratio:auto}
+  /* 영상은 판 왼쪽 자리를 채운다. 방마다 문지기가 서 있는 쪽이 달라, 잘릴 때 문지기가 남도록 방별로 보이는 쪽을 정한다 */
+  .escape.stage.post{background:#07090c}
+  .escape.stage .clear-clip{position:fixed;inset:0 calc(var(--panel) + var(--gap) * 2) 0 0;z-index:-1;max-width:none;margin:0;border:0;aspect-ratio:auto}
+  .escape.stage .clear-clip::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 78%,#07090c)}
+  .escape.stage.r1 .clear-clip video{object-position:10% 50%}
+  .escape.stage.r2 .clear-clip video{object-position:100% 50%}
+  .escape.stage.r3 .clear-clip video,.escape.stage.r4 .clear-clip video{object-position:45% 50%}
+  .escape.stage.r5 .clear-clip video{object-position:0% 50%}
 }
 @media (orientation:landscape) and (min-width:1600px) and (min-height:560px){
   .escape.stage .mission-goal{display:block}
@@ -1553,7 +1561,8 @@ footer .fold{margin-top:0}
   .escape.stage > .stage-title{left:14px;bottom:12px;max-width:32vw}
   .escape.stage > .stage-title b{font-size:1.9rem}
   .escape.stage > .stage-title p{display:none}
-  .escape.stage > .cleared-panel{width:min(520px,60vw);padding:12px}
+  .escape.stage{--panel:min(520px,60vw)}
+  .escape.stage > .cleared-panel{padding:12px}
   .escape.stage .cleared-panel .quiz-options{grid-template-columns:1fr 1fr}
 
   /* 아주 낮은 화면(세로 320px 미만. 사파리의 주소창과 탭 줄이 다 보이는 아이폰 가로 화면이 283px쯤):
