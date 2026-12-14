@@ -364,6 +364,10 @@ a{overflow-wrap:anywhere}
 .retrieved .cut{color:var(--seal);font-weight:600}
 .code-input{font-family:var(--f-mono);letter-spacing:.3em;font-size:1.1rem}
 .final{align-self:stretch;border:1.5px solid var(--seal);background:var(--sheet)}
+.gate-card{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 18px;border:1.5px solid var(--seal);background:var(--sheet)}
+.gate-card > div{flex:1 1 280px}
+.gate-card h3{font-family:var(--f-display);font-weight:800;font-size:1.25rem;margin-bottom:4px}
+.gate-card p{font-size:.92rem;color:var(--ink-soft)}
 .final-head{padding:14px 16px;border-bottom:1px solid var(--rule)}
 .final-head h3{font-family:var(--f-display);font-weight:800;font-size:1.25rem;margin-bottom:4px}
 .final-head p{font-size:.92rem;color:var(--ink-soft)}
@@ -1489,7 +1493,7 @@ footer .fold{margin-top:0}
   .escape.stage.split.play::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(7,9,12,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   .escape.stage.split .proto-body{background:none}
   .escape.stage.split .room-scene{position:absolute;z-index:auto;left:var(--sl);top:calc(var(--bar) + var(--gap) + var(--sh) + 5px);width:var(--sw);height:var(--strip);display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
-  .escape.stage.split .scene.archive{position:fixed;z-index:0;left:var(--sl);top:calc(var(--bar) + var(--gap));width:var(--sw);border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+  .escape.stage.split .scene:is(.archive,.gate){position:fixed;z-index:0;left:var(--sl);top:calc(var(--bar) + var(--gap));width:var(--sw);border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
   .escape.stage.split .scene-bar{position:relative;z-index:2;left:auto;bottom:auto;flex:none;padding:4px 5px}
   .escape.stage.split .scene-bar > span:first-child{display:none}
   .escape.stage.split .shelf-legend{position:relative;z-index:2;flex:0 1 auto;margin:0;padding:5px 10px;border:1px solid var(--glass-line);border-radius:8px;background:var(--glass);color:#d7dce1;font-size:.8rem;--sheet:#181e27;--ink:#eef0f2;--seal:#ff6b4f;--mark:#e3c341}
@@ -1664,7 +1668,7 @@ footer .fold{margin-top:0}
   .escape.stage.dock .obj{min-height:44px;padding:4px 8px;font-size:.74rem;gap:4px;white-space:nowrap}
   .escape.stage.dock .obj svg{display:none}
   /* 자료실: 잘리지 않게 통째로 */
-  .escape.stage.split .scene.archive{position:fixed;z-index:0;left:calc(var(--gap) + (var(--lw) - var(--sw)) / 2);top:calc(var(--bar) + var(--gap) + (var(--lh) - var(--sh)) / 2);width:var(--sw);border-radius:6px}
+  .escape.stage.split .scene:is(.archive,.gate){position:fixed;z-index:0;left:calc(var(--gap) + (var(--lw) - var(--sw)) / 2);top:calc(var(--bar) + var(--gap) + (var(--lh) - var(--sh)) / 2);width:var(--sw);border-radius:6px}
   .escape.stage.split .talk-mood{display:none}
   /* 자료실은 눌러 볼 곳이 많아 작은 그림에서는 이름표끼리 겹친다. 점선 칸만 보이고 이름은 누른 뒤 오른쪽 칸에 뜬다. 그림은 조금 더 넓게 쓴다 */
   .escape.stage.split .proto-body{--col:clamp(300px,44vw,400px)}
@@ -1706,8 +1710,31 @@ footer .fold{margin-top:0}
   .escape.stage .dlg .stmt{color:var(--ink)}
   /* 서버 기록 안내 같은 부가 문구는 작고 흐리게 */
   .escape.stage .side p.fine{font-size:.74rem;line-height:1.45;color:var(--ink-soft);opacity:.75}
+  /* 한글 이름표와 꼬리말은 고정폭 대신 본문 글꼴로(한글이 고정폭에서는 자간이 벌어져 어수선하다). 숫자 칸과 암호 입력만 고정폭을 쓴다 */
+  .escape.stage :is(.mono,.dlg-name,.coach p b,.cleared-lesson b,.cleared-clue b,.quiz-result b,.mission-goal b,.choices-q,.msg .who,.testimony .latest b,.wave-why b,.dial-ends,.eyebrow){font-family:var(--f-body);letter-spacing:0;font-variant-numeric:tabular-nums}
+  /* 내가 한 일의 이름표: 밝은 바탕에 어두운 글(흰 바탕에 흰 글이라 보이지 않던 것) */
+  .escape.stage .dlg-name.me{background:#e6e9ec;color:#18202b}
   /* 하드 모드의 핏물은 장면 위, 판 뒤로 흐른다(글을 가리지 않는다). 방을 풀었을 때 쏟아지는 핏물만 화면 전체를 덮는다 */
   .escape.stage .room-dread:not(.lv-4){z-index:1}
+}
+/* 정문(마지막 탈출): 서가의 방과 같은 배치를 쓴다. 지도 안에 끼어 있던 머리글은 감춘다 */
+@media (orientation:landscape) and (min-width:1000px) and (min-height:560px), (orientation:landscape) and (min-width:600px) and (min-height:230px) and (max-height:559.98px){
+  .escape.stage .final{display:contents}
+  .escape.stage .final-head{display:none}
+}
+/* 넓은 화면(1340px 이상)의 환각·온도·문지기의 방: 왼쪽 위의 판(다음 수, 참고 자료, 기록)과 왼쪽 아래의 판(살펴본 결과)을 판 하나로 잇는다.
+   위에서부터 다음 수, 방금 살펴본 결과, 참고 자료, 기록. 자리가 모자라면 칸마다 그 안에서 넘긴다. 깜빡임 단추는 왼쪽 아래 구석에 따로 둔다 */
+@media (orientation:landscape) and (min-width:1340px) and (min-height:560px){
+  .escape.stage.dock.play .proto-body{display:flex;flex-direction:column;align-items:flex-start;padding:calc(var(--bar) + var(--gap)) var(--gap) var(--gap)}
+  .escape.stage.dock.play .room-scene,.escape.stage.dock.play .side{display:contents}
+  .escape.stage.dock.play .side > div,.escape.stage.dock.play .scene-look{position:relative;z-index:2;flex:0 1 auto;min-height:0;width:var(--sidew);margin:0;overflow-y:auto;overscroll-behavior:contain;
+    background:var(--glass);border:solid var(--glass-line);border-width:0 1px;border-radius:0;box-shadow:none;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+  .escape.stage.dock.play .side > div.side-coach{order:0;flex:none;border-top-width:1px;border-radius:10px 10px 0 0}
+  /* 살펴본 결과는 짧게(길면 그 칸 안에서 넘긴다). 자리가 모자라면 맨 아래 칸부터 줄어든다 */
+  .escape.stage.dock.play .scene-look{order:1;flex:none;max-height:min(24%,180px);border-top:1px solid var(--rule)}
+  .escape.stage.dock.play .side > div:not(.side-coach){order:2;min-height:64px;border-top:1px solid var(--rule)}
+  .escape.stage.dock.play .side > div:last-child{flex-shrink:50;border-bottom-width:1px;border-radius:0 0 10px 10px}
+  .escape.stage.dock.play .scene-bar{order:9;margin-top:auto;align-self:flex-start}
 }
 /* 큰 화면(1600px 이상, 교실 프로젝터): 그림만 커지고 글자는 그대로라 멀리서 읽기 어렵다. 글자와 판을 함께 키운다 */
 @media (orientation:landscape) and (min-width:1600px) and (min-height:800px){

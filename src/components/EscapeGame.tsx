@@ -95,12 +95,12 @@ function Lobby({
   progress,
   onEnter,
   onReset,
-  onFinal,
+  onGate,
 }: {
   progress: Progress
   onEnter: (id: number) => void
   onReset: () => void
-  onFinal: (correct: boolean) => void
+  onGate: () => void
 }) {
   const [copied, setCopied] = useState<'idle' | 'done' | 'manual'>('idle')
   // 방 이름을 누르면 그 방의 설명이 펼쳐진다. 한 번에 한 방만 펼친다
@@ -183,7 +183,18 @@ function Lobby({
         </div>
       </div>
 
-      {allCleared && !progress.escaped && <FinalGate tries={progress.finalTries} onTry={onFinal} />}
+      {/* 정문은 다른 방처럼 따로 들어가는 화면이다. 지도에는 들어가는 문만 둔다 */}
+      {allCleared && !progress.escaped && (
+        <div className="gate-card">
+          <div>
+            <h3>수장고 정문</h3>
+            <p>본관 방 세 개를 모두 통과했어요. 마지막으로 정문 암호 세 자리를 맞히면 탈출이에요. 방마다 적어 둔 단서를 전부 써먹을 차례예요.</p>
+          </div>
+          <button className="btn" type="button" onClick={onGate}>
+            정문으로 가기
+          </button>
+        </div>
+      )}
 
       {progress.escaped && <EndingVideo />}
       {progress.escaped && (
@@ -352,6 +363,8 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   // 전체 화면 방식(시제품): 브라우저의 전체 화면을 켜고 끈다. 지원하지 않는 브라우저에서는 단추를 내지 않는다
   const [isFull, setIsFull] = useState(false)
   const [sideOpen, setSideOpen] = useState(false)
+  // 정문(마지막 탈출)도 방처럼 따로 들어가는 화면이다
+  const [gateOpen, setGateOpen] = useState(false)
   useEffect(() => {
     const on = () => setIsFull(document.fullscreenElement !== null)
     document.addEventListener('fullscreenchange', on)
@@ -370,18 +383,19 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [roomId])
+  }, [roomId, gateOpen])
 
   // 지도로 돌아오거나 전체 화면 방식이 아닌 방으로 넘어가면 전체 화면도 함께 끈다. 끄는 단추가 그 방 안에만 있기 때문이다
   useEffect(() => {
-    if ((roomId === null || !(roomId in STAGE_BG)) && document.fullscreenElement) void document.exitFullscreen()
-  }, [roomId])
+    if (((roomId === null && !gateOpen) || (roomId !== null && !(roomId in STAGE_BG))) && document.fullscreenElement) void document.exitFullscreen()
+  }, [roomId, gateOpen])
 
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
   function enter(id: number | null) {
     setSideOpen(false)
+    setGateOpen(false)
     // 이미 통과한 방에 다시 들어가면 새 판으로 시작한다 (별 3개 재도전)
     if (id === 1 && progress.cleared.includes(1)) {
       try {
@@ -406,6 +420,49 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   if (!room) {
     const allCleared = GATE_IDS.every((id) => progress.cleared.includes(id))
+    // 정문: 다른 방과 같은 전체 화면 방식. 로비 그림은 왼쪽 위에 잘리지 않게 두고, 대화와 키패드는 오른쪽, 단서 수첩은 그림 아래
+    if (gateOpen && allCleared && !progress.escaped && !showIntro) {
+      return (
+        <div
+          className="escape stage play split rg"
+          style={{ '--stage-bg': 'url(/art/bg/gate.webp)', ...(box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px` } : {}) } as CSSProperties}
+          ref={topRef}
+        >
+          <FlowBar stage="final" />
+          <div className="room-head">
+            <button className="btn ghost small" type="button" onClick={() => enter(null)}>
+              ← 수장고 지도
+            </button>
+            <h3>
+              <span className="mono">정문</span> 수장고 정문
+            </h3>
+            {typeof document !== 'undefined' && document.fullscreenEnabled && (
+              <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
+                {isFull ? '전체 화면 끄기' : '전체 화면'}
+              </button>
+            )}
+          </div>
+          <p className="rotate-hint">화면을 가로로 돌리면 방이 화면 가득 보여요.</p>
+          <FinalGate
+            tries={progress.finalTries}
+            onTry={(correct) => {
+              tryFinal(correct)
+              if (correct) {
+                const done = GATE_IDS.filter((id) => progress.stats[id])
+                track({
+                  kind: 'escape',
+                  room: 0,
+                  tries: done.reduce((n, id) => n + progress.stats[id].tries, 0) + progress.finalTries + 1,
+                  hints: done.reduce((n, id) => n + progress.stats[id].hints, 0),
+                })
+                setGateOpen(false)
+                toTop()
+              }
+            }}
+          />
+        </div>
+      )
+    }
     return (
       <div className="escape" ref={topRef}>
         <FlowBar stage={progress.escaped ? 'result' : allCleared ? 'final' : 'map'} />
@@ -416,18 +473,9 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
             <Lobby
               progress={progress}
               onEnter={enter}
-              onFinal={(correct) => {
-                tryFinal(correct)
-                if (correct) {
-                  const done = GATE_IDS.filter((id) => progress.stats[id])
-                  track({
-                    kind: 'escape',
-                    room: 0,
-                    tries: done.reduce((n, id) => n + progress.stats[id].tries, 0) + progress.finalTries + 1,
-                    hints: done.reduce((n, id) => n + progress.stats[id].hints, 0),
-                  })
-                  toTop()
-                }
+              onGate={() => {
+                setGateOpen(true)
+                toTop()
               }}
               onReset={() => {
                 resetAll()
