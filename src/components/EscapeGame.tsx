@@ -72,9 +72,18 @@ function FlowBar({ stage }: { stage: Stage }) {
   )
 }
 
-// 전체 화면 방식을 먼저 적용해 보는 방과 그 방의 배경 그림. 지시의 방 하나로 확인한 뒤 넓힌다.
-// 배경 그림은 입장 전 퀴즈와 통과 화면에 깐다(방 안에서는 방 장면이 화면을 채운다)
-const STAGE_BG: Record<number, string> = { 1: '/art/bg/guard.webp' }
+// 전체 화면 방식을 쓰는 방과 그 방의 배경 그림.
+// 배경 그림은 입장 전 퀴즈와 통과 화면에 깔고, 방 안에서도 장면 뒤에 깔린다
+const STAGE_BG: Record<number, string> = {
+  1: '/art/bg/guard.webp',
+  2: '/art/bg/gallery.webp',
+  3: '/art/bg/archive.webp',
+  4: '/art/bg/lab.webp',
+  5: '/art/bg/booth.webp',
+}
+// 방마다 장면의 생김새가 달라 배치가 갈린다(배치는 CSS).
+// talk: 지시의 방(뒤지는 화면과 심문 화면이 따로), dock: 그림이 화면을 채우고 판이 그 위에 뜨는 방, split: 눌러 볼 곳이 화면 가득이라 그림과 판을 나누는 방
+const STAGE_KIND: Record<number, string> = { 1: 'talk', 2: 'dock', 3: 'split', 4: 'dock', 5: 'dock' }
 
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {
   return room.quiz !== undefined && answers[room.id] === room.quiz.answer
@@ -470,7 +479,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   return (
     <div
-      className={stage ? `escape stage ${phase}${box && box.h < 320 ? ' short' : ''}` : 'escape'}
+      className={stage ? `escape stage ${phase} ${STAGE_KIND[room.id]} r${room.id}${box && box.h < 320 ? ' short' : ''}` : 'escape'}
       style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...(box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px` } : {}) } as CSSProperties) : undefined}
       ref={topRef}
     >
