@@ -176,7 +176,10 @@ export default function Room3Search({
   // 같은 낱말로 다시 찾으면 서버를 부르지 않고 알려 준다. 낱말이 같으면 전달되는 문서도 같기 때문이다
   const [same, setSame] = useState(false)
   const [showSpots, setShowSpots] = useState(false)
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
   const hard = useHardMode() // 하드 모드에서만 방이 변한다
   const [shade, setShade] = useState(false)
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
@@ -403,8 +406,8 @@ export default function Room3Search({
       )}
 
       <div className="proto-body">
-        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
-        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
+        {/* 하드 모드: 처음 들어설 때는 핏물이 없고, 진행할수록 방 화면 위에서 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? dread : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="go" face={face} />
@@ -443,6 +446,8 @@ export default function Room3Search({
               onDoor={() => setPanel('door')}
               onTalk={talk}
             />
+            {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+            <p className="stage-mood">{mood}</p>
             <div className="scene-bar">
               <span>
                 <b>자료실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요</span>
@@ -451,9 +456,11 @@ export default function Room3Search({
                 <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
                   살펴볼 곳 표시
                 </button>
-                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                  깜빡임 끄기
-                </button>
+                {flicker && (
+                  <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                    깜빡임 끄기
+                  </button>
+                )}
               </span>
             </div>
             {shown && !busy && (
@@ -735,7 +742,7 @@ export default function Room3Search({
             <h3>
               검색 기록 <span className="mono muted">{turns.length}회</span>
             </h3>
-            <p>{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 검색어와 답은 이름 없이 DB에 기록됩니다.'}</p>
+            <p className="fine">{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 검색어와 답은 이름 없이 DB에 기록됩니다.'}</p>
             <div className="log">
               <table>
                 <thead>

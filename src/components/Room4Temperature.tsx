@@ -165,6 +165,8 @@ interface LogRow {
 export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats) => void }) {
   const [found, setFound] = useState<string[]>([])
   const [look, setLook] = useState<{ title: string; text: string; card: { label: string; text: string }; fresh: boolean } | null>(null)
+  // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
+  const [lookFolded, setLookFolded] = useState(false)
   const [kind, setKind] = useState<TempKind>('record')
   const [t, setT] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -177,12 +179,17 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
   const [titleOpen, setTitleOpen] = useState(false)
   const [tries, setTries] = useState(0)
   const [hints, setHints] = useState(0)
+  // 왼쪽 판의 참고 자료 칸은 접어 둘 수 있다
+  const [folded, setFolded] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [good, setGood] = useState(false)
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
   const burstTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(burstTimer.current), [])
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
 
   const solved = recordOpen && titleOpen
   const mood = moodOf(t)
@@ -205,6 +212,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
     const fresh = !found.includes(s.id)
     if (fresh) setFound((p) => [...p, s.id])
     setLook({ title: s.label, text: s.note, card: s.card, fresh })
+    setLookFolded(false)
   }
 
   async function ask() {
@@ -292,7 +300,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
 
       <div className="proto-body cards-first">
         {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
-        <RoomDread level={dread} calm={calm} soaked={hard && solved} />
+        <RoomDread level={(Math.max(0, dread - 1)) as Dread} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">
@@ -335,17 +343,27 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                 ))}
               </div>
             </div>
+            {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+            <p className="stage-mood">
+              {MOOD_TEXT[mood]}
+              {dread ? `. ${DREAD_LINE[dread]}` : ''}
+            </p>
             <div className="scene-bar">
               <span>
                 <b>보존실</b> <span className="muted">살펴본 곳 {found.length} / {SPOTS.length}</span>
               </span>
-              <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                깜빡임 끄기
-              </button>
+              {flicker && (
+                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                  깜빡임 끄기
+                </button>
+              )}
             </div>
-            <div className="scene-look" role="status">
+            <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
                 <>
+                  <button type="button" className="fold" aria-expanded={!lookFolded} onClick={() => setLookFolded((v) => !v)}>
+                    {lookFolded ? '펼치기' : '접기'}
+                  </button>
                   <p>
                     <b>{look.title}</b> {look.text}
                   </p>
@@ -465,9 +483,12 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
           <div className="side-coach">
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
-          <div>
+          <div className={folded ? 'folded' : undefined}>
             <h3>
               실험 기록 <span className="mono muted">{log.length}회</span>
+              <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded((v) => !v)}>
+                {folded ? '펼치기' : '접기'}
+              </button>
             </h3>
             <p>다이얼을 바꿔 가며 물은 결과입니다. 서로 다른 답이 몇 개였는지 비교해 보세요.</p>
             {log.length > 0 && (

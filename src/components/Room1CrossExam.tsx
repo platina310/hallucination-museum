@@ -122,8 +122,15 @@ export default function Room1CrossExam({
   const [drawerOpen, setDrawerOpen] = useState(saved.drawerOpen)
   // 방을 뒤지는 화면과 도 씨와 말하는 화면을 오간다. 서류를 하나도 못 찾았으면 방부터 뒤진다.
   const [view, setView] = useState<'search' | 'talk'>(saved.found.length > 0 && saved.exposed.length > 0 ? 'talk' : 'search')
+  // 전체 화면 방식에서 화면이 작을 때(가로로 눕힌 폰 등)는 증거 제출 칸과 진술서를 접어 두고 맨 위 줄의 단추로 펼친다.
+  // 넓은 화면에서는 둘 다 늘 보이므로 이 값은 쓰이지 않는다(보이고 숨는 것은 CSS가 정한다)
+  const [drawer, setDrawer] = useState<'side' | 'tes' | null>(null)
+  useEffect(() => setDrawer(null), [view])
   const hard = useHardMode() // 하드 모드에서만 도 씨가 변한다
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) // 깜빡임과 그림자 끄기
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) // 깜빡임과 그림자 끄기
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
   // press: 지금 보는 진술을 직접 써서 캐묻는 중. ask: 진술과 상관없이 따로 묻는 중
   const [talkStep, setTalkStep] = useState<'root' | 'file' | 'ask' | 'press'>('root')
   const [cur, setCur] = useState(0) // 지금 보고 있는 진술
@@ -514,9 +521,26 @@ export default function Room1CrossExam({
         </div>
       )}
 
-      <div className="proto-body">
-        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
-        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
+      {/* 전체 화면 방식의 작은 화면에서만 보이는 펼침 단추. 맨 위 줄에 놓인다 */}
+      <div className="stage-tabs" role="group" aria-label="접어 둔 칸 펼치기">
+        <button
+          type="button"
+          className={hasClue && !solved ? 'toggle tab-side ready' : 'toggle tab-side'}
+          aria-pressed={drawer === 'side'}
+          onClick={() => setDrawer((d) => (d === 'side' ? null : 'side'))}
+        >
+          증거 제출
+        </button>
+        {view === 'talk' && (
+          <button type="button" className="toggle tab-tes" aria-pressed={drawer === 'tes'} onClick={() => setDrawer((d) => (d === 'tes' ? null : 'tes'))}>
+            진술서
+          </button>
+        )}
+      </div>
+
+      <div className={drawer ? `proto-body drawer-${drawer}` : 'proto-body'}>
+        {/* 하드 모드: 처음 들어설 때는 핏물이 없고, 진행할수록 방 화면 위에서 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? dread : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="do" face={moodKey} dread={dread} />
@@ -537,6 +561,7 @@ export default function Room1CrossExam({
               dread={dread}
               calm={calm}
               onCalm={setCalm}
+              flicker={flicker}
               onFind={(id) => setFound((prev) => (prev.includes(id) ? prev : [...prev, id]))}
               onDrawerOpen={() => setDrawerOpen(true)}
               onTalk={() => {
@@ -571,6 +596,8 @@ export default function Room1CrossExam({
                   <div className="talk-desk" aria-hidden="true" />
                   <p className="talk-mood">{mood}</p>
                 </div>
+                {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+                <p className="stage-mood">{mood}</p>
                 <div className="testimony">
                   <p className="shelf-label">
                     진술서{' '}
@@ -645,7 +672,7 @@ export default function Room1CrossExam({
                         ))}
                       </div>
                       <button type="button" className="aside" onClick={() => setTalkStep('root')}>
-                        (서류를 도로 넣는다)
+                        ← 서류를 도로 넣기
                       </button>
                     </>
                   ) : talkStep === 'press' ? (
@@ -669,14 +696,14 @@ export default function Room1CrossExam({
                       </div>
                       {askForm}
                       <button type="button" className="aside" onClick={() => setTalkStep('root')}>
-                        (진술로 돌아간다)
+                        ← 진술로 돌아가기
                       </button>
                     </>
                   ) : talkStep === 'ask' ? (
                     <>
                       <p className="choices-q">{admitted ? '아래 칸에 직접 써서 물어보세요. 대놓고 물으면 거절합니다.' : '아래 칸에 직접 써서 물어보세요.'}</p>
                       <button type="button" className="aside" onClick={() => setTalkStep('root')}>
-                        (진술로 돌아간다)
+                        ← 진술로 돌아가기
                       </button>
                     </>
                   ) : (
@@ -724,7 +751,7 @@ export default function Room1CrossExam({
                           {admitted ? '암호 얘기 좀 합시다.' : '따로 물어볼 게 있습니다.'}
                         </button>
                         <button type="button" className="aside" disabled={busy} onClick={() => setView('search')}>
-                          (방을 더 뒤진다)
+                          ← 방으로 돌아가 더 뒤지기
                         </button>
                       </div>
                     </>
@@ -847,7 +874,7 @@ export default function Room1CrossExam({
             <h3>
               질문 기록 <span className="mono muted">행동 {actions}회</span>
             </h3>
-            <p>{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 질문과 판정 결과는 이름 없이 DB에 기록됩니다.'} 새로고침해도 이어집니다.</p>
+            <p className="fine">{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 질문과 판정 결과는 이름 없이 DB에 기록됩니다.'} 새로고침해도 이어집니다.</p>
             <div className="log">
               <table>
                 <thead>

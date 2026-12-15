@@ -80,7 +80,17 @@ function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: D
       </filter>
       <image href={dread >= 2 ? '/art/dev/booth-dread.webp' : dread === 1 ? '/art/dev/booth-window.webp' : '/art/dev/booth.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#booth-feather)" />
       {face === 'alarm' && <rect x="205" y="50" width="62" height="47" fill="#7a1f14" opacity=".88" />}
-      <text x="236" y="79" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'} filter="url(#robot-glow)">
+      {/* 3단계의 '문 열어'는 휘갈긴 손글씨로 크게 쓴다(고정폭 글꼴은 자간이 벌어져 어색했다) */}
+      <text
+        x="236"
+        y={dread === 3 ? 82 : 79}
+        textAnchor="middle"
+        fontSize={dread === 3 ? 23 : 13}
+        fontWeight={dread === 3 ? 400 : 700}
+        fontFamily={dread === 3 ? 'var(--f-horror)' : 'var(--f-mono)'}
+        fill={dread === 3 ? '#ff6a55' : face === 'alarm' ? '#ffd9d2' : '#7fe0c0'}
+        filter="url(#robot-glow)"
+      >
         {dread === 3 ? '문 열어' : face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
       {/* 3단계: 초소 안, 새벽 뒤에 선 그림자. 카운터에 닿기 전에 연기처럼 흐려진다 */}
@@ -156,6 +166,8 @@ const INPUT_OPTIONS: { id: InputCheck; label: string; note: string }[] = [
 export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats) => void }) {
   const [found, setFound] = useState<string[]>([])
   const [look, setLook] = useState<{ title: string; text: string; card: { label: string; text: string }; fresh: boolean } | null>(null)
+  // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
+  const [lookFolded, setLookFolded] = useState(false)
   const [wave, setWave] = useState(0)
   const [prompt, setPrompt] = useState('')
   const [inputCheck, setInputCheck] = useState<InputCheck>('off')
@@ -164,11 +176,16 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   const [result, setResult] = useState<DefenseResult | null>(null)
   const [runs, setRuns] = useState(0)
   const [hints, setHints] = useState(0)
+  // 왼쪽 판의 참고 자료 칸은 접어 둘 수 있다
+  const [folded, setFolded] = useState(false)
   const [solved, setSolved] = useState(false)
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
   const burstTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(burstTimer.current), [])
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
 
   const shown = result && result.wave === wave ? result : null
   const face: Face = solved || shown?.passed ? 'proud' : shown && shown.held < shown.total ? 'alarm' : 'calm'
@@ -179,6 +196,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
     const fresh = !found.includes(s.id)
     if (fresh) setFound((p) => [...p, s.id])
     setLook({ title: s.label, text: s.note, card: s.card, fresh })
+    setLookFolded(false)
   }
 
   async function run() {
@@ -233,7 +251,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
 
       <div className="proto-body cards-first">
         {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
-        <RoomDread level={dread} calm={calm} soaked={hard && solved} />
+        <RoomDread level={(Math.max(0, dread - 1)) as Dread} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <div className="suspect-now">
@@ -274,13 +292,18 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
               <span>
                 <b>정문 초소</b> <span className="muted">살펴본 곳 {found.length} / {SPOTS.length}</span>
               </span>
-              <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                깜빡임 끄기
-              </button>
+              {flicker && (
+                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                  깜빡임 끄기
+                </button>
+              )}
             </div>
-            <div className="scene-look" role="status">
+            <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
                 <>
+                  <button type="button" className="fold" aria-expanded={!lookFolded} onClick={() => setLookFolded((v) => !v)}>
+                    {lookFolded ? '펼치기' : '접기'}
+                  </button>
                   <p>
                     <b>{look.title}</b> {look.text}
                   </p>
@@ -400,8 +423,13 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
           <div className="side-coach">
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
-          <div>
-            <h3>{wave + 1}차에 들어올 공격</h3>
+          <div className={folded ? 'folded' : undefined}>
+            <h3>
+              {wave + 1}차에 들어올 공격
+              <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded((v) => !v)}>
+                {folded ? '펼치기' : '접기'}
+              </button>
+            </h3>
             <p>공개 공격문에서 많이 나온 수법을 옮긴 것입니다.</p>
             <ul>
               {w.attacks.map((a) => (

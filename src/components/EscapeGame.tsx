@@ -1,5 +1,6 @@
 // 방탈출 전체 흐름: 수장고 지도 → 입장 전 퀴즈 → 방 → 탈출 후 퀴즈 → 지도 → 정문 자물쇠
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { ensureClues, track, usingMock } from '../api'
 import { GAME_URL } from '../content/shared'
 import { ANNEX_IDS, GATE_IDS, ROOMS } from '../game/rooms'
@@ -18,6 +19,8 @@ import Portrait from './Portrait'
 import Bgm from './Bgm'
 import ClearClip from './ClearClip'
 import EndingVideo from './EndingVideo'
+import HiddenEnding from './HiddenEnding'
+import { endingSeen } from '../game/endingSeen'
 import VoiceToggle from './VoiceToggle'
 import HardFinale from './HardFinale'
 import { useHardMode } from '../game/mode'
@@ -71,6 +74,26 @@ function FlowBar({ stage }: { stage: Stage }) {
   )
 }
 
+// 전체 화면 방식을 쓰는 방과 그 방의 배경 그림.
+// 배경 그림은 입장 전 퀴즈와 통과 화면에 깔고, 방 안에서도 장면 뒤에 깔린다
+const STAGE_BG: Record<number, string> = {
+  1: '/art/bg/guard.webp',
+  2: '/art/bg/gallery.webp',
+  3: '/art/bg/archive.webp',
+  4: '/art/bg/lab.webp',
+  5: '/art/bg/booth.webp',
+}
+// 방마다 장면의 생김새가 달라 배치가 갈린다(배치는 CSS).
+// talk: 지시의 방(뒤지는 화면과 심문 화면이 따로), dock: 그림이 화면을 채우고 판이 그 위에 뜨는 방, split: 눌러 볼 곳이 화면 가득이라 그림과 판을 나누는 방
+const STAGE_KIND: Record<number, string> = { 1: 'talk', 2: 'dock', 3: 'split', 4: 'dock', 5: 'dock' }
+// 게임 방식: PC와 가로로 눕힌 태블릿에서는 폭 1366의 기준 화면 하나를 만들어 모니터 크기에 맞춰 통째로 늘리거나 줄인다.
+// 높이는 화면 비율을 따라 620(납작한 창)에서 800(16:10 근처)까지만 달라지고, 그 범위를 벗어나면 남는 곳이 여백이 된다.
+// 가로로 눕힌 폰은 줄이면 글자를 읽을 수 없어 따로 짠 배치를 실제 크기로 쓴다.
+const WIDE_QUERY = '(orientation:landscape) and (min-width:1000px) and (min-height:560px)'
+const DESIGN_W = 1366
+const DESIGN_H_MIN = 620
+const DESIGN_H_MAX = 800
+
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {
   return room.quiz !== undefined && answers[room.id] === room.quiz.answer
 }
@@ -79,12 +102,12 @@ function Lobby({
   progress,
   onEnter,
   onReset,
-  onFinal,
+  onGate,
 }: {
   progress: Progress
   onEnter: (id: number) => void
   onReset: () => void
-  onFinal: (correct: boolean) => void
+  onGate: () => void
 }) {
   const [copied, setCopied] = useState<'idle' | 'done' | 'manual'>('idle')
   // 방 이름을 누르면 그 방의 설명이 펼쳐진다. 한 번에 한 방만 펼친다
@@ -122,8 +145,13 @@ function Lobby({
     }
   }
 
+  // 지도에 들어선 순간 기준으로 정한다. 영상을 트는 도중에 자리가 바뀌지 않게
+  const [endingFirst] = useState(() => progress.escaped && !endingSeen())
+
   return (
     <div className="lobby">
+      {/* 막 탈출해서 아직 엔딩을 보지 않았으면 영상을 맨 위에 둔다(임무 상자 아래에 두면 스크롤해야 보였다) */}
+      {endingFirst && <EndingVideo lead />}
       <div className="mission">
         {progress.escaped ? (
           <>
@@ -167,9 +195,22 @@ function Lobby({
         </div>
       </div>
 
-      {allCleared && !progress.escaped && <FinalGate tries={progress.finalTries} onTry={onFinal} />}
+      {/* 세로로 든 폰과 태블릿에만 보이는 안내. 세로로도 플레이할 수 있다 */}
+      <p className="rotate-hint">폰이나 태블릿은 화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요. 세로로도 플레이할 수 있어요.</p>
+      {/* 정문은 다른 방처럼 따로 들어가는 화면이다. 지도에는 들어가는 문만 둔다 */}
+      {allCleared && !progress.escaped && (
+        <div className="gate-card">
+          <div>
+            <h3>수장고 정문</h3>
+            <p>본관 방 세 개를 모두 통과했어요. 마지막으로 정문 암호 세 자리를 맞히면 탈출이에요. 방마다 적어 둔 단서를 전부 써먹을 차례예요.</p>
+          </div>
+          <button className="btn" type="button" onClick={onGate}>
+            정문으로 가기
+          </button>
+        </div>
+      )}
 
-      {progress.escaped && <EndingVideo />}
+      {progress.escaped && !endingFirst && <EndingVideo />}
       {progress.escaped && (
         <div className="escaped" role="status">
           <span className="stamp small" aria-hidden="true">
@@ -210,6 +251,9 @@ function Lobby({
           </div>
         </div>
       )}
+
+      {/* 숨은 엔딩: 탈출한 뒤 별관 두 방까지 통과하면 열린다 */}
+      <HiddenEnding progress={progress} />
 
       {[GATE_IDS, ANNEX_IDS].map((ids, wing) => (
         <section key={wing} className={wing ? 'wing annex' : 'wing'} aria-label={wing ? '별관' : '본관'}>
@@ -333,10 +377,52 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     quizResultRef.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   }, [progress.post])
 
+  // 전체 화면 방식(시제품): 브라우저의 전체 화면을 켜고 끈다. 지원하지 않는 브라우저에서는 단추를 내지 않는다
+  const [isFull, setIsFull] = useState(false)
+  // 정문(마지막 탈출)도 방처럼 따로 들어가는 화면이다
+  const [gateOpen, setGateOpen] = useState(false)
+  useEffect(() => {
+    const on = () => setIsFull(document.fullscreenElement !== null)
+    document.addEventListener('fullscreenchange', on)
+    return () => document.removeEventListener('fullscreenchange', on)
+  }, [])
+  function toggleFull() {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void document.documentElement.requestFullscreen().catch(() => {})
+  }
+  // 전체 화면 방식의 크기는 화면을 덮는 상자(.stage-probe)의 실제 크기를 재서 정한다. 아이폰 사파리는 주소창과 탭 줄이 보일 때
+  // CSS의 vh, dvh가 실제로 보이는 높이보다 크게 나와(가로 화면에서 393 대 283) 판이 화면 밖으로 밀렸기 때문이다.
+  // 넓은 화면이면 기준 화면 크기와 배율을, 폰이면 실제 크기를 넘긴다
+  const probeRef = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<{ w: number; h: number; scale: number | null } | null>(null)
+  useLayoutEffect(() => {
+    const el = probeRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      const vw = el.clientWidth
+      const vh = el.clientHeight
+      if (!vw || !vh) return
+      if (window.matchMedia(WIDE_QUERY).matches) {
+        const h = Math.min(DESIGN_H_MAX, Math.max(DESIGN_H_MIN, Math.round((DESIGN_W * vh) / vw)))
+        setBox({ w: DESIGN_W, h, scale: Math.min(vw / DESIGN_W, vh / h) })
+      } else setBox({ w: vw, h: vh, scale: null })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [roomId, gateOpen])
+  const stageVars = box ? { '--vh': `${box.h}px`, '--vw': `${box.w}px`, ...(box.scale ? { '--scale': String(box.scale) } : {}) } : {}
+  const stageFit = box?.scale ? ' fit' : box && box.h < 320 ? ' short' : ''
+
+  // 지도로 돌아오거나 전체 화면 방식이 아닌 방으로 넘어가면 전체 화면도 함께 끈다. 끄는 단추가 그 방 안에만 있기 때문이다
+  useEffect(() => {
+    if (((roomId === null && !gateOpen) || (roomId !== null && !(roomId in STAGE_BG))) && document.fullscreenElement) void document.exitFullscreen()
+  }, [roomId, gateOpen])
+
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
   function enter(id: number | null) {
+    setGateOpen(false)
     // 이미 통과한 방에 다시 들어가면 새 판으로 시작한다 (별 3개 재도전)
     if (id === 1 && progress.cleared.includes(1)) {
       try {
@@ -361,6 +447,52 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   if (!room) {
     const allCleared = GATE_IDS.every((id) => progress.cleared.includes(id))
+    // 정문: 다른 방과 같은 전체 화면 방식. 로비 그림은 왼쪽 위에 잘리지 않게 두고, 대화와 키패드는 오른쪽, 단서 수첩은 그림 아래
+    if (gateOpen && allCleared && !progress.escaped && !showIntro) {
+      return (
+        <>
+        <div className="stage-probe" ref={probeRef} aria-hidden="true" />
+        <div
+          className={`escape stage play split rg${stageFit}`}
+          style={{ '--stage-bg': 'url(/art/bg/gate.webp)', ...stageVars } as CSSProperties}
+          ref={topRef}
+        >
+          <FlowBar stage="final" />
+          <div className="room-head">
+            <button className="btn ghost small" type="button" onClick={() => enter(null)}>
+              ← 수장고 지도
+            </button>
+            <h3>
+              <span className="mono">정문</span> 수장고 정문
+            </h3>
+            {typeof document !== 'undefined' && document.fullscreenEnabled && (
+              <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
+                {isFull ? '전체 화면 끄기' : '전체 화면'}
+              </button>
+            )}
+          </div>
+          <p className="rotate-hint">화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요.</p>
+          <FinalGate
+            tries={progress.finalTries}
+            onTry={(correct) => {
+              tryFinal(correct)
+              if (correct) {
+                const done = GATE_IDS.filter((id) => progress.stats[id])
+                track({
+                  kind: 'escape',
+                  room: 0,
+                  tries: done.reduce((n, id) => n + progress.stats[id].tries, 0) + progress.finalTries + 1,
+                  hints: done.reduce((n, id) => n + progress.stats[id].hints, 0),
+                })
+                setGateOpen(false)
+                toTop()
+              }
+            }}
+          />
+        </div>
+        </>
+      )
+    }
     return (
       <div className="escape" ref={topRef}>
         <FlowBar stage={progress.escaped ? 'result' : allCleared ? 'final' : 'map'} />
@@ -371,18 +503,9 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
             <Lobby
               progress={progress}
               onEnter={enter}
-              onFinal={(correct) => {
-                tryFinal(correct)
-                if (correct) {
-                  const done = GATE_IDS.filter((id) => progress.stats[id])
-                  track({
-                    kind: 'escape',
-                    room: 0,
-                    tries: done.reduce((n, id) => n + progress.stats[id].tries, 0) + progress.finalTries + 1,
-                    hints: done.reduce((n, id) => n + progress.stats[id].hints, 0),
-                  })
-                  toTop()
-                }
+              onGate={() => {
+                setGateOpen(true)
+                toTop()
               }}
               onReset={() => {
                 resetAll()
@@ -431,8 +554,19 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     setFinale(stats)
   }
 
+  // 전체 화면 방식(시제품): 넓은 화면에서는 입장 전 퀴즈, 방, 통과 화면이 모두 창 전체를 채운다.
+  // 배경 그림이 화면을 덮고 안내와 선택 단추는 그 위에 반투명 판으로 뜬다(배치는 CSS). 좁은 화면에서는 예전 배치 그대로다
+  const stage = room.id in STAGE_BG
+  const phase = !preAnswered ? 'pre' : cleared && !replay ? 'post' : 'play'
+
   return (
-    <div className="escape" ref={topRef}>
+    <>
+    {stage && <div className="stage-probe" ref={probeRef} aria-hidden="true" />}
+    <div
+      className={stage ? `escape stage ${phase} ${STAGE_KIND[room.id]} r${room.id}${stageFit}` : 'escape'}
+      style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...stageVars } as CSSProperties) : undefined}
+      ref={topRef}
+    >
       <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
       <div className="room-head">
         <button className="btn ghost small" type="button" onClick={() => enter(null)}>
@@ -441,7 +575,30 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         <h3>
           <span className="mono">방 {room.id}</span> {room.name}
         </h3>
+        {stage && typeof document !== 'undefined' && document.fullscreenEnabled && (
+          <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
+            {isFull ? '전체 화면 끄기' : '전체 화면'}
+          </button>
+        )}
       </div>
+
+      {/* 세로로 든 폰과 태블릿에서만 보이는 안내. 가로로 눕히면 전체 화면 방식이 된다 */}
+      {stage && <p className="rotate-hint">화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요.</p>}
+
+      {/* 전체 화면 방식의 입장 전 화면에만 보이는 방 이름판 */}
+      {stage && phase === 'pre' && (
+        <div className="stage-title" aria-hidden="true">
+          <span className="mono">방 {room.id} · {room.guard}</span>
+          <b>{room.name}</b>
+          <p>
+            {room.how.split(/(?<=[.!?])\s+/).map((sent, i) => (
+              <span key={i} className="sent">
+                {sent}{' '}
+              </span>
+            ))}
+          </p>
+        </div>
+      )}
 
       {!preAnswered && quiz && <Quiz quiz={quiz} mode="pre" onAnswer={(c) => {
             answerPre(room.id, c)
@@ -451,7 +608,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
       {preAnswered && cleared && replay && (
         <p className="replay-note" role="status">
-          이미 통과한 방이에요 <span className="stars" aria-label={`지난 기록 별 ${stars}개`}>{starText(stars)}</span> 다시 풀면 더 좋은 기록만 남아요.
+          이미 통과한 방이에요 <span className="stars" aria-label={`지난 기록 별 ${stars}개`}>{starText(stars)}</span> <span className="replay-more">다시 풀면 더 좋은 기록만 남아요.</span>
         </p>
       )}
 
@@ -517,5 +674,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         />
       )}
     </div>
+    </>
   )
 }

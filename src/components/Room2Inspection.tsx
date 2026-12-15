@@ -45,10 +45,14 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
   const [feedback, setFeedback] = useState('')
   const [good, setGood] = useState(false)
   const [hints, setHints] = useState(0)
+  // 왼쪽 판의 참고 자료 칸은 접어 둘 수 있다
+  const [folded, setFolded] = useState(false)
   const [busy, setBusy] = useState(false)
   const hard = useHardMode() // 하드 모드에서만 루미와 그림이 변한다
   const [foundCards, setFoundCards] = useState<string[]>(solvedBefore ? ROUNDS[ROUNDS.length - 1].cards.map((c) => c.label) : [])
   const [look, setLook] = useState<{ title: string; text: string; card?: { label: string; text: string }; fresh?: boolean } | null>(null)
+  // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
+  const [lookFolded, setLookFolded] = useState(false)
   const [cur, setCur] = useState(0) // 지금 보고 있는 설명
   // 제출 결과를 장면 위에 도장으로 잠깐 찍는다
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
@@ -59,7 +63,10 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
     clearTimeout(burstTimer.current)
     burstTimer.current = setTimeout(() => setBurst(null), 1800)
   }
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
   const [showSpots, setShowSpots] = useState(false)
   const sceneRef = useRef<HTMLDivElement>(null)
 
@@ -72,8 +79,13 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
   function inspect(i: number) {
     const card = current.cards[i]
     const fresh = !foundCards.includes(card.label)
-    if (fresh) setFoundCards((prev) => [...prev, card.label])
+    if (fresh) {
+      setFoundCards((prev) => [...prev, card.label])
+      // 새로 찾은 카드는 왼쪽 목록에서 바로 펼쳐 보여 준다
+      setOpened((prev) => (prev.includes(card.label) ? prev : [...prev, card.label]))
+    }
     setLook({ title: SPOTS[i].label, text: SPOTS[i].note, card, fresh })
+    setLookFolded(false)
   }
   // 그 자리에 이번 작품의 기록 카드가 있을 때만 물건을 그린다
   function spot(i: number) {
@@ -218,8 +230,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
       />
 
       <div className="proto-body cards-first">
-        {/* 하드 모드: 방 화면 전체에 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
-        <RoomDread level={hard ? (Math.max(1, dread) as Dread) : 0} calm={calm} soaked={hard && solved} />
+        {/* 하드 모드: 처음 들어설 때는 핏물이 없고, 진행할수록 방 화면 위에서 핏물이 흘러내린다. 방을 풀면 굵은 핏줄기가 화면을 덮는다 */}
+        <RoomDread level={hard ? dread : 0} calm={calm} soaked={hard && solved} />
         <div className="room">
           <div className="suspect-bar">
             <Portrait who="lumi" face={face} dread={dread} />
@@ -280,6 +292,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                 )}
               </div>
             </div>
+            {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+            <p className="stage-mood">{mood}</p>
             <div className="scene-bar">
               <span>
                 <b>전시실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요 · 기록 카드 {foundCount} / {current.cards.length}</span>
@@ -288,9 +302,11 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                 <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
                   살펴볼 곳 표시
                 </button>
-                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                  깜빡임 끄기
-                </button>
+                {flicker && (
+                  <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                    깜빡임 끄기
+                  </button>
+                )}
               </span>
             </div>
             {/* 화면이 작으면 그림 속 물건을 누르기 어렵다. 같은 곳을 단추로도 고를 수 있게 한다 */}
@@ -302,9 +318,12 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                 </button>
               ))}
             </div>
-            <div className="scene-look" role="status">
+            <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
                 <>
+                  <button type="button" className="fold" aria-expanded={!lookFolded} onClick={() => setLookFolded((v) => !v)}>
+                    {lookFolded ? '펼치기' : '접기'}
+                  </button>
                   <p>
                     <b>{look.title}</b> {look.text}
                   </p>
@@ -419,8 +438,13 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
           <div className="side-coach">
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
-          <div>
-            <h3>기록 카드 · {current.artwork}</h3>
+          <div className={folded ? 'folded' : undefined}>
+            <h3>
+              기록 카드 · {current.artwork}
+              <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded((v) => !v)}>
+                {folded ? '펼치기' : '접기'}
+              </button>
+            </h3>
             <p>전시실에서 찾은 원본 기록입니다. 눌러서 펼칩니다.{!allFound && ` 아직 못 찾은 카드가 ${current.cards.length - current.cards.filter((c) => foundCards.includes(c.label)).length}장 있습니다.`}</p>
             <div className="cards">
               {current.cards.filter((c) => foundCards.includes(c.label)).map((c) => {
@@ -441,7 +465,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
             <h3>
               검수 기록 <span className="mono muted">제출 {submits}회</span>
             </h3>
-            <p>{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '제출한 검수 결과는 이름 없이 DB에 기록됩니다.'}</p>
+            <p className="fine">{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '제출한 검수 결과는 이름 없이 DB에 기록됩니다.'}</p>
           </div>
         </aside>
       </div>
