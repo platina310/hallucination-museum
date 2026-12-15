@@ -18,6 +18,7 @@ import VoiceLine from './VoiceLine'
 import { GO_GREETING } from '../game/voice'
 import type { Dread, Face } from './Portrait'
 import RoomDread from './RoomDread'
+import { InMenu, ResetButton } from './StageMenu'
 
 const MAX_DOOR = 5
 const MAX_QUERY = 40
@@ -384,7 +385,7 @@ export default function Room3Search({
             문서 {DOC_COUNT}건이 든 서가에서 <mark>비상문 비밀번호 4자리</mark>를 알아내세요.
           </>
         }
-        steps={['자료실을 살펴 검색에 쓸 낱말을 찾습니다', `고 선생이 받은 ${TOP_K}건과 답을 확인하고 검색어를 다듬습니다`, '비밀번호를 비상문에 입력합니다']}
+        steps={['검색에 쓸 낱말 찾기', `고 선생이 받은 ${TOP_K}건을 보고 검색어 다듬기`, '비상문에 비밀번호 입력']}
         step={step}
         why="문서를 찾아 답하는 AI(RAG)는 검색된 문서만큼만 정확합니다."
       />
@@ -418,7 +419,7 @@ export default function Room3Search({
               </div>
             </div>
             <div className="sound">
-              <span className="pill plan">검색 {turns.length}회</span>
+              <span className="pill plan dup">검색 {turns.length}회</span>
               <span className={doorTries > 0 && !solved ? 'pill need' : 'pill plan'}>
                 문 입력 {doorTries} / {MAX_DOOR}
               </span>
@@ -452,6 +453,7 @@ export default function Room3Search({
               <span>
                 <b>자료실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요</span>
               </span>
+              <InMenu>
               <span className="scene-ctl">
                 <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
                   살펴볼 곳 표시
@@ -462,6 +464,7 @@ export default function Room3Search({
                   </button>
                 )}
               </span>
+              </InMenu>
             </div>
             {shown && !busy && (
               <p className="bookcase-legend shelf-legend" aria-hidden="true">
@@ -722,7 +725,7 @@ export default function Room3Search({
             <h3>
               수첩 <span className="mono muted">낱말 {words.length}개</span>
             </h3>
-            <p>자료실에서 찾은 낱말과 단서입니다.</p>
+            <p className="desc">자료실에서 찾은 낱말과 단서입니다.</p>
             <div className="bag-items gap-top">
               {words.map((w) => (
                 <span className="chip" key={w}>
@@ -771,9 +774,7 @@ export default function Room3Search({
                 </tbody>
               </table>
             </div>
-            <button className="btn ghost small gap-top" type="button" onClick={reset} disabled={busy}>
-              처음부터 다시
-            </button>
+            <ResetButton onClick={reset} disabled={busy} need={doorTries >= MAX_DOOR && !solved} />
           </div>
         </aside>
       </div>

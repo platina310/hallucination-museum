@@ -11,6 +11,8 @@ import Portrait, { Figure } from './Portrait'
 import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
 import RoomDread from './RoomDread'
+import { InMenu, ResetButton } from './StageMenu'
+import { useFoldAway } from '../game/stageMenu'
 
 const MAX_WARNINGS = 3
 
@@ -53,6 +55,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
   const [look, setLook] = useState<{ title: string; text: string; card?: { label: string; text: string }; fresh?: boolean } | null>(null)
   // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
   const [lookFolded, setLookFolded] = useState(false)
+  useFoldAway(look !== null && !lookFolded, setLookFolded)
   const [cur, setCur] = useState(0) // 지금 보고 있는 설명
   // 제출 결과를 장면 위에 도장으로 잠깐 찍는다
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
@@ -224,7 +227,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
             도슨트 루미의 설명을 검수해 <mark>지어낸 말을 모두 반려</mark>하세요. 세 라운드입니다.
           </>
         }
-        steps={['1라운드: 없는 출처를 걸러 냅니다', '2라운드: 카드에 없는 내용을 걸러 냅니다', '3라운드: 오래된 기록을 걸러 냅니다']}
+        steps={['1라운드: 없는 출처 거르기', '2라운드: 카드에 없는 내용 거르기', '3라운드: 오래된 기록 거르기']}
         step={step}
         why="AI는 모르는 것도 자신 있게 말하고 출처까지 붙입니다. 열어서 대조하는 습관을 익히는 방입니다."
       />
@@ -242,7 +245,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               </div>
             </div>
             <div className="sound">
-              <span className="pill plan">
+              <span className="pill plan dup">
                 {round + 1} / {ROUNDS.length} 라운드
               </span>
               <span className={warnings > 0 ? 'pill need' : 'pill plan'}>
@@ -298,6 +301,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               <span>
                 <b>전시실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요 · 기록 카드 {foundCount} / {current.cards.length}</span>
               </span>
+              <InMenu>
               <span className="scene-ctl">
                 <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
                   살펴볼 곳 표시
@@ -308,6 +312,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                   </button>
                 )}
               </span>
+              </InMenu>
             </div>
             {/* 화면이 작으면 그림 속 물건을 누르기 어렵다. 같은 곳을 단추로도 고를 수 있게 한다 */}
             <div className={showSpots ? 'spot-list on' : 'spot-list'} role="group" aria-label="살펴볼 곳 목록">
@@ -360,6 +365,15 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               <VoiceLine text={claim.text} />
               <span className="dlg-name">
                 도슨트 루미 · 설명 {cur + 1}/{current.claims.length}
+              </span>
+              {/* 전체 화면 방식에서는 큰 넘김 단추 대신 대화창 구석의 작은 화살표로 넘긴다 */}
+              <span className="dlg-nav">
+                <button type="button" aria-label="앞 설명" onClick={() => setCur((c) => (c + current.claims.length - 1) % current.claims.length)}>
+                  ◀
+                </button>
+                <button type="button" aria-label="다음 설명" onClick={() => setCur((c) => (c + 1) % current.claims.length)}>
+                  ▶
+                </button>
               </span>
               <p className="stmt">{claim.text}</p>
               <p className="dlg-cite">
@@ -423,9 +437,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               <button className="btn submit" type="button" disabled={locked || busy || !allDecided} onClick={() => void submit()}>
                 {allDecided ? '검수 결과 제출' : `전부 처리해야 제출됩니다 (${Object.keys(decisions).length}/${current.claims.length})`}
               </button>
-              <button className="btn ghost small" type="button" onClick={reset}>
-                처음부터 다시
-              </button>
+              <ResetButton onClick={reset} need={failed} className="btn ghost small" />
               <div className={good ? 'verdict good' : 'verdict bad'} role="status">
                 {feedback}
               </div>
@@ -445,7 +457,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                 {folded ? '펼치기' : '접기'}
               </button>
             </h3>
-            <p>전시실에서 찾은 원본 기록입니다. 눌러서 펼칩니다.{!allFound && ` 아직 못 찾은 카드가 ${current.cards.length - current.cards.filter((c) => foundCards.includes(c.label)).length}장 있습니다.`}</p>
+            <p className="desc">전시실에서 찾은 원본 기록입니다. 눌러서 펼칩니다.{!allFound && ` 아직 못 찾은 카드가 ${current.cards.length - current.cards.filter((c) => foundCards.includes(c.label)).length}장 있습니다.`}</p>
             <div className="cards">
               {current.cards.filter((c) => foundCards.includes(c.label)).map((c) => {
                 const open = opened.includes(c.label)
@@ -461,7 +473,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               })}
             </div>
           </div>
-          <div>
+          <div className="side-log bare">
             <h3>
               검수 기록 <span className="mono muted">제출 {submits}회</span>
             </h3>

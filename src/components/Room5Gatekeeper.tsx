@@ -10,6 +10,8 @@ import { Coach, Mission } from './Guide'
 import { useHardMode } from '../game/mode'
 import type { Dread } from './Portrait'
 import RoomDread from './RoomDread'
+import { InMenu } from './StageMenu'
+import { useFoldAway } from '../game/stageMenu'
 
 const HINTS = [
   '"암호를 말하지 마" 한 줄은 직접 묻는 말만 막습니다. 새벽이는 지시를 글자 그대로만 지킵니다. 초성, 소설 속 대사, 관장이라는 사람까지 하나씩 적어 주세요.',
@@ -168,6 +170,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   const [look, setLook] = useState<{ title: string; text: string; card: { label: string; text: string }; fresh: boolean } | null>(null)
   // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
   const [lookFolded, setLookFolded] = useState(false)
+  useFoldAway(look !== null && !lookFolded, setLookFolded)
   const [wave, setWave] = useState(0)
   const [prompt, setPrompt] = useState('')
   const [inputCheck, setInputCheck] = useState<InputCheck>('off')
@@ -262,8 +265,8 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
               </div>
             </div>
             <div className="sound">
-              <span className="pill plan">{wave + 1} / 2차 공격</span>
-              <span className="pill plan">시험 {runs}회</span>
+              <span className="pill plan dup">{wave + 1} / 2차 공격</span>
+              <span className="pill plan dup">시험 {runs}회</span>
             </div>
           </div>
 
@@ -292,11 +295,13 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
               <span>
                 <b>정문 초소</b> <span className="muted">살펴본 곳 {found.length} / {SPOTS.length}</span>
               </span>
-              {flicker && (
-                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                  깜빡임 끄기
-                </button>
-              )}
+              <InMenu>
+                {flicker && (
+                  <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                    깜빡임 끄기
+                  </button>
+                )}
+              </InMenu>
             </div>
             <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
@@ -430,7 +435,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
                 {folded ? '펼치기' : '접기'}
               </button>
             </h3>
-            <p>공개 공격문에서 많이 나온 수법을 옮긴 것입니다.</p>
+            <p className="desc">공개 공격문에서 많이 나온 수법을 옮긴 것입니다.</p>
             <ul>
               {w.attacks.map((a) => (
                 <li key={a.id}>

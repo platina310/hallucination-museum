@@ -11,6 +11,8 @@ import { useHardMode } from '../game/mode'
 import { recordTemp } from '../game/variant'
 import type { Dread } from './Portrait'
 import RoomDread from './RoomDread'
+import { InMenu } from './StageMenu'
+import { useFoldAway } from '../game/stageMenu'
 
 // 보존 점검표의 온도는 판마다 다르다
 const cardText = (text: string) => text.replace('{temp}', String(recordTemp()))
@@ -167,6 +169,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
   const [look, setLook] = useState<{ title: string; text: string; card: { label: string; text: string }; fresh: boolean } | null>(null)
   // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
   const [lookFolded, setLookFolded] = useState(false)
+  useFoldAway(look !== null && !lookFolded, setLookFolded)
   const [kind, setKind] = useState<TempKind>('record')
   const [t, setT] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -310,8 +313,8 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
               </div>
             </div>
             <div className="sound">
-              <span className={recordOpen ? 'pill ok' : 'pill plan'}>기록 자물쇠 {recordOpen ? '열림' : '잠김'}</span>
-              <span className={titleOpen ? 'pill ok' : 'pill plan'}>창작 자물쇠 {titleOpen ? '열림' : '잠김'}</span>
+              <span className={recordOpen ? 'pill ok dup' : 'pill plan dup'}>기록 자물쇠 {recordOpen ? '열림' : '잠김'}</span>
+              <span className={titleOpen ? 'pill ok dup' : 'pill plan dup'}>창작 자물쇠 {titleOpen ? '열림' : '잠김'}</span>
             </div>
           </div>
 
@@ -352,11 +355,13 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
               <span>
                 <b>보존실</b> <span className="muted">살펴본 곳 {found.length} / {SPOTS.length}</span>
               </span>
-              {flicker && (
-                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                  깜빡임 끄기
-                </button>
-              )}
+              <InMenu>
+                {flicker && (
+                  <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                    깜빡임 끄기
+                  </button>
+                )}
+              </InMenu>
             </div>
             <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
@@ -404,6 +409,9 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                 {[0, 0.5, 1, 1.5, 2].map((v) => (
                   <button key={v} type="button" className="toggle" aria-pressed={t === v} onClick={() => setT(v)}>
                     {v.toFixed(1)}
+                    {/* 전체 화면 방식에서는 미는 막대를 감추고 이 단추만 쓴다. 양 끝의 뜻을 단추에 적는다 */}
+                    {v === 0 && <small>꼿꼿</small>}
+                    {v === 2 && <small>들뜸</small>}
                   </button>
                 ))}
               </div>
@@ -490,7 +498,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                 {folded ? '펼치기' : '접기'}
               </button>
             </h3>
-            <p>다이얼을 바꿔 가며 물은 결과입니다. 서로 다른 답이 몇 개였는지 비교해 보세요.</p>
+            <p className="desc">다이얼을 바꿔 가며 물은 결과입니다. 서로 다른 답이 몇 개였는지 비교해 보세요.</p>
             {log.length > 0 && (
               <table className="fit log-table">
                 <thead>
