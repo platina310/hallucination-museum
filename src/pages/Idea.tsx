@@ -227,6 +227,35 @@ export default function Idea() {
               야간 점검을 나왔다가 미술관 수장고에 갇힌 조사관. 방마다 AI 하나가 문을 지키고, 그 AI의 허점을 찾아야 문이 열림. 허점 하나가 곧 LLM
               개념 하나
             </Head>
+            <h3 className="sub-h" id="since">
+              5주차 공유 때와 지금
+            </h3>
+            <div className="tablewrap">
+              <table className="stack since">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>5주차 공유 때</th>
+                    <th>지금</th>
+                    <th>자세히</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SINCE_W5.map((r) => (
+                    <tr key={r.what}>
+                      <td data-label="항목">{r.what}</td>
+                      <td data-label="5주차">{r.then}</td>
+                      <td data-label="지금">{r.now}</td>
+                      <td data-label="자세히">
+                        <a href={r.to}>{r.toText}</a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="more">5주차에는 서가의 방 하나를 정해진 대본으로 시연. 주차별 경과는 08 구역의 접힌 표</p>
+            <h3 className="sub-h">방 다섯 개와 정문, 숨은 엔딩</h3>
             <div className="shots">
               {ROOMS.map((r) => (
                 <figure className="shot" key={r.id}>
@@ -295,35 +324,6 @@ export default function Idea() {
               <span className="keyline-sep" aria-hidden="true" />
               <b>무대</b> 한빛미술관 수장고 (팀이 지어낸 가상의 장소)
             </div>
-
-            <h3 className="sub-h" id="since">
-              5주차 공유 때와 지금
-            </h3>
-            <div className="tablewrap">
-              <table className="stack since">
-                <thead>
-                  <tr>
-                    <th>항목</th>
-                    <th>5주차 공유 때</th>
-                    <th>지금</th>
-                    <th>자세히</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {SINCE_W5.map((r) => (
-                    <tr key={r.what}>
-                      <td data-label="항목">{r.what}</td>
-                      <td data-label="5주차">{r.then}</td>
-                      <td data-label="지금">{r.now}</td>
-                      <td data-label="자세히">
-                        <a href={r.to}>{r.toText}</a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="more">5주차에는 서가의 방 하나를 정해진 대본으로 시연. 주차별 경과는 08 구역의 접힌 표</p>
           </div>
         </section>
 
@@ -1126,12 +1126,12 @@ export default function Idea() {
               <div className="card">
                 <h3>시연 순서</h3>
                 <ol>
-                  <li>게임: 지시의 방을 실시간으로 탈출</li>
-                  <li>RAG: 서가의 방에서 "비상문 비밀번호", "변경", "변경 개관" 세 건</li>
-                  <li>MCP: Claude가 같은 검색과 실험 결과를 도구로 호출</li>
-                  <li>
-                    <a href="/stats">분석 페이지</a>: 플레이 기록 집계 확인
-                  </li>
+                  <li>01 지시의 방: 대놓고 물으면 거절, 돌려 물으면 새는 장면</li>
+                  <li>03 서가의 방: "비상문 비밀번호", "변경", "변경 개관" 검색 세 건</li>
+                  <li>03 MCP: Claude가 같은 검색을 도구로 호출</li>
+                  <li>05 문지기의 방: 지시문을 써서 공격 네 건 막기</li>
+                  <li>07 온도의 방: 다이얼 0과 1.0에서 같은 질문 세 번</li>
+                  <li>08 숨은 엔딩과 임명장</li>
                 </ol>
               </div>
               <div className="card">
