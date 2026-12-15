@@ -6,8 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Progress } from '../game/progress'
 import { starsOf, starText } from '../game/progress'
 import { ANNEX_IDS, ROOMS } from '../game/rooms'
-
-const SEEN_KEY = 'mukbigwon.hidden.seen'
+import { hiddenSeen, markHiddenSeen } from '../game/endingSeen'
 
 const LINES: { room: number; line: string; alt: string }[] = [
   { room: 1, line: '비밀을 지시문에 적어 두면 저는 못 지켜요. 다음부터는 저한테 맡기지 말고, 아예 다른 데 두세요.', alt: '도 씨가 경비실에서 멋쩍게 고개를 숙이고 있다' },
@@ -18,26 +17,11 @@ const LINES: { room: number; line: string; alt: string }[] = [
 ]
 const LAST = LINES.length // 마지막 장: 임명장
 
-function seen(): boolean {
-  try {
-    return localStorage.getItem(SEEN_KEY) === '1'
-  } catch {
-    return true
-  }
-}
-function markSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, '1')
-  } catch {
-    // 저장이 막힌 브라우저에서는 그냥 넘어간다
-  }
-}
-
 export default function HiddenEnding({ progress }: { progress: Progress }) {
   const annexDone = ANNEX_IDS.filter((id) => progress.cleared.includes(id)).length
   const unlocked = progress.escaped && annexDone === ANNEX_IDS.length
   // 처음 열렸을 때 한 번은 저절로 보여 준다
-  const [open, setOpen] = useState(() => unlocked && !seen())
+  const [open, setOpen] = useState(() => unlocked && !hiddenSeen())
   const [step, setStep] = useState(0)
   const show = useRef<HTMLDivElement>(null)
   // 작은 화면에서는 장면을 넘길 때마다 맨 위(사진)부터 보이게 한다
@@ -47,7 +31,7 @@ export default function HiddenEnding({ progress }: { progress: Progress }) {
 
   useEffect(() => {
     if (!open) return
-    markSeen()
+    markHiddenSeen()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
       else if (e.key === 'ArrowRight') setStep((s) => Math.min(LAST, s + 1))

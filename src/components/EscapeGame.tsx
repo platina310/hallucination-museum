@@ -20,6 +20,7 @@ import Bgm from './Bgm'
 import ClearClip from './ClearClip'
 import EndingVideo from './EndingVideo'
 import HiddenEnding from './HiddenEnding'
+import { endingSeen } from '../game/endingSeen'
 import VoiceToggle from './VoiceToggle'
 import HardFinale from './HardFinale'
 import { useHardMode } from '../game/mode'
@@ -144,8 +145,13 @@ function Lobby({
     }
   }
 
+  // 지도에 들어선 순간 기준으로 정한다. 영상을 트는 도중에 자리가 바뀌지 않게
+  const [endingFirst] = useState(() => progress.escaped && !endingSeen())
+
   return (
     <div className="lobby">
+      {/* 막 탈출해서 아직 엔딩을 보지 않았으면 영상을 맨 위에 둔다(임무 상자 아래에 두면 스크롤해야 보였다) */}
+      {endingFirst && <EndingVideo lead />}
       <div className="mission">
         {progress.escaped ? (
           <>
@@ -204,7 +210,7 @@ function Lobby({
         </div>
       )}
 
-      {progress.escaped && <EndingVideo />}
+      {progress.escaped && !endingFirst && <EndingVideo />}
       {progress.escaped && (
         <div className="escaped" role="status">
           <span className="stamp small" aria-hidden="true">

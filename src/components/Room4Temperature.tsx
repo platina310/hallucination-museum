@@ -165,6 +165,8 @@ interface LogRow {
 export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats) => void }) {
   const [found, setFound] = useState<string[]>([])
   const [look, setLook] = useState<{ title: string; text: string; card: { label: string; text: string }; fresh: boolean } | null>(null)
+  // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
+  const [lookFolded, setLookFolded] = useState(false)
   const [kind, setKind] = useState<TempKind>('record')
   const [t, setT] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -210,6 +212,7 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
     const fresh = !found.includes(s.id)
     if (fresh) setFound((p) => [...p, s.id])
     setLook({ title: s.label, text: s.note, card: s.card, fresh })
+    setLookFolded(false)
   }
 
   async function ask() {
@@ -355,9 +358,12 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                 </button>
               )}
             </div>
-            <div className="scene-look" role="status">
+            <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
                 <>
+                  <button type="button" className="fold" aria-expanded={!lookFolded} onClick={() => setLookFolded((v) => !v)}>
+                    {lookFolded ? '펼치기' : '접기'}
+                  </button>
                   <p>
                     <b>{look.title}</b> {look.text}
                   </p>

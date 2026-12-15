@@ -51,6 +51,8 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
   const hard = useHardMode() // 하드 모드에서만 루미와 그림이 변한다
   const [foundCards, setFoundCards] = useState<string[]>(solvedBefore ? ROUNDS[ROUNDS.length - 1].cards.map((c) => c.label) : [])
   const [look, setLook] = useState<{ title: string; text: string; card?: { label: string; text: string }; fresh?: boolean } | null>(null)
+  // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
+  const [lookFolded, setLookFolded] = useState(false)
   const [cur, setCur] = useState(0) // 지금 보고 있는 설명
   // 제출 결과를 장면 위에 도장으로 잠깐 찍는다
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
@@ -83,6 +85,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
       setOpened((prev) => (prev.includes(card.label) ? prev : [...prev, card.label]))
     }
     setLook({ title: SPOTS[i].label, text: SPOTS[i].note, card, fresh })
+    setLookFolded(false)
   }
   // 그 자리에 이번 작품의 기록 카드가 있을 때만 물건을 그린다
   function spot(i: number) {
@@ -315,9 +318,12 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
                 </button>
               ))}
             </div>
-            <div className="scene-look" role="status">
+            <div className={look && lookFolded ? 'scene-look folded' : 'scene-look'} role="status">
               {look ? (
                 <>
+                  <button type="button" className="fold" aria-expanded={!lookFolded} onClick={() => setLookFolded((v) => !v)}>
+                    {lookFolded ? '펼치기' : '접기'}
+                  </button>
                   <p>
                     <b>{look.title}</b> {look.text}
                   </p>

@@ -1,6 +1,7 @@
 // 탈출 진행 상황. 새로고침해도 이어지도록 브라우저에 저장한다.
 import { useEffect, useState } from 'react'
 import { clearClues } from './clues'
+import { clearEndingSeen } from './endingSeen'
 import { newRun, runSeed } from './variant'
 
 export interface RoomStats {
@@ -89,6 +90,7 @@ export function useProgress() {
       // 새 판: 서랍, 비상문, 보존 온도의 번호가 바뀐다. 지난 판의 단서는 수첩에서 지운다
       newRun()
       clearClues()
+      clearEndingSeen()
       setProgress(EMPTY)
     },
   }

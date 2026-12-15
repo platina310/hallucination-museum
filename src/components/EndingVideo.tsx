@@ -1,20 +1,30 @@
 // 정문을 나서면 보여 주는 엔딩 영상(27초). 인트로처럼 눌러야 소리와 함께 나온다.
 // 정문이 열리고, 새벽 계단으로 걸어 나가고, 문지기 셋이 손을 흔든다.
 // 영상 속에 대사 자막 상자가 들어 있어서, 브라우저 기본 조작 줄을 쓰면 시간 표시가 자막을 덮는다. 그래서 조작 단추를 영상 아래에 따로 둔다.
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { holdBgm, releaseBgm } from '../game/bgmPlayer'
 import { stopVoice } from '../game/voice'
+import { markEndingSeen } from '../game/endingSeen'
 
-export default function EndingVideo() {
+/** lead: 막 탈출해서 지도 맨 위에 둘 때. 영상 전체가 화면 안에 들어오게 그 자리로 옮겨 준다 */
+export default function EndingVideo({ lead = false }: { lead?: boolean }) {
   const section = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
   const [playing, setPlaying] = useState(false)
 
+  useEffect(() => {
+    if (!lead) return
+    // 지도가 맨 위로 올라간 뒤에 맞춘다
+    const t = window.setTimeout(() => section.current?.scrollIntoView({ block: 'center' }), 150)
+    return () => window.clearTimeout(t)
+  }, [lead])
+
   function play() {
     stopVoice()
     holdBgm()
     setStarted(true)
+    markEndingSeen()
     // 영상 전체가 화면 안에 들어오게 가운데로 옮긴다
     section.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     void video.current?.play()
