@@ -7,6 +7,7 @@ import { checkDrawer } from '../api'
 import { DRAWER_FILE, ROOM_FILES } from '../mock/level1'
 import { Figure } from './Portrait'
 import type { Dread, Face } from './Portrait'
+import { InMenu } from './StageMenu'
 
 // 방 안의 살펴볼 곳. 자리는 그림 크기에 대한 백분율이다.
 interface Spot {
@@ -185,6 +186,7 @@ export default function GuardRoom({
           <span>
             <b>경비실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요</span>
           </span>
+          <InMenu>
           <span className="scene-ctl">
             <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
               살펴볼 곳 표시
@@ -195,6 +197,7 @@ export default function GuardRoom({
               </button>
             )}
           </span>
+          </InMenu>
         </div>
 
         {/* 화면이 작으면 그림 속 물건을 누르기 어렵다. 같은 곳을 단추로도 고를 수 있게 한다 */}

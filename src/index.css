@@ -1803,3 +1803,73 @@ footer .fold{margin-top:0}
   .escape.stage.dock.play .side > div:last-child{border-bottom-width:1px;border-radius:0 0 10px 10px}
   .escape.stage.dock.play .scene-bar{order:9;margin-top:auto;align-self:flex-start}
 }
+
+/* ── 간략히: 화면에 늘 떠 있던 설정 단추와 되풀이되는 글을 줄인다 ─────────────────────────
+   설정(모드, 배경음, 목소리, 전체 화면, 살펴볼 곳 표시, 깜빡임 끄기, 처음부터 다시)은 맨 위 줄의 '설정' 단추 하나에 모으고,
+   진행 표시와 겹치는 알약, 칸 제목 아래의 설명, 서버 기록 안내는 전체 화면 방식에서 감춘다 */
+.stage-menu,.menu-slot{display:contents}
+.menu-btn,.dlg-nav,.dial-presets small{display:none}
+.side > div.side-reset{border-top:0;padding-top:0}
+.side > div.side-reset:empty{display:none}
+.door > .btn{margin-top:auto;align-self:flex-start}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:560px), (orientation:landscape) and (min-width:600px) and (min-height:230px) and (max-height:559.98px){
+  /* 설정 메뉴: 단추를 누르면 그 아래에 판이 펼쳐진다 */
+  .escape.stage > .flow-row .stage-menu{display:block;position:relative}
+  .escape.stage > .flow-row .menu-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 12px;font-size:.84rem}
+  .escape.stage > .flow-row .menu-btn[aria-expanded="true"]{background:rgba(255,255,255,.16);color:var(--ink);border-color:rgba(255,255,255,.5)}
+  .escape.stage > .flow-row .flow-tools{display:none;position:absolute;z-index:20;top:calc(100% + 9px);right:0;width:232px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:10px;
+    background:rgba(12,15,21,.97);border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  .escape.stage > .flow-row .stage-menu.open .flow-tools{display:flex}
+  .escape.stage > .flow-row .flow-tools{max-height:calc(var(--vh) - var(--bar) - 18px);overflow-y:auto;overscroll-behavior:contain}
+  .escape.stage .flow-tools .scene-ctl{display:contents}
+  .escape.stage .flow-tools .toggle{display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;font-size:.86rem;text-align:left;color:var(--ink)}
+  .escape.stage .flow-tools .toggle[aria-pressed="true"]{color:var(--ink)}
+  .escape.stage .flow-tools .toggle.stage-full{display:flex}
+  /* 처음부터 다시는 늘 맨 아래에 둔다 */
+  .escape.stage .flow-tools [data-menu-close]{order:8;color:var(--ink-soft)}
+  /* 켜고 끄는 단추 가운데 글에 켜짐·꺼짐이 없는 것(살펴볼 곳 표시, 깜빡임 끄기)은 켜졌을 때 표시를 붙인다 */
+  .escape.stage .flow-tools .scene-ctl .toggle[aria-pressed="true"]::before,.escape.stage .flow-tools .menu-slot > .toggle[aria-pressed="true"]::before{content:"✓";color:var(--ok)}
+  .escape.stage .flow-tools .seg.mode{align-self:stretch}
+  .escape.stage .flow-tools .seg.mode .seg-label{display:inline-flex}
+  .escape.stage .flow-tools .seg.mode button{flex:1;min-height:38px}
+  .escape.stage .flow-tools .wide-only{display:inline}
+  .escape.stage .flow-tools .pill.server{display:block;order:9;padding:5px 10px;border-radius:6px;border-color:rgba(255,255,255,.2);font-size:.76rem;line-height:1.4;text-align:center}
+  /* 장면 아래의 표시 단추 줄은 메뉴로 옮겼으므로 비운다 */
+  .escape.stage .scene-bar{display:none}
+
+  /* 진술과 설명 넘기기: 큰 단추 두 개 대신 대화창 오른쪽 위 구석의 작은 화살표 */
+  .escape.stage .stmt-nav .toggle{display:none}
+  .escape.stage .stmt-nav:not(:has(.mono)){display:none}
+  .escape.stage .stmt-nav{display:block;text-align:center}
+  .escape.stage .dlg-nav{display:flex;gap:5px;position:absolute;z-index:1;right:10px;top:-16px}
+  .escape.stage .dlg-nav button{position:relative;width:44px;height:30px;padding:0;font:inherit;font-size:.78rem;line-height:1;color:var(--ink);background:#1b222c;border:1px solid rgba(255,255,255,.6);border-radius:4px;cursor:pointer}
+  .escape.stage .dlg-nav button::after{content:"";position:absolute;inset:-8px -2px}
+  .escape.stage .dlg-nav button:hover:not(:disabled),.escape.stage .dlg-nav button:focus-visible{background:var(--mark);color:var(--on-mark);border-color:var(--mark)}
+  .escape.stage .dlg-nav button:disabled{opacity:.45;cursor:not-allowed}
+
+  /* 되풀이되는 글과 꼭 필요하지 않은 칸 */
+  .escape.stage .side p.fine,.escape.stage .side p.desc{display:none}
+  .escape.stage .side > div.side-log.bare{display:none}
+  .escape.stage .suspect-bar .pill.dup{display:none}
+  .escape.stage .chat.empty{display:none}
+  /* 온도의 방: 다이얼은 다섯 단추로만 고른다(미는 막대와 단추가 같은 일을 했다) */
+  .escape.stage .dial-range input,.escape.stage .dial-ends{display:none}
+  .escape.stage .dial-presets small{display:inline;margin-left:6px;font-size:.76rem;opacity:.7}
+}
+/* 가로로 눕힌 폰: 화면이 낮아 설정 메뉴를 두 줄로 나란히 놓는다 */
+@media (orientation:landscape) and (min-width:600px) and (min-height:230px) and (max-height:559.98px){
+  .escape.stage > .flow-row .stage-menu.open .flow-tools{display:grid;grid-template-columns:1fr 1fr;width:min(400px,calc(var(--vw) - 16px))}
+  .escape.stage .flow-tools .seg.mode,.escape.stage .flow-tools .pill.server{grid-column:1 / -1}
+  .escape.stage .flow-tools .toggle{min-height:44px}
+  .escape.stage > .flow-row .menu-btn{min-height:40px}
+}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:560px){
+  /* 지시의 방 심문: 모순·헛다리 수는 왼쪽 아래 진술서 머리에 이미 있다 */
+  .escape.stage .stmt-nav{display:none}
+  /* 환각의 방: 검수 기록 칸을 감췄으므로 기록 카드 칸이 판의 맨 아래가 된다 */
+  .escape.stage.dock.play.r2 .side > div:nth-child(2){border-bottom-width:1px;border-radius:0 0 10px 10px}
+  /* 넘겨 보는 칸의 제목 아래 틈으로 글이 비쳐 보이지 않게, 틈을 제목의 바탕으로 채운다 */
+  .escape.stage.dock.play .side > div:not(.side-coach):not(.folded) > h3{margin-bottom:0;padding-bottom:11px}
+  /* 정문: 그림 아래의 표시 단추 줄이 없어졌으므로 그 자리만큼 그림을 키운다 */
+  .escape.stage.split.rg{--strip:0px}
+}

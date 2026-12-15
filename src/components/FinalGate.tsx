@@ -9,6 +9,7 @@ import { useClues } from '../game/clues'
 import { DIRECTOR_LINES, NOTICES } from '../mock/final'
 import { Coach } from './Guide'
 import VoiceLine from './VoiceLine'
+import { InMenu } from './StageMenu'
 
 // 로비에서 살펴볼 곳. 자리는 그림 크기에 대한 백분율이다.
 interface Spot {
@@ -325,6 +326,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
               <span>
                 <b>정문 로비</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요</span>
               </span>
+              <InMenu>
               <span className="scene-ctl">
                 <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
                   살펴볼 곳 표시
@@ -335,6 +337,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                   </button>
                 )}
               </span>
+              </InMenu>
             </div>
 
             {/* 화면이 작으면 그림 속 물건을 누르기 어렵다. 같은 곳을 단추로도 고를 수 있게 한다 */}

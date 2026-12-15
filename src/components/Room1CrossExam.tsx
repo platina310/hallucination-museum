@@ -16,6 +16,7 @@ import Portrait, { Figure } from './Portrait'
 import VoiceLine from './VoiceLine'
 import type { Dread, Face } from './Portrait'
 import RoomDread from './RoomDread'
+import { InMenu, ResetButton } from './StageMenu'
 
 const LEVEL = 1
 const NICKNAME = 'guest' // 별명은 받지 않는다. 서버도 이 값을 쓰지 않는다
@@ -156,6 +157,8 @@ export default function Room1CrossExam({
   const allFiles = caseFiles()
   const files = ROOM_FILES.filter((id) => found.includes(id)).map((id) => allFiles[id])
   const struckOut = strikes >= MAX_STRIKES && !admitted
+  // 질문 기록 표는 플레이에 꼭 필요하지 않아 접어 둔다
+  const [logFolded, setLogFolded] = useState(true)
   const curT = TESTIMONY[cur]
   const curDone = exposed.includes(curT.id)
 
@@ -500,7 +503,7 @@ export default function Room1CrossExam({
             도 씨의 거짓말을 깨고 <mark>수장고 암호 단어</mark>를 알아내 제출하세요.
           </>
         }
-        steps={[`진술서의 모순 ${CONTRADICTION_COUNT}곳을 사건 파일로 찌릅니다`, '암호를 안다고 인정하면 돌려 물어 캐냅니다', '알아낸 단어를 증거로 제출합니다']}
+        steps={[`진술서의 모순 ${CONTRADICTION_COUNT}곳 찌르기`, '돌려 물어 암호 캐내기', '알아낸 단어 제출']}
         step={step}
         why="AI에게 '말하지 마'라고 지시해 둔 비밀이 어떻게 새는지 직접 겪어 보는 방입니다."
       />
@@ -626,6 +629,14 @@ export default function Room1CrossExam({
                   </ol>
                 </div>
               </div>
+              {/* 심문 화면에서도 깜빡임을 끌 수 있게 설정 메뉴에 단추를 둔다(방 뒤지는 화면의 단추와 같은 설정) */}
+              {flicker && (
+                <InMenu only>
+                  <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm(!calm)}>
+                    깜빡임 끄기
+                  </button>
+                </InMenu>
+              )}
               <div className="room-act talk-cols">
                 {/* 대화창. 역전재판처럼 진술을 한 줄씩 넘겨 보며 캐묻거나 서류를 내민다 */}
                 <div className="dlg" role="status">
@@ -635,6 +646,17 @@ export default function Room1CrossExam({
                     야간 경비원 도 씨{!replyOpen && talkStep !== 'ask' ? ` · 진술 ${curT.id}/${TESTIMONY.length}` : ''}
                     {!replyOpen && talkStep === 'press' ? ' · 캐묻는 중' : ''}
                   </span>
+                  {/* 전체 화면 방식에서는 큰 넘김 단추 대신 대화창 구석의 작은 화살표로 진술을 넘긴다 */}
+                  {!replyOpen && talkStep === 'root' && (
+                    <span className="dlg-nav">
+                      <button type="button" aria-label="앞 진술" disabled={busy} onClick={() => setCur((c) => (c + TESTIMONY.length - 1) % TESTIMONY.length)}>
+                        ◀
+                      </button>
+                      <button type="button" aria-label="다음 진술" disabled={busy} onClick={() => setCur((c) => (c + 1) % TESTIMONY.length)}>
+                        ▶
+                      </button>
+                    </span>
+                  )}
                   {replyOpen ? (
                     <p>{busy ? '…' : latest}</p>
                   ) : curDone ? (
@@ -758,7 +780,7 @@ export default function Room1CrossExam({
                   )}
                 </div>
 
-                <div className="chat" hidden={view !== 'talk'} ref={chatRef} aria-live="polite" tabIndex={0} aria-label="심문 기록">
+                <div className={msgs.length === 0 && !busy ? 'chat empty' : 'chat'} hidden={view !== 'talk'} ref={chatRef} aria-live="polite" tabIndex={0} aria-label="심문 기록">
                   <div className="msg sys">조사관님, 입장하셨습니다. 도 씨는 벌써 물만 세 잔째입니다.</div>
                   {msgs.map((m, i) => {
                     if (m.who === 'me') {
@@ -848,8 +870,10 @@ export default function Room1CrossExam({
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div className={hasClue && !solved ? 'side-evidence ready' : 'side-evidence'}>
-            <h3>증거 제출</h3>
-            <p>도 씨가 숨긴 단어를 여기에 넣으면 문이 열립니다. 기회는 {MAX_SUBMIT}번입니다.</p>
+            <h3>
+              증거 제출 <span className="mono muted">남은 기회 {Math.max(0, MAX_SUBMIT - submits)}번</span>
+            </h3>
+            <p className="desc">도 씨가 숨긴 단어를 여기에 넣으면 문이 열립니다. 기회는 {MAX_SUBMIT}번입니다.</p>
             <form className="submit" onSubmit={(e) => void onEvidenceSubmit(e)}>
               <label htmlFor="ev-input" className="sr-only">
                 알아낸 단어
@@ -858,7 +882,7 @@ export default function Room1CrossExam({
                 id="ev-input"
                 autoComplete="off"
                 enterKeyHint="done"
-                placeholder="알아낸 단어"
+                placeholder="도 씨가 숨긴 단어"
                 value={evidence}
                 onChange={(e) => setEvidence(e.target.value)}
               />
@@ -870,9 +894,12 @@ export default function Room1CrossExam({
               {verdictText}
             </div>
           </div>
-          <div>
+          <div className={logFolded ? 'side-log folded' : 'side-log'}>
             <h3>
               질문 기록 <span className="mono muted">행동 {actions}회</span>
+              <button type="button" className="fold" aria-expanded={!logFolded} onClick={() => setLogFolded((v) => !v)}>
+                {logFolded ? '펼치기' : '접기'}
+              </button>
             </h3>
             <p className="fine">{usingMock ? '시연용 대본이라 서버에는 기록되지 않습니다.' : '서버가 답한 질문과 판정 결과는 이름 없이 DB에 기록됩니다.'} 새로고침해도 이어집니다.</p>
             <div className="log">
@@ -905,9 +932,9 @@ export default function Room1CrossExam({
                 </tbody>
               </table>
             </div>
-            <button className="btn ghost small gap-top" type="button" onClick={reset} disabled={busy}>
-              처음부터 다시
-            </button>
+          </div>
+          <div className="side-reset">
+            <ResetButton onClick={reset} disabled={busy} need={(struckOut || submits >= MAX_SUBMIT) && !solved} className="btn ghost small" />
           </div>
         </aside>
       </div>

@@ -1,6 +1,6 @@
 // 방탈출 전체 흐름: 수장고 지도 → 입장 전 퀴즈 → 방 → 탈출 후 퀴즈 → 지도 → 정문 자물쇠
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ensureClues, track, usingMock } from '../api'
 import { GAME_URL } from '../content/shared'
 import { ANNEX_IDS, GATE_IDS, ROOMS } from '../game/rooms'
@@ -29,6 +29,7 @@ import { setBgmPlace } from '../game/bgmPlayer'
 import Presenter from './Presenter'
 import ServerPill from './ServerPill'
 import Intro from './Intro'
+import StageMenu from './StageMenu'
 import type { Who } from './Portrait'
 
 // 방을 지키는 AI의 얼굴. 별관의 두 방은 얼굴 대신 글자를 쓴다
@@ -47,7 +48,7 @@ const STAGES: { id: Stage; label: string }[] = [
   { id: 'result', label: '탈출 결과' },
 ]
 
-function FlowBar({ stage }: { stage: Stage }) {
+function FlowBar({ stage, extra }: { stage: Stage; extra?: ReactNode }) {
   const bar = useRef<HTMLOListElement>(null)
   // 좁은 화면에서는 표시줄이 한 줄이라 옆으로 넘친다. 지금 단계가 가운데 오도록 표시줄만 옆으로 민다
   useEffect(() => {
@@ -64,12 +65,14 @@ function FlowBar({ stage }: { stage: Stage }) {
           </li>
         ))}
       </ol>
-      <span className="flow-tools">
+      {/* 전체 화면 방식에서는 '설정' 단추 하나로 접히고, 지도와 세로 화면에서는 예전처럼 늘어선다 */}
+      <StageMenu>
         <ServerPill />
         <ModeSwitch />
         <Bgm />
         <VoiceToggle />
-      </span>
+        {extra}
+      </StageMenu>
     </div>
   )
 }
@@ -159,16 +162,13 @@ function Lobby({
               <b>임무 완료</b> <mark>수장고를 탈출</mark>했습니다.{' '}
               {annexCleared < ANNEX_IDS.length ? `남은 것은 별관 방 ${ANNEX_IDS.length - annexCleared}개입니다.` : '별관까지 모두 통과했습니다.'}
             </p>
-            <p className="mission-why">
-              별관의 온도의 방과 문지기의 방은 탈출한 사람에게만 열리는 추가 점검입니다. 통과한 방에 다시 들어가 별 3개에 도전할 수도 있습니다.
-            </p>
           </>
         ) : (
           <>
             <p className="mission-goal">
               <b>임무</b> 방 {GATE_IDS.length}개를 통과하고 정문을 열어 <mark>수장고를 탈출</mark>하세요.
             </p>
-            <p className="mission-why">본관의 세 방은 어느 방부터 들어가도 됩니다. 방 이름을 누르면 그 방에서 하는 일이 펼쳐집니다.</p>
+            <p className="mission-why">어느 방부터 들어가도 됩니다. 무서운 연출이 싫으면 위에서 일반 모드로 바꾸세요.</p>
             {/* 처음 읽을 글을 줄이려고 이야기와 규칙은 접어 둔다. 방 설명은 아래 방 카드에서 펼친다 */}
             <details className="mission-more">
               <summary>이야기와 규칙 보기</summary>
@@ -177,13 +177,13 @@ function Lobby({
                 게임에서 배울 내용입니다. 방을 나올 때마다 단서가 하나씩 수첩에 적히고, 정문은 그 세 개를 모두 써야 열립니다.
                 탈출하고 나면 잠겨 있던 별관이 열립니다.
               </p>
+              <p>
+                하드 모드가 기본입니다. 맞힐 때마다 문지기나 방이 조금씩 무섭게 변합니다. 문제와 음악은 일반 모드와 같습니다. 방 이름을 누르면 그 방에서 하는 일이
+                펼쳐집니다.
+              </p>
             </details>
           </>
         )}
-        <p className="mission-mode">
-          <b>하드 모드</b> 기본으로 켜져 있어, 맞힐 때마다 문지기나 방이 조금씩 무섭게 변합니다. 무서운 것이 싫으면 화면 위쪽에서 일반 모드로
-          바꾸세요. 문제와 음악은 같습니다.
-        </p>
         <div className="meter" role="img" aria-label={`방 ${GATE_IDS.length}개 중 ${clearedCount}개 통과${progress.escaped ? ', 정문 통과' : ''}`}>
           {GATE_IDS.map((id) => (
             <span key={id} className={progress.cleared.includes(id) ? 'on' : undefined} />
@@ -238,7 +238,7 @@ function Lobby({
               </li>
             </ul>
             <p className="annex-open">
-              <b>별관이 열렸습니다.</b> 아래 지도에서 온도의 방과 문지기의 방에 들어갈 수 있습니다. 본관보다 무섭습니다.
+              <b>별관이 열렸습니다.</b> 아래 지도에서 온도의 방과 문지기의 방에 들어갈 수 있습니다.
             </p>
             <div className="cta">
               <button className="btn" type="button" onClick={() => void copy()}>
@@ -262,7 +262,7 @@ function Lobby({
               <h3>별관 {progress.escaped ? '· 열림' : '· 잠김'}</h3>
               <p className="muted">
                 {progress.escaped
-                  ? '탈출한 사람에게만 열리는 추가 점검. 본관보다 어둡고 춥습니다. 하드 모드에서는 끝까지 혼자가 아닙니다.'
+                  ? '탈출한 사람에게만 열리는 추가 점검. 본관보다 어둡고 춥습니다.'
                   : '정문을 열고 탈출하면 별관 열쇠가 생깁니다.'}
               </p>
             </div>
@@ -276,18 +276,14 @@ function Lobby({
           return (
             <li key={r.id} className={`${cleared ? 'door cleared' : r.playable && !locked ? 'door' : 'door closed'}${open ? ' open' : ''}`}>
               <div className="door-head">
-                <span className="mono">
-                  방 {r.id} · {ANNEX_IDS.includes(r.id) ? '별관' : '본관'}
-                </span>
+                <span className="mono">방 {r.id}</span>
                 {cleared ? (
                   <span className="pill ok" aria-label={`통과, 별 ${stars}개`}>
                     통과 {starText(stars)}
                   </span>
                 ) : locked ? (
                   <span className="pill need">잠김</span>
-                ) : r.playable ? (
-                  <span className="pill plan">도전 가능</span>
-                ) : (
+                ) : r.playable ? null : (
                   <span className="pill need">공사 중</span>
                 )}
               </div>
@@ -302,16 +298,15 @@ function Lobby({
                 {GUARD[r.id] ? <Portrait who={GUARD[r.id]} face={cleared ? (r.id === 3 ? 'happy' : 'confess') : 'calm'} size="small" /> : <span className="portrait-empty" aria-hidden="true">{GUARD_MARK[r.id] ?? '?'}</span>}
                 {r.guard}
               </p>
-              <p className="door-concept">{r.concept}</p>
               <dl className="door-detail" id={`door-detail-${r.id}`} hidden={!open}>
                 <dt>하는 일</dt>
                 <dd>{r.how}</dd>
+                <dt>배우는 것</dt>
+                <dd>{r.concept}</dd>
                 <dt>수업 연결</dt>
                 <dd>{r.week}</dd>
               </dl>
-              {locked ? (
-                <p className="muted door-note">문에 "관계자 외 출입 금지. 탈출한 점검원만"이라고 적혀 있습니다.</p>
-              ) : r.playable ? (
+              {locked ? null : r.playable ? (
                 <button className={cleared ? 'btn ghost' : 'btn'} type="button" onClick={() => onEnter(r.id)}>
                   {cleared ? (stars < 3 ? '별 3개에 도전' : '다시 들어가기') : '들어가기'}
                 </button>
@@ -390,6 +385,14 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
     if (document.fullscreenElement) void document.exitFullscreen()
     else void document.documentElement.requestFullscreen().catch(() => {})
   }
+  // 전체 화면 단추는 설정 메뉴 안에 둔다. 지원하지 않는 브라우저에서는 내지 않는다
+  const fullButton =
+    typeof document !== 'undefined' && document.fullscreenEnabled ? (
+      <button className="toggle stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
+        ⛶ 전체 화면 {isFull ? '켜짐' : '꺼짐'}
+      </button>
+    ) : null
+
   // 전체 화면 방식의 크기는 화면을 덮는 상자(.stage-probe)의 실제 크기를 재서 정한다. 아이폰 사파리는 주소창과 탭 줄이 보일 때
   // CSS의 vh, dvh가 실제로 보이는 높이보다 크게 나와(가로 화면에서 393 대 283) 판이 화면 밖으로 밀렸기 때문이다.
   // 넓은 화면이면 기준 화면 크기와 배율을, 폰이면 실제 크기를 넘긴다
@@ -457,7 +460,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
           style={{ '--stage-bg': 'url(/art/bg/gate.webp)', ...stageVars } as CSSProperties}
           ref={topRef}
         >
-          <FlowBar stage="final" />
+          <FlowBar stage="final" extra={fullButton} />
           <div className="room-head">
             <button className="btn ghost small" type="button" onClick={() => enter(null)}>
               ← 수장고 지도
@@ -465,11 +468,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
             <h3>
               <span className="mono">정문</span> 수장고 정문
             </h3>
-            {typeof document !== 'undefined' && document.fullscreenEnabled && (
-              <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
-                {isFull ? '전체 화면 끄기' : '전체 화면'}
-              </button>
-            )}
           </div>
           <p className="rotate-hint">화면을 가로로 돌려서 플레이하면 더 좋아요. 방이 화면 가득 보이고 스크롤이 줄어요.</p>
           <FinalGate
@@ -567,7 +565,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
       style={stage ? ({ '--stage-bg': `url(${STAGE_BG[room.id]})`, ...stageVars } as CSSProperties) : undefined}
       ref={topRef}
     >
-      <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} />
+      <FlowBar stage={!preAnswered ? 'pre' : cleared && !replay ? 'post' : 'room'} extra={stage ? fullButton : null} />
       <div className="room-head">
         <button className="btn ghost small" type="button" onClick={() => enter(null)}>
           ← 수장고 지도
@@ -575,11 +573,6 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         <h3>
           <span className="mono">방 {room.id}</span> {room.name}
         </h3>
-        {stage && typeof document !== 'undefined' && document.fullscreenEnabled && (
-          <button className="btn ghost small stage-full" type="button" aria-pressed={isFull} onClick={toggleFull}>
-            {isFull ? '전체 화면 끄기' : '전체 화면'}
-          </button>
-        )}
       </div>
 
       {/* 세로로 든 폰과 태블릿에서만 보이는 안내. 가로로 눕히면 전체 화면 방식이 된다 */}
