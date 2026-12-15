@@ -19,6 +19,7 @@ import Portrait from './Portrait'
 import Bgm from './Bgm'
 import ClearClip from './ClearClip'
 import EndingVideo from './EndingVideo'
+import HiddenEnding from './HiddenEnding'
 import VoiceToggle from './VoiceToggle'
 import HardFinale from './HardFinale'
 import { useHardMode } from '../game/mode'
@@ -244,6 +245,9 @@ function Lobby({
           </div>
         </div>
       )}
+
+      {/* 숨은 엔딩: 탈출한 뒤 별관 두 방까지 통과하면 열린다 */}
+      <HiddenEnding progress={progress} />
 
       {[GATE_IDS, ANNEX_IDS].map((ids, wing) => (
         <section key={wing} className={wing ? 'wing annex' : 'wing'} aria-label={wing ? '별관' : '본관'}>
