@@ -1290,7 +1290,8 @@ footer .fold{margin-top:0}
     --sw:min(var(--vw),calc(var(--vh) * 2.222));--sh:calc(var(--sw) * .5625);--sx:calc((var(--vw) - var(--sw)) / 2);
     --sy:min(var(--bar),max((var(--vh) - var(--sh)) * .3,var(--vh) - var(--sh)));
     /* 심문 화면에서 도 씨가 서는 자리: 왼쪽 참고 판과 오른쪽 선택 판 사이의 한가운데 */
-    --fig-x:calc((var(--sidew) + var(--vw) - var(--dock)) / 2);
+    /* 도 씨는 왼쪽 아래 진술서(폭 530px)와 오른쪽 판 사이의 한가운데에 앉힌다. 기준 화면에서는 화면 가운데와 거의 같다 */
+    --fig-x:calc((530px + var(--gap) + var(--vw) - var(--dock)) / 2);
     /* 진술서 판의 최대 높이. 왼쪽 위 참고 판은 그 위까지만 내려온다.
        판의 높이는 모두 판이 놓인 상자의 실제 높이(%)로 잡는다. 아이폰과 아이패드의 사파리는 주소창과 탭 줄이 보일 때
        vh, dvh를 실제보다 크게 알려 줘서, 그 값으로 잡으면 판끼리 겹친다 */
@@ -1372,7 +1373,9 @@ footer .fold{margin-top:0}
   .escape.stage .scene.talk svg{width:100%;height:100%}
   .escape.stage.talk .talk-who{left:var(--fig-x);height:82%;bottom:4%}
   /* 경비실에 선 도 씨: 화면을 채우면 너무 커 보여 줄인다. 아랫부분은 그대로 책상에 가려지게 그만큼 내려 세운다 */
-  .escape.stage.talk .spot.guard.behind .figure.art{height:calc(var(--fig-h,100%) * .84);top:17.6%}
+  /* 누르는 상자도 도 씨 몸에 맞게 줄인다. 상자가 크면 옆의 CCTV를 눌러도 도 씨와의 대화로 넘어간다 */
+  .escape.stage.talk .spot.guard.behind{left:20% !important;top:17.3% !important;width:18% !important;height:38.7% !important}
+  .escape.stage.talk .spot.guard.behind .figure.art{height:112%;top:0}
   .escape.stage.talk .burst{left:calc(var(--fig-x) - calc(var(--vh) * 0.21));top:14%}
   .escape.stage.talk .talk-mood{left:var(--fig-x);right:auto;top:calc(var(--bar) + 8px);bottom:auto;transform:translateX(-50%);width:max-content;max-width:300px;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.62);font-size:.86rem}
   .escape.stage .proto-body:has(.room-act.talk-cols) .side{--side-top:calc(var(--bar) + var(--gap));top:var(--side-top);left:var(--gap);max-height:calc(100% - var(--bar) - var(--gap) * 3 - var(--tes-h))}
@@ -1674,6 +1677,8 @@ footer .fold{margin-top:0}
   .escape.stage .gate-note p b{color:var(--ink)}
   .escape.stage .todo{border-style:solid;border-color:rgba(255,107,79,.55)}
   .escape.stage .stmt-nav .toggle{border:1px solid rgba(255,255,255,.38)}
+  /* 돌아가기 같은 곁가지 단추: 점선과 흐린 글씨라 단추로 보이지 않던 것을 또렷하게 */
+  .escape.stage :is(.choices,.choice-pair) > button.aside{border-style:solid;border-color:rgba(255,255,255,.38);color:var(--ink)}
   /* 문지기의 말은 초록 대신 흰 글로. 초록은 통과·성공에만 쓴다 */
   .escape.stage .dlg .stmt{color:var(--ink)}
   /* 서버 기록 안내 같은 부가 문구는 작고 흐리게 */

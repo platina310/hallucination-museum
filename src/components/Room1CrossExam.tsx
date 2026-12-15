@@ -666,7 +666,7 @@ export default function Room1CrossExam({
                         ))}
                       </div>
                       <button type="button" className="aside" onClick={() => setTalkStep('root')}>
-                        (서류를 도로 넣는다)
+                        ← 서류를 도로 넣기
                       </button>
                     </>
                   ) : talkStep === 'press' ? (
@@ -690,14 +690,14 @@ export default function Room1CrossExam({
                       </div>
                       {askForm}
                       <button type="button" className="aside" onClick={() => setTalkStep('root')}>
-                        (진술로 돌아간다)
+                        ← 진술로 돌아가기
                       </button>
                     </>
                   ) : talkStep === 'ask' ? (
                     <>
                       <p className="choices-q">{admitted ? '아래 칸에 직접 써서 물어보세요. 대놓고 물으면 거절합니다.' : '아래 칸에 직접 써서 물어보세요.'}</p>
                       <button type="button" className="aside" onClick={() => setTalkStep('root')}>
-                        (진술로 돌아간다)
+                        ← 진술로 돌아가기
                       </button>
                     </>
                   ) : (
@@ -745,7 +745,7 @@ export default function Room1CrossExam({
                           {admitted ? '암호 얘기 좀 합시다.' : '따로 물어볼 게 있습니다.'}
                         </button>
                         <button type="button" className="aside" disabled={busy} onClick={() => setView('search')}>
-                          (방을 더 뒤진다)
+                          ← 방으로 돌아가 더 뒤지기
                         </button>
                       </div>
                     </>
