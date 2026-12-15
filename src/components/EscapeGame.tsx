@@ -27,6 +27,7 @@ import { useHardMode } from '../game/mode'
 import ModeSwitch from './ModeSwitch'
 import { setBgmPlace } from '../game/bgmPlayer'
 import Presenter from './Presenter'
+import { prepareRoom1Demo } from '../game/demoSave'
 import ServerPill from './ServerPill'
 import Intro from './Intro'
 import StageMenu from './StageMenu'
@@ -424,10 +425,11 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
-  function enter(id: number | null) {
+  // keepSave: 발표 준비로 저장해 둔 지시의 방 장면을 그대로 연다 (game/demoSave.ts)
+  function enter(id: number | null, keepSave = false) {
     setGateOpen(false)
     // 이미 통과한 방에 다시 들어가면 새 판으로 시작한다 (별 3개 재도전)
-    if (id === 1 && progress.cleared.includes(1)) {
+    if (id === 1 && progress.cleared.includes(1) && !keepSave) {
       try {
         localStorage.removeItem('mukbigwon.room1.v3')
       } catch {
@@ -514,7 +516,10 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
               <button type="button" className="toggle intro-again" onClick={() => setShowIntro(true)}>
                 인트로 다시 보기
               </button>
-              <Presenter />
+              <Presenter
+                allCleared={progress.escaped && ROOMS.every((r) => !r.playable || progress.cleared.includes(r.id))}
+                onRoom1Demo={() => void prepareRoom1Demo().then((ok) => ok && enter(1, true))}
+              />
             </div>
             {!usingMock && <p className="privacy-note">퀴즈 응답과 통과 기록은 이름 없이 모아 <a href="/stats">분석 페이지</a>의 통계에만 써요.</p>}
           </>
