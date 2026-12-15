@@ -1208,6 +1208,9 @@ tr.ours td{background:color-mix(in srgb,var(--mark) 22%,transparent);font-weight
 .demo-tag{flex:none;background:var(--seal);color:#fff;font-size:.74rem;padding:2px 7px;border-radius:3px;white-space:nowrap}
 .demo p{margin:2px 0 0;font-size:.88rem;color:var(--ink-soft)}
 .devices{display:grid;grid-template-columns:minmax(0,3.6fr) minmax(0,1fr);gap:16px;align-items:start}
+/* 폰 세로 그림은 오른쪽 칸에서 두 줄을 차지하고, 왼쪽 칸에는 PC와 폰 가로 그림을 위아래로 둔다 */
+.devices .phone{grid-column:2;grid-row:1 / span 2}
+.devices .land{grid-column:1}
 .links3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .linkcard{display:grid;gap:4px;align-content:start;padding:14px 16px;border:1.5px solid var(--ink);background:var(--sheet);text-decoration:none;color:var(--ink);min-width:0}
 .linkcard:hover,.linkcard:focus-visible{background:var(--mark);color:var(--on-mark)}
@@ -1220,6 +1223,7 @@ footer .fold{margin-top:0}
 @media (max-width:640px){
   .shots,.agenda ol,.devices{grid-template-columns:minmax(0,1fr)}
   .devices .phone{max-width:230px}
+  .devices .phone,.devices .land{grid-column:auto;grid-row:auto}
   .keyline-sep{display:block;width:auto;height:0;margin:5px 0;background:none}
   .rubric{margin-left:0}
   .talk section{padding:34px 0}

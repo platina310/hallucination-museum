@@ -46,7 +46,7 @@ npm run build    # 타입 검사 후 dist/ 생성
 | 경로 | 역할 |
 |---|---|
 | `src/pages/Idea.tsx` | 팀 페이지 (`/`, 발표 URL). 발표 순서(`AGENDA`), 방별 AI와 코드의 역할(`WHO_DOES`), 접는 상자(`Fold`) |
-| `public/shots/` | 팀 페이지에 싣는 게임 화면 그림. 일반 모드, PC 1366x768과 모바일 390x844에서 촬영 |
+| `public/shots/` | 팀 페이지에 싣는 게임 화면 그림. 일반 모드, PC 1366x768(전체 화면 게임 방식)과 폰 세로 390x844, 폰 가로 844x390에서 촬영 |
 | `src/pages/Game.tsx` | 게임 화면 (`/game`, 예전 주소 `/prototype`) |
 | `src/pages/Detail.tsx` | 상세 자료 (`/detail`). 표 내용은 파일 위쪽 배열만 수정 |
 | `src/App.tsx` | 주소로 화면 선택. 팀 페이지만 먼저 싣고 게임·상세·분석 화면은 들어왔을 때 내려받음 |

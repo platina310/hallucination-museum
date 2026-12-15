@@ -32,8 +32,8 @@ const AGENDA: { id: string; no: string; nav: string; title: string; weight?: str
   { id: 'plan', no: '08', nav: '팀·시연', title: '팀, 배포, 시연', weight: '팀 페이지·배포·발표·시연 10%' },
 ]
 
-// 방마다 화면 그림과 본뜬 게임. 그림은 public/shots에 있다 (일반 모드, PC 1366x768에서 찍음).
-// 카드에는 장면과 판정 칸만 자른 그림(-s)을 쓰고, 누르면 화면 전체 그림이 열린다
+// 방마다 화면 그림과 본뜬 게임. 그림은 public/shots에 있다 (일반 모드, PC 1366x768의 전체 화면 게임 방식에서 찍음. 2026-12-15 다시 찍음).
+// 카드에는 줄인 그림(-s)을 쓰고, 누르면 원래 크기의 그림이 열린다
 const ROOM_SHOT: Record<number, { img: string; from: string }> = {
   1: { img: '/shots/room1', from: '역전재판' },
   2: { img: '/shots/room2', from: 'Papers, Please' },
@@ -229,7 +229,7 @@ export default function Idea() {
               {ROOMS.map((r) => (
                 <figure className="shot" key={r.id}>
                   <a href={`${ROOM_SHOT[r.id].img}.jpg`} title="화면 전체 보기">
-                    <img src={`${ROOM_SHOT[r.id].img}-s.jpg`} alt={`${r.name} 게임 화면`} width={1018} height={506} loading="lazy" />
+                    <img src={`${ROOM_SHOT[r.id].img}-s.jpg`} alt={`${r.name} 게임 화면`} width={1018} height={572} loading="lazy" />
                   </a>
                   <figcaption>
                     <span className="shot-name">
@@ -248,7 +248,7 @@ export default function Idea() {
               ))}
               <figure className="shot">
                 <a href="/shots/gate.jpg" title="화면 전체 보기">
-                  <img src="/shots/gate-s.jpg" alt="정문 게임 화면" width={1018} height={437} loading="lazy" />
+                  <img src="/shots/gate-s.jpg" alt="정문 게임 화면" width={1018} height={572} loading="lazy" />
                 </a>
                 <figcaption>
                   <span className="shot-name">
@@ -523,10 +523,18 @@ export default function Idea() {
             <div className="devices">
               <figure className="shot pc">
                 <a href="/shots/map.jpg" title="크게 보기">
-                  <img src="/shots/map.jpg" alt="PC 화면의 수장고 지도" width={1342} height={708} loading="lazy" />
+                  <img src="/shots/map.jpg" alt="PC 화면의 수장고 지도" width={1366} height={768} loading="lazy" />
                 </a>
                 <figcaption>
-                  <span className="shot-meta">PC (1366x768). 임무, 진행도, 본관 세 방과 별관 두 방이 한 화면에</span>
+                  <span className="shot-meta">PC (1366x768). 임무, 진행도, 본관 세 방과 별관 두 방이 한 화면에. 방에 들어가면 위의 01 그림처럼 방이 화면을 가득 채움</span>
+                </figcaption>
+              </figure>
+              <figure className="shot land">
+                <a href="/shots/mobile-land.jpg" title="크게 보기">
+                  <img src="/shots/mobile-land.jpg" alt="가로로 눕힌 폰 화면의 환각의 방" width={1266} height={585} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-meta">폰 가로 (844x390). 눕히면 폰용 전체 화면. 그림은 왼쪽, 판은 오른쪽</span>
                 </figcaption>
               </figure>
               <figure className="shot phone">
@@ -534,7 +542,7 @@ export default function Idea() {
                   <img src="/shots/mobile-room1.jpg" alt="모바일 화면의 지시의 방" width={585} height={1266} loading="lazy" />
                 </a>
                 <figcaption>
-                  <span className="shot-meta">모바일 (390x844). 그림 속 물건을 단추로도 선택</span>
+                  <span className="shot-meta">폰 세로 (390x844). 그림 속 물건을 단추로도 선택</span>
                 </figcaption>
               </figure>
             </div>
@@ -557,7 +565,12 @@ export default function Idea() {
                 <h3>사용하기 쉽게 설계한 점</h3>
                 <ul>
                   <li>처음 온 사람도 헤매지 않게 임무, 지금 단계, 다음 수, 힌트를 방마다 표시</li>
-                  <li>PC와 모바일에서 같은 기능 제공. PC는 장면, 판정, 참고 자료를 한 화면에 배치. 모바일에서는 그림 속 물건을 단추로도 선택</li>
+                  <li>
+                    PC와 모바일에서 같은 기능 제공. PC와 가로로 눕힌 태블릿·폰은 방이 화면을 가득 채우는 게임 방식. 기준 화면 하나를 모니터 크기에 맞춰 통째로
+                    확대·축소해 어느 모니터에서나 같은 배치, 페이지 스크롤 없음
+                  </li>
+                  <li>덜 쓰는 단추(모드, 소리, 전체 화면, 살펴볼 곳 표시, 처음부터 다시)는 설정 메뉴 하나에 모아 화면에는 장면, 단서, 판정만 표시</li>
+                  <li>세로로 든 폰에서는 그림 속 물건을 단추로도 선택. 가로로 돌리면 더 좋다는 안내 표시</li>
                   <li>서버가 답하지 못해도 멈추지 않고 정해진 대본으로 이어짐</li>
                   <li>새로고침해도 통과한 방과 퀴즈 기록 유지</li>
                 </ul>
@@ -576,8 +589,8 @@ export default function Idea() {
               사용성 개선 사례
             </h3>
             <p className="sub-note">
-              {UX_FIXED_ON}에 PC와 모바일로 끝까지 직접 플레이하며 불편했던 점과 고친 내용. 12월 13일 건은 다른 사람이 플레이하고 준 의견 반영. 고친 뒤 PC(1366x768, 1280x720)와 모바일(390x844)
-              크기로 다시 확인. 대표 {MAIN_FIXES.length}건만 싣고, 전체 {UX_FIXES.length}건은 <a href="/detail#ux-fixes">상세 자료</a>에 기록
+              {UX_FIXED_ON}에 PC와 모바일로 끝까지 직접 플레이하며 불편했던 점과 고친 내용. 12월 13일 이후 건은 다른 사람이 플레이하고 준 의견 반영. 고친 뒤 PC(1366x768, 1920x920, 낮은 창 1366x620)와 모바일(390x844, 가로 844x340)
+              크기로 방마다 끝까지 풀며 판이 겹치지 않는지 다시 확인. 대표 {MAIN_FIXES.length}건만 싣고, 전체 {UX_FIXES.length}건은 <a href="/detail#ux-fixes">상세 자료</a>에 기록
             </p>
             <div className="tablewrap">
               <table className="stack fixes">
