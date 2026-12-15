@@ -90,12 +90,11 @@ const STAGE_BG: Record<number, string> = {
 // talk: 지시의 방(뒤지는 화면과 심문 화면이 따로), dock: 그림이 화면을 채우고 판이 그 위에 뜨는 방, split: 눌러 볼 곳이 화면 가득이라 그림과 판을 나누는 방
 const STAGE_KIND: Record<number, string> = { 1: 'talk', 2: 'dock', 3: 'split', 4: 'dock', 5: 'dock' }
 // 게임 방식: PC와 가로로 눕힌 태블릿에서는 폭 1366의 기준 화면 하나를 만들어 모니터 크기에 맞춰 통째로 늘리거나 줄인다.
-// 높이는 화면 비율을 따라 660(납작한 창)에서 800(16:10 근처)까지만 달라지고, 그 범위를 벗어나면 남는 곳이 여백이 된다.
-// 660보다 낮게 잡으면 단서 칸이 한 화면에 다 들어오지 않아 그 안에서 넘겨 봐야 한다.
+// 높이는 화면 비율을 따라 620(납작한 창)에서 800(16:10 근처)까지만 달라지고, 그 범위를 벗어나면 남는 곳이 여백이 된다.
 // 가로로 눕힌 폰은 줄이면 글자를 읽을 수 없어 따로 짠 배치를 실제 크기로 쓴다.
 const WIDE_QUERY = '(orientation:landscape) and (min-width:1000px) and (min-height:560px)'
 const DESIGN_W = 1366
-const DESIGN_H_MIN = 660
+const DESIGN_H_MIN = 620
 const DESIGN_H_MAX = 800
 
 function quizCorrect(room: RoomInfo, answers: Record<string, number>): boolean {

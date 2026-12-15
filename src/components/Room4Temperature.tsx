@@ -347,6 +347,10 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
               </div>
             </div>
             {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+            <p className="stage-mood">
+              {MOOD_TEXT[mood]}
+              {dread ? `. ${DREAD_LINE[dread]}` : ''}
+            </p>
             <div className="scene-bar">
               <span>
                 <b>보존실</b> <span className="muted">살펴본 곳 {found.length} / {SPOTS.length}</span>
@@ -402,7 +406,6 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                 </span>
               </label>
               <div className="dial-presets" role="group" aria-label="다이얼 빠른 선택">
-                <span className="dial-name">다이얼</span>
                 {[0, 0.5, 1, 1.5, 2].map((v) => (
                   <button key={v} type="button" className="toggle" aria-pressed={t === v} onClick={() => setT(v)}>
                     {v.toFixed(1)}
@@ -486,40 +489,9 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            {/* 방금 살펴본 곳의 설명도 이 자리에 잠깐 띄운다. 다른 곳을 누르면 표정 설명으로 돌아간다 */}
-            <p className={look && !lookFolded ? 'stage-mood note' : 'stage-mood'}>
-              {look && !lookFolded ? (
-                <>
-                  <b>{look.title}</b> {look.text}
-                </>
-              ) : (
-                <>
-                  {MOOD_TEXT[mood]}
-                  {dread ? `. ${DREAD_LINE[dread]}` : ''}
-                </>
-              )}
-            </p>
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
-          <div>
-            <h3>찾은 기록</h3>
-            {found.length === 0 ? (
-              <p>아직 없습니다.</p>
-            ) : (
-              <div className="cards">
-                {SPOTS.filter((s) => found.includes(s.id)).map((s) => (
-                  <div key={s.id} className={look?.card.label === s.card.label && look.fresh && !lookFolded ? 'record fresh' : 'record'}>
-                    <p>
-                      <b>{s.card.label}</b>
-                      <br />
-                      {cardText(s.card.text)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className={folded ? 'side-log folded' : 'side-log'}>
+          <div className={folded ? 'folded' : undefined}>
             <h3>
               실험 기록 <span className="mono muted">{log.length}회</span>
               <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded((v) => !v)}>
@@ -546,6 +518,24 @@ export default function Room4Temperature({ onSolved }: { onSolved: (s: RoomStats
                   ))}
                 </tbody>
               </table>
+            )}
+          </div>
+          <div>
+            <h3>찾은 기록</h3>
+            {found.length === 0 ? (
+              <p>아직 없습니다.</p>
+            ) : (
+              <div className="cards">
+                {SPOTS.filter((s) => found.includes(s.id)).map((s) => (
+                  <div key={s.id} className="record">
+                    <p>
+                      <b>{s.card.label}</b>
+                      <br />
+                      {cardText(s.card.text)}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </aside>

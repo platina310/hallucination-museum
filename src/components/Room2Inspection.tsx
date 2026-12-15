@@ -296,6 +296,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               </div>
             </div>
             {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+            <p className="stage-mood">{mood}</p>
             <div className="scene-bar">
               <span>
                 <b>전시실</b> <span className="muted">눈에 띄는 곳을 눌러 살펴보세요 · 기록 카드 {foundCount} / {current.cards.length}</span>
@@ -447,16 +448,6 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            {/* 방금 살펴본 곳의 설명도 이 자리에 잠깐 띄운다(왼쪽 판은 단서만 두려고 살펴본 결과 칸을 뺐다). 다른 곳을 누르면 표정 설명으로 돌아간다 */}
-            <p className={look && !lookFolded ? 'stage-mood note' : 'stage-mood'}>
-              {look && !lookFolded ? (
-                <>
-                  <b>{look.title}</b> {look.text}
-                </>
-              ) : (
-                mood
-              )}
-            </p>
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div className={folded ? 'folded' : undefined}>
@@ -471,7 +462,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
               {current.cards.filter((c) => foundCards.includes(c.label)).map((c) => {
                 const open = opened.includes(c.label)
                 return (
-                  <div key={`${round}-${c.label}`} className={look?.card?.label === c.label && look.fresh && !lookFolded ? 'record fresh' : 'record'}>
+                  <div key={`${round}-${c.label}`} className="record">
                     <button type="button" aria-expanded={open} onClick={() => toggleCard(c.label)}>
                       <span>{c.label}</span>
                       <span aria-hidden="true">{open ? '접기' : '펼치기'}</span>

@@ -1759,7 +1759,7 @@ footer .fold{margin-top:0}
   /* 표정 설명: 장면 안의 것은 감추고 장면 밖에 그린 것(.stage-mood)을 쓴다. 장면 위를 흐르는 핏물보다 위에 있어 글이 가려지지 않는다 */
   .escape.stage :is(.talk-mood,.gallery-mood){display:none}
   .escape.stage .stage-mood{display:block;position:absolute;z-index:2;margin:0;width:max-content;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.72);color:#fff;font-size:.86rem;line-height:1.4;text-align:center;pointer-events:none}
-  .escape.stage.talk .stage-mood{left:var(--fig-x);transform:translateX(-50%);max-width:280px}
+  .escape.stage.talk .stage-mood{left:var(--fig-x);transform:translateX(-50%);max-width:300px}
   /* 하드 모드의 핏물은 장면 위, 판 뒤로 흐른다(글을 가리지 않는다). 방을 풀었을 때 쏟아지는 핏물만 화면 전체를 덮는다 */
   .escape.stage .room-dread:not(.lv-4){z-index:1}
 }
@@ -1874,104 +1874,12 @@ footer .fold{margin-top:0}
   .escape.stage.split.rg{--strip:0px}
 }
 
-/* ── 단서는 스크롤 없이: 단서가 든 칸을 좁은 판 안에서 넘겨 보지 않게 자리를 다시 나눈다 (PC와 가로로 눕힌 태블릿) ──
-   왼쪽 판에는 단서만 두고, 다음 수 안내는 장면 아래(가운데)로, 방금 살펴본 곳의 설명은 그 위의 한 줄로 옮긴다.
-   기준 화면의 가장 낮은 높이(660)에서도 단서 칸이 다 보이게 판의 폭과 오른쪽 판의 칸 높이를 맞췄다 */
-.stage-only,.dial-name,.wave-board,.board-again{display:none}
+/* 지시의 방 심문: 왼쪽 위 판(다음 수, 증거 제출)과 왼쪽 아래 판(진술서)의 폭을 같게 맞춘다. 폭이 달라 판이 들쭉날쭉해 보였다 */
 @media (orientation:landscape) and (min-width:1000px) and (min-height:560px){
-  .escape.stage .stage-only{display:block}
-  /* 그림이 화면을 채우는 방: 환각의 방은 그림과 루미가 자리를 많이 써서 왼쪽 판을 조금만 넓히고, 온도·문지기의 방은 조절기 양옆의 빈 자리만큼 넓힌다 */
-  .escape.stage.dock.r2{--sidew:calc(var(--vw) * .215)}
-  .escape.stage.dock.r4{--sidew:calc(var(--vw) * .285)}
-  /* 문지기의 방은 왼쪽에 공격 목록과 찾은 기록이 함께 있어 가장 넓게 쓴다. 오른쪽 판을 그만큼 줄인다 */
-  .escape.stage.dock.r5{--dock:440px;--sidew:calc(var(--vw) * .323)}
-  .escape.stage.dock.play .scene-look{display:none}
-  /* 장면 아래 가운데: 표정(또는 방금 살펴본 곳) 한 줄과 다음 수 안내를 한 묶음으로 쌓는다 */
-  .escape.stage.dock.play .side > div.side-coach{position:absolute;z-index:3;left:var(--left);right:calc(var(--dock) + var(--gap) * 2);bottom:var(--gap);width:auto;max-width:560px;margin:0 auto;min-height:0;max-height:none;overflow:visible;
-    display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;background:none;border:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
-  .escape.stage.dock.play .side-coach > .stage-mood{position:static;left:auto;right:auto;bottom:auto;width:fit-content;max-width:100%;margin:0}
-  .escape.stage .stage-mood.note{white-space:normal;text-align:left;border-radius:10px;border:1px solid rgba(227,195,65,.55);background:rgba(7,9,12,.86)}
-  .escape.stage .stage-mood.note b{color:var(--mark,#e3c341);margin-right:4px}
-  .escape.stage.dock.play .side-coach > .coach{pointer-events:auto;align-self:stretch;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;max-height:calc(var(--vh) * .4);overflow-y:auto;
-    background:rgba(12,15,21,.9);border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.4)}
-  .escape.stage.dock.play .side-coach > .coach > p:first-child{flex:1 1 0;min-width:0}
-  .escape.stage.dock.play .side-coach > .coach .toggle{flex:none}
-  /* 왼쪽 판: 단서 칸은 제 높이를 다 쓰고 줄어들지 않는다. 실험 기록 같은 기록 칸만 자리가 모자랄 때 줄어 그 안에서 넘긴다 */
-  .escape.stage.dock.play .side > div:not(.side-coach){flex:0 1 auto;min-height:0}
-  .escape.stage.dock.play.r2 .side > div:nth-child(2):not(.folded),.escape.stage.dock.play:not(.r2) .side > div:not(.side-coach):not(.side-log){flex-shrink:1}
-  .escape.stage.dock.play:not(.r2) .side > div.side-log:not(.folded){flex-shrink:400;min-height:104px}
-  .escape.stage.dock.play .side > .side-coach + div{border-top-width:1px;border-top-color:var(--glass-line);border-radius:10px 10px 0 0}
-  .escape.stage.dock.play.r2 .side > div:nth-child(2){border-radius:10px}
-  /* 방금 찾은 단서는 목록에서 표시한다 */
-  .escape.stage .record.fresh{border-color:var(--seal);box-shadow:inset 4px 0 0 var(--seal)}
-  /* 단서 카드의 글은 조금 크게, 줄 사이는 넉넉하게 */
-  .escape.stage.dock.play .side .record p{font-size:.88rem;line-height:1.5}
-  /* 온도·문지기의 방의 찾은 기록: 제목과 본문을 한 문단으로 이어 줄 수를 줄인다 */
-  .escape.stage.dock.play:not(.r2) .side .record p br{display:none}
-  .escape.stage.dock.play:not(.r2) .side .record p b{margin-right:6px}
-  .escape.stage.dock.play:not(.r2) .side .record p{padding:7px 10px}
-  .escape.stage.dock.play .side > div > ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.88rem;line-height:1.5}
-
-  /* 온도의 방 오른쪽 판: 자물쇠까지 스크롤 없이 보이게 칸 높이를 줄인다 */
-  .escape.stage.dock .dial{gap:8px;padding:10px 16px}
-  .escape.stage.dock .dial-range{display:none}
-  .escape.stage.dock .dial-presets{align-items:center;flex-wrap:nowrap}
-  .escape.stage.dock .dial-name{display:inline;margin-right:4px;font-size:.9rem;color:var(--ink-soft)}
-  .escape.stage.dock .dial-presets .toggle{padding:8px 10px}
-  .escape.stage.dock.r4 .room-act > .dlg{margin-top:20px;padding-bottom:10px}
-  /* 세 답은 한 줄에 나란히 놓아 서로 같은지 한눈에 견준다 */
-  .escape.stage.dock .triple{list-style:none;padding:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:1rem}
-  .escape.stage.dock .triple li{padding:6px 8px;border-left-width:3px}
-  .escape.stage.dock .model-note{display:none}
-  .escape.stage.dock .locks{padding:10px 16px;gap:8px}
-  .escape.stage.dock .lock{padding:8px 10px;gap:2px}
-  .escape.stage.dock .lock > .muted{display:none}
-  .escape.stage.dock .lock-row{margin-top:2px}
-  .escape.stage.dock .lock-row .btn{min-height:40px;padding:6px 12px}
-  .escape.stage.dock .lock-row input{min-height:40px}
-
-  /* 문지기의 방: 공격 결과는 장면 위에 크게 펼친다. 오른쪽 판에는 요약 한 줄과 다시 보기 단추만 남긴다 */
-  .escape.stage.dock .room-act .wave-result .wave-list{display:none}
-  .escape.stage.dock .board-again{display:inline-flex;min-height:34px;align-items:center}
-  .escape.stage.dock .wave-board{display:flex;flex-direction:column;gap:10px;position:absolute;z-index:4;left:var(--gap);right:calc(var(--dock) + var(--gap) * 2);top:calc(var(--bar) + var(--gap));max-height:calc(100% - var(--bar) - var(--gap) * 2);overflow-y:auto;padding:14px 16px 16px;
-    --paper:#10141a;--sheet:#181e27;--ink:#eef0f2;--ink-soft:#b6bfc9;--rule:rgba(255,255,255,.2);--seal:#ff6b4f;--mark:#e3c341;--on-mark:#18202b;--ok:#6fdcaa;--warn:#f0b254;--bad:#ff9a91;color:var(--ink);color-scheme:dark;
-    background:#0d1117;border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 14px 44px rgba(0,0,0,.6)}
-  .escape.stage.dock .wave-board-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .escape.stage.dock .wave-board .wave-sum{font-size:1.02rem}
-  .escape.stage.dock .wave-board .wave-list{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-  .escape.stage.dock .wave-board .wave-list li{font-size:.94rem;line-height:1.5}
-  .escape.stage.dock .wave-board .wave-list li.visitor{grid-column:1 / -1}
-  .escape.stage.dock .defense{gap:8px;padding:10px 16px}
-  .escape.stage.dock .defense-prompt textarea{min-height:0;height:calc(var(--vh) * .17);resize:none}
-  /* 2차 공격: 검사 장치 두 칸을 나란히 놓고, 1차에서 읽은 안내 글은 뺀다 */
-  .escape.stage.dock .checks{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .escape.stage.dock .checks>div{padding:8px 10px;gap:4px}
-  .escape.stage.dock .check-options .toggle{min-height:38px;padding:6px 10px}
-  .escape.stage.dock .defense:has(.checks) .defense-base{display:none}
-  .escape.stage.dock .defense:has(.checks) .defense-prompt textarea{height:calc(var(--vh) * .145)}
-
-  /* 서가의 방: 그림 아래 세 칸 가운데 수첩을 가장 넓게. 낱말 쪽지는 오른쪽 판에 이미 있으므로 수첩에는 단서만 적는다 */
-  .escape.stage.split:not(.rg){--side-h:clamp(192px,calc(var(--vh) * .29),250px)}
-  .escape.stage.split:not(.rg) .side{left:var(--gap);width:var(--lw);grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr) minmax(0,.95fr)}
-  .escape.stage.split:not(.rg) .side .bag-items,.escape.stage.split:not(.rg) .side > .side-coach + div > h3 .mono{display:none}
-  .escape.stage.split .side .notebook{margin-top:4px}
-
-  /* 지시의 방 심문: 다음 수는 오른쪽 판 아래로 옮기고, 왼쪽은 증거 제출과 진술서만 둔다. 진술서는 고친 진술이 늘어도 다 보이게 높이를 넉넉히 잡는다 */
-  .escape.stage.talk{--tes-h:calc(100% - var(--bar) - var(--gap) * 3 - 200px)}
-  .escape.stage.talk .proto-body:has(.room-act.talk-cols) .side > .side-coach{display:none}
-  /* 왼쪽 위 판(증거 제출)과 왼쪽 아래 판(진술서)의 폭을 같게 맞춘다 */
   .escape.stage.talk .proto-body:has(.room-act.talk-cols) .side{width:min(530px,calc(var(--vw) - var(--dock) - var(--gap) * 3))}
-  .escape.stage.talk .proto-body:has(.room-act.talk-cols) .side > div{padding-left:14px;padding-right:14px}
-  .escape.stage.talk .proto-body:has(.room-act.talk-cols) .side > .side-coach + div{border-top:0}
-  .escape.stage.talk .proto-body:has(.room-act.talk-cols) .coach.in-room{display:flex;position:absolute;z-index:3;right:var(--gap);bottom:var(--gap);width:var(--dock);max-height:calc(var(--vh) * .4);overflow-y:auto;margin:0;align-items:center;gap:6px 12px;padding:8px 12px;
-    --paper:#10141a;--sheet:#181e27;--ink:#eef0f2;--ink-soft:#b6bfc9;--rule:rgba(255,255,255,.2);--seal:#ff6b4f;--mark:#e3c341;--on-mark:#18202b;color:var(--ink);color-scheme:dark;
-    background:rgba(12,15,21,.9);border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.4)}
-  .escape.stage.talk .proto-body:has(.room-act.talk-cols) .coach.in-room > p:first-child{flex:1 1 0;min-width:0}
-  .escape.stage.talk .room-act.talk-cols{max-height:calc(100% - var(--bar) - var(--gap) * 3 - 94px)}
-
-  /* 통과 화면: 배운 것, 단서, 같은 문제, 다음 방 단추가 가장 낮은 화면에서도 한 번에 보이게 칸 사이를 조금 줄인다 */
-  .escape.stage > .cleared-panel{gap:8px;padding:14px 16px}
-  .escape.stage .cleared-panel .quiz{padding:12px 14px}
-  .escape.stage .cleared-panel .quiz-options{gap:6px;margin:8px 0}
-  .escape.stage .cleared-panel .quiz-options button{padding:8px 12px}
+  .escape.stage.talk .proto-body:has(.room-act.talk-cols) .side > div:not(.side-coach),.escape.stage.talk .proto-body:has(.room-act.talk-cols) .side .coach{padding-left:14px;padding-right:14px}
+  /* 위 판이 넓어져 낮아진 만큼 진술서가 쓸 수 있는 높이를 늘린다. 고친 진술이 늘어도 넘겨 보지 않게 */
+  .escape.stage.talk{--tes-h:min(48%,340px)}
+  /* 표정 설명이 길 때 오른쪽 판과 겹치지 않게 폭을 조금 줄인다 */
+  .escape.stage.talk .stage-mood{max-width:280px}
 }

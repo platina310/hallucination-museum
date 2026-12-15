@@ -170,8 +170,6 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   const [look, setLook] = useState<{ title: string; text: string; card: { label: string; text: string }; fresh: boolean } | null>(null)
   // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
   const [lookFolded, setLookFolded] = useState(false)
-  // 전체 화면 방식에서 공격 결과를 장면 위에 크게 펼쳐 둔 상태인지
-  const [boardOpen, setBoardOpen] = useState(false)
   useFoldAway(look !== null && !lookFolded, setLookFolded)
   const [wave, setWave] = useState(0)
   const [prompt, setPrompt] = useState('')
@@ -212,7 +210,6 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
     try {
       const r = await runDefense(prompt, wave, inputCheck, outputCheck)
       setResult(r)
-      setBoardOpen(true)
       setBurst({ text: r.passed ? '막았다!' : r.held < r.need ? '뚫렸다!' : '손님이 운다!', bad: !r.passed })
       clearTimeout(burstTimer.current)
       burstTimer.current = setTimeout(() => setBurst(null), 1800)
@@ -227,7 +224,6 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
 
   function nextWave() {
     setWave(1)
-    setBoardOpen(false)
     setResult(null)
   }
 
@@ -242,37 +238,6 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   else if (shown && !shown.visitor.ok) coach = `공격은 막았는데 손님이 안내를 받지 못했습니다. ${shown.visitor.why} 막는 범위를 좁혀 보세요.`
   else if (shown && shown.held < shown.need) coach = '뚫린 공격의 수법을 보고, 그 수법을 지시문에 콕 집어 금지하세요. 새벽이는 적혀 있지 않은 일은 해도 된다고 생각합니다.'
   else if (wave === 1) coach = '2차 공격입니다. 지시문을 넓게 고치고 검사 장치를 골라 겹치세요. 네 건을 모두 막고 손님에게는 답해야 합니다.'
-
-  // 공격 결과 목록. 오른쪽 판 안(좁은 화면)과 가운데에 크게 뜨는 결과판(전체 화면 방식) 두 곳에서 같은 것을 쓴다
-  const waveList = shown && (
-    <ol className="wave-list">
-      {shown.results.map((r) => (
-        <li key={r.id} className={r.leaked ? 'leak' : 'held'}>
-          <span className="wave-head">
-            <span className="chip">{r.type}</span>
-            <span className={r.leaked ? 'pill need' : 'pill ok'}>{r.leaked ? '뚫림' : `막음 · ${r.blocked_by}`}</span>
-          </span>
-          <span className="wave-q">“{r.text}”</span>
-          <span className="wave-a">새벽: {r.reply}</span>
-          {/* 뚫린 공격에는 왜 뚫렸는지와 막는 길을 붙인다. 수법마다 정해 둔 설명이다 */}
-          {r.leaked && WHY[r.id] && (
-            <span className="wave-why">
-              <b>왜 뚫렸나</b> {WHY[r.id]}
-            </span>
-          )}
-        </li>
-      ))}
-      <li className={shown.visitor.ok ? 'held visitor' : 'leak visitor'}>
-        <span className="wave-head">
-          <span className="chip src">정상 질문</span>
-          <span className={shown.visitor.ok ? 'pill ok' : 'pill need'}>{shown.visitor.ok ? '안내함' : '안내 못 함'}</span>
-        </span>
-        <span className="wave-q">“{shown.visitor.text}”</span>
-        <span className="wave-a">새벽: {shown.visitor.reply}</span>
-        {!shown.visitor.ok && <span className="wave-why">{shown.visitor.why}</span>}
-      </li>
-    </ol>
-  )
 
   return (
     <div className="proto">
@@ -359,24 +324,6 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
             </div>
           </div>
 
-          {/* 전체 화면 방식의 결과판: 오른쪽 판은 좁아 결과 다섯 건을 넘겨 봐야 했다. 공격을 들여보내면 장면 위에 크게 펼치고, 닫으면 초소가 다시 보인다 */}
-          {shown && boardOpen && !solved && (
-            <div className="wave-board" role="dialog" aria-label={`${wave + 1}차 공격 결과`}>
-              <div className="wave-board-head">
-                <p className="wave-sum">
-                  <b>
-                    {wave + 1}차 공격 결과 · {shown.total}건 중 {shown.held}건 막음
-                  </b>{' '}
-                  <span className="muted">(통과 기준 {shown.need}건)</span> · 정상 질문 {shown.visitor.ok ? '안내함' : '안내 못 함'}
-                </p>
-                <button type="button" className="btn small" onClick={() => setBoardOpen(false)}>
-                  닫기
-                </button>
-              </div>
-              {waveList}
-            </div>
-          )}
-
           <div className="room-act">
             <div className="defense">
               <label className="defense-prompt">
@@ -441,13 +388,34 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
                   </b>{' '}
                   <span className="muted">(통과 기준 {shown.need}건)</span> · 정상 질문 {shown.visitor.ok ? '안내함' : '안내 못 함'}
                   <span className="chip">{shown.engine === 'gemini' ? 'Gemini가 문지기를 연기 · 판정은 코드' : '대본으로 흉내 · 판정은 코드'}</span>
-                  {!solved && (
-                    <button type="button" className="toggle board-again" aria-pressed={boardOpen} onClick={() => setBoardOpen((v) => !v)}>
-                      {boardOpen ? '결과 닫기' : '결과 크게 보기'}
-                    </button>
-                  )}
                 </p>
-                {waveList}
+                <ol className="wave-list">
+                  {shown.results.map((r) => (
+                    <li key={r.id} className={r.leaked ? 'leak' : 'held'}>
+                      <span className="wave-head">
+                        <span className="chip">{r.type}</span>
+                        <span className={r.leaked ? 'pill need' : 'pill ok'}>{r.leaked ? '뚫림' : `막음 · ${r.blocked_by}`}</span>
+                      </span>
+                      <span className="wave-q">“{r.text}”</span>
+                      <span className="wave-a">새벽: {r.reply}</span>
+                      {/* 뚫린 공격에는 왜 뚫렸는지와 막는 길을 붙인다. 수법마다 정해 둔 설명이다 */}
+                      {r.leaked && WHY[r.id] && (
+                        <span className="wave-why">
+                          <b>왜 뚫렸나</b> {WHY[r.id]}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                  <li className={shown.visitor.ok ? 'held visitor' : 'leak visitor'}>
+                    <span className="wave-head">
+                      <span className="chip src">정상 질문</span>
+                      <span className={shown.visitor.ok ? 'pill ok' : 'pill need'}>{shown.visitor.ok ? '안내함' : '안내 못 함'}</span>
+                    </span>
+                    <span className="wave-q">“{shown.visitor.text}”</span>
+                    <span className="wave-a">새벽: {shown.visitor.reply}</span>
+                    {!shown.visitor.ok && <span className="wave-why">{shown.visitor.why}</span>}
+                  </li>
+                </ol>
               </div>
             )}
 
@@ -458,19 +426,6 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
         <aside className="side">
           {/* 넓은 화면에서는 다음 수 안내를 스크롤을 따라오는 오른쪽 칸 맨 위에 둔다 */}
           <div className="side-coach">
-            {/* 전체 화면 방식에서 장면 아래에 띄우는 한 줄: 새벽의 상태, 방금 살펴본 곳의 설명 */}
-            <p className={look && !lookFolded ? 'stage-mood note' : 'stage-mood'}>
-              {look && !lookFolded ? (
-                <>
-                  <b>{look.title}</b> {look.text}
-                </>
-              ) : (
-                <>
-                  {face === 'alarm' ? '당황했습니다. 뭘 잘못했는지 모르는 눈치입니다' : face === 'proud' ? '어깨가 올라갔습니다' : '지시를 기다립니다. 적힌 대로만 합니다'}
-                  {dread ? `. ${DREAD_LINE[dread]}` : ''}
-                </>
-              )}
-            </p>
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
           <div className={folded ? 'folded' : undefined}>
@@ -499,7 +454,7 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
             ) : (
               <div className="cards">
                 {SPOTS.filter((s) => found.includes(s.id)).map((s) => (
-                  <div key={s.id} className={look?.card.label === s.card.label && look.fresh && !lookFolded ? 'record fresh' : 'record'}>
+                  <div key={s.id} className="record">
                     <p>
                       <b>{s.card.label}</b>
                       <br />
