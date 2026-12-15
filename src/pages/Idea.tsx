@@ -227,6 +227,13 @@ export default function Idea() {
               야간 점검을 나왔다가 미술관 수장고에 갇힌 조사관. 방마다 AI 하나가 문을 지키고, 그 AI의 허점을 찾아야 문이 열림. 허점 하나가 곧 LLM
               개념 하나
             </Head>
+            <div className="keyline">
+              <b>실제로 있었던 일</b> 2026년 12월 15일에 공개된 대국민 AI 서비스 가운데 하나가 한국어 질문에는 답을 거부하고, 같은 사안을 영어로 묻자 자세히
+              답했다는 보도. 막아 둔 것을 돌려 물으면 뚫리는, 지시의 방과 같은 수법{' '}
+              <a href="https://www.koreaherald.com/article/10970052" target="_blank" rel="noreferrer">
+                코리아헤럴드 보도 (12월 15일)
+              </a>
+            </div>
             <h3 className="sub-h" id="since">
               5주차 공유 때와 지금
             </h3>
