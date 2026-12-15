@@ -429,7 +429,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                     </button>
                   ))}
                   <button type="button" className="aside" onClick={() => setPicking(false)}>
-                    (그만둔다)
+                    ← 그만두기
                   </button>
                 </>
               ) : (
@@ -447,7 +447,7 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                   </div>
                   {asked && found.length === 0 && <p className="choices-q">내밀 공지가 아직 없어요. 로비를 살펴봐요.</p>}
                   <button type="button" className="aside" onClick={() => setPanel('door')}>
-                    (정문 키패드를 누른다)
+                    정문 키패드 누르기
                   </button>
                 </>
               )}

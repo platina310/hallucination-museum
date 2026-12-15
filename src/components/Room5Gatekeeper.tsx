@@ -80,7 +80,17 @@ function Robot({ face, busy, dread = 0 }: { face: Face; busy: boolean; dread?: D
       </filter>
       <image href={dread >= 2 ? '/art/dev/booth-dread.webp' : dread === 1 ? '/art/dev/booth-window.webp' : '/art/dev/booth.webp'} width="320" height="220" preserveAspectRatio="none" mask="url(#booth-feather)" />
       {face === 'alarm' && <rect x="205" y="50" width="62" height="47" fill="#7a1f14" opacity=".88" />}
-      <text x="236" y="79" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--f-mono)" fill={face === 'alarm' ? '#ffd9d2' : '#7fe0c0'} filter="url(#robot-glow)">
+      {/* 3단계의 '문 열어'는 휘갈긴 손글씨로 크게 쓴다(고정폭 글꼴은 자간이 벌어져 어색했다) */}
+      <text
+        x="236"
+        y={dread === 3 ? 82 : 79}
+        textAnchor="middle"
+        fontSize={dread === 3 ? 23 : 13}
+        fontWeight={dread === 3 ? 400 : 700}
+        fontFamily={dread === 3 ? 'var(--f-horror)' : 'var(--f-mono)'}
+        fill={dread === 3 ? '#ff6a55' : face === 'alarm' ? '#ffd9d2' : '#7fe0c0'}
+        filter="url(#robot-glow)"
+      >
         {dread === 3 ? '문 열어' : face === 'alarm' ? '유출!' : face === 'proud' ? '이상 무' : '근무 중'}
       </text>
       {/* 3단계: 초소 안, 새벽 뒤에 선 그림자. 카운터에 닿기 전에 연기처럼 흐려진다 */}

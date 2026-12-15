@@ -1,4 +1,5 @@
 /* 설계: 수사 진술조서 양식. 차가운 공문서 종이 위에 괘선과 인주색 도장 하나. 나머지는 조용하게. */
+@font-face{font-family:"East Sea Dokdo Sub";src:url(/fonts/east-sea-dokdo-sub.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 :root{
   --paper:#e9ece8; --sheet:#f8f9f6; --ink:#18202b; --ink-soft:#4f5b68; --rule:#c2c9cc;
   --seal:#bf2f1b; --mark:#f0d24a; --on-mark:#18202b;
@@ -6,6 +7,8 @@
   --f-display:"Nanum Myeongjo","Noto Serif KR","Apple SD Gothic Neo",serif;
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --f-mono:"IBM Plex Mono","D2Coding",ui-monospace,monospace;
+  /* 하드 모드에서 방이 변했을 때 쓰는 휘갈긴 손글씨. East Sea Dokdo(SIL OFL 1.1)에서 쓰는 글자만 뽑아 함께 싣는다 */
+  --f-horror:"East Sea Dokdo Sub","East Sea Dokdo",var(--f-display);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -964,6 +967,11 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .clear-clip{margin:0 0 12px;max-width:560px;border:1px solid var(--rule);background:#0b0e13;line-height:0;aspect-ratio:16/9;overflow:hidden}
 .clear-clip video{width:100%;height:100%;display:block;object-fit:cover}
 .ending{align-self:stretch;border:1.5px solid var(--ink);background:#06080b;padding:0;margin:0}
+/* 엔딩 영상은 스크롤하지 않아도 화면 안에 다 들어오게 높이에 맞춰 줄인다. 조작 단추는 영상 아래에 따로 둔다(브라우저 기본 조작 줄은 영상 속 자막 상자를 덮는다) */
+.ending .intro-frame video{width:min(100%,calc((100vh - 190px) * 16 / 9));margin:0 auto;cursor:pointer}
+.ending-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 10px;background:#06080b;border-top:1px solid rgba(255,255,255,.14)}
+.ending-ctl button{font:inherit;font-size:.9rem;min-height:40px;padding:6px 14px;color:#eef0f2;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer}
+.ending-ctl button:hover,.ending-ctl button:focus-visible{border-color:#fff;background:rgba(255,255,255,.08)}
 /* 별관 하드 모드: 보존실은 얼고, 초소는 바깥의 무언가가 다가온다. 방 배경 그림도 단계에 따라 바뀐다 */
 .gallery.lab.dread-1{box-shadow:inset 0 0 60px rgba(220,240,255,.35)}
 .gallery.lab.dread-2,.gallery.lab.dread-3{background-image:url(/art/bg/lab-dread.webp);box-shadow:inset 0 0 80px rgba(220,240,255,.4)}
@@ -1047,9 +1055,9 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.room-dread .bd-drip,.room-dread .bd-vig,.room-dread .bd-hand{animation:none}.room-dread .bd-drop,.room-dread .bd-flash{display:none}}
 @media (max-width:820px){.room-dread .seam{display:none}}
 /* 방을 푼 뒤(하드 모드): 테두리 띠가 두꺼워지고 화면 전체가 더 어둡다 */
-.lv-4 .bd-rim{height:22px}
-.lv-4 .bd-vig{box-shadow:inset 0 0 200px rgba(60,0,0,.5),inset 0 0 60px rgba(0,0,0,.3)}
-.lv-4 .bd-stain{opacity:1;width:420px;height:320px}
+.lv-4 .bd-rim{height:10px}
+.lv-4 .bd-vig{box-shadow:inset 0 0 160px rgba(60,0,0,.38),inset 0 0 50px rgba(0,0,0,.25)}
+.lv-4 .bd-stain{opacity:.8;width:280px;height:210px}
 /* ── 하드 모드: 방을 푼 직후 연출 (HardFinale) ─────────────────── */
 .finale{position:fixed;inset:0;z-index:80;overflow:hidden}
 .fin-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(40,0,0,0) 35%,rgba(50,0,0,.55) 75%,rgba(20,0,0,.9) 100%);opacity:0;animation:fin-vig 2.8s ease-in forwards}
@@ -1058,7 +1066,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fin-sheet{position:absolute;inset:0;filter:url(#fin-goo)}
 .fin-rim{position:absolute;left:0;right:0;top:0;height:0;background:linear-gradient(#2e0101,#6e0907 60%,#8a110d);animation:fin-rim 2.6s cubic-bezier(.3,.1,.5,1) forwards}
 .fin-rim b{position:absolute;border-radius:50%;background:#8a110d}
-@keyframes fin-rim{to{height:6vh}}
+@keyframes fin-rim{to{height:3%}}
 .fin-drip{position:absolute;top:0;height:0;filter:url(#fin-goo);animation-name:fin-pour;animation-timing-function:cubic-bezier(.35,.05,.6,1);animation-fill-mode:forwards}
 @keyframes fin-pour{from{height:0}to{height:var(--len)}}
 .fin-face{position:absolute;inset:0;opacity:0;background:#000}
@@ -1080,7 +1088,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fin-skip:focus-visible{outline:2px solid #fff;outline-offset:2px;opacity:1}
 /* 동작 줄이기: 핏줄기는 다 내려온 채로, 얼굴은 천천히 나타나기만 */
 .finale.still .fin-drip{animation:none;height:var(--len)}
-.finale.still .fin-rim{animation:none;height:6vh}
+.finale.still .fin-rim{animation:none;height:3%}
 .finale.still .fin-vig{animation:none;opacity:1}
 .finale.still .fin-face{animation:none;transition:opacity .8s}
 .finale.still .fin-face img{animation:none}
@@ -1405,7 +1413,9 @@ footer .fold{margin-top:0}
   .escape.stage > .stage-title{display:block;position:absolute;z-index:2;left:28px;bottom:26px;max-width:min(560px,calc(var(--vw) * 0.42));text-shadow:0 2px 10px #000}
   .escape.stage > .stage-title .mono{font-size:.86rem;color:var(--mark)}
   .escape.stage > .stage-title b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,calc(var(--vw) * 0.05),4.4rem);line-height:1.15;margin:2px 0 8px}
-  .escape.stage > .stage-title p{font-size:1rem;line-height:1.6;color:#e3e6ea}
+  .escape.stage > .stage-title p{font-size:1rem;line-height:1.6;color:#e3e6ea;word-break:keep-all}
+  /* 문장 하나가 줄 중간에서 끊기지 않게 문장 단위로 줄을 바꾼다 */
+  .escape.stage > .stage-title p .sent{display:inline-block}
 
   /* 통과 화면: 문지기 영상이 화면을 채우고, 배운 것과 같은 문제는 오른쪽 위 판에.
      영상은 판의 바탕보다 뒤에 깔려야 하므로 판에는 z-index와 뒤 흐림을 주지 않는다(주면 영상이 판 위로 올라온다) */
@@ -1710,6 +1720,19 @@ footer .fold{margin-top:0}
   .escape.stage .final{display:contents}
   .escape.stage .final-head{display:none}
 }
+/* 정문(PC와 태블릿): 그림 아래 칸을 스크롤하지 않고 한눈에 읽게 한다. 다음 수는 오른쪽 판 맨 위로 옮기고,
+   아래에는 단서 수첩과 찾은 공지만 넓게 둔다. 공지 두 장은 나란히 놓는다 */
+@media (orientation:landscape) and (min-width:1000px) and (min-height:560px){
+  .escape.stage.split.rg{--side-h:clamp(196px,calc(var(--vh) * .3),260px)}
+  .escape.stage.split.rg .side{left:var(--gap);width:var(--lw);grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .escape.stage.split.rg .side > .side-coach{display:none}
+  .escape.stage.split.rg .side > .side-coach + div{border-left:0}
+  .escape.stage.split.rg .side > .side-coach + div > p{display:none}
+  .escape.stage.split.rg .side > div:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-content:start}
+  .escape.stage.split.rg .side > div:last-child > :is(h3,p){grid-column:1 / -1;margin-bottom:0}
+  .escape.stage.split.rg .side .found-card{margin:0}
+  .escape.stage.split.rg .room-act > .coach.in-room{display:flex;order:-1;border-top:0;border-bottom:1px solid var(--glass-line)}
+}
 /* 환각·온도·문지기의 방(PC와 태블릿): 왼쪽 위의 판(다음 수, 참고 자료, 기록)과 왼쪽 아래의 판(살펴본 결과)을 판 하나로 잇는다.
    위에서부터 다음 수, 방금 살펴본 결과, 참고 자료, 기록. 자리가 모자라면 칸마다 그 안에서 넘긴다. 깜빡임 단추는 왼쪽 아래 구석에 따로 둔다 */
 @media (orientation:landscape) and (min-width:1000px) and (min-height:560px){
@@ -1722,8 +1745,11 @@ footer .fold{margin-top:0}
      나머지 칸은 제 높이를 다 쓴다. 살펴본 결과는 무엇을 찾았는지만 짧게 알리고, 찾은 것의 본문은 아래 목록에서 읽는다 */
   .escape.stage.dock.play .scene-look{order:1;flex:none;max-height:none;overflow:visible;border-top:1px solid var(--rule)}
   .escape.stage.dock.play .scene-look .found-card > span:not(.mono){display:none}
-  .escape.stage.dock.play .side > div:not(.side-coach){order:2;flex:none;overflow:visible;border-top:1px solid var(--rule)}
-  .escape.stage.dock.play.r2 .side > div:nth-child(2):not(.folded),.escape.stage.dock.play:not(.r2) .side > div:last-child{flex:0 1 auto;min-height:74px;overflow-y:auto}
+  .escape.stage.dock.play .side > div:not(.side-coach){order:2;flex:0 1 auto;min-height:74px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--rule)}
+  .escape.stage.dock.play .side > div.folded{flex:none;min-height:0;overflow:visible}
+  /* 긴 칸이 먼저 줄어든다. 그래도 모자랄 때만 다른 칸이 줄어든다(다음 수에 힌트가 길게 펼쳐졌을 때) */
+  .escape.stage.dock.play.r2 .side > div:nth-child(2):not(.folded),.escape.stage.dock.play:not(.r2) .side > div:last-child{flex-shrink:200}
+  .escape.stage.dock.play .side > div.side-coach{flex:0 .01 auto;min-height:96px;overflow-y:auto}
   .escape.stage.dock.play .side > div:not(.side-coach) > h3{position:sticky;top:-9px;z-index:1;margin:-9px -14px 6px;padding:9px 14px 5px;background:#14181e}
   .escape.stage.dock.play .side > div.folded > h3{margin-bottom:-9px;padding-bottom:9px}
   .escape.stage.dock.play .side > div:last-child{border-bottom-width:1px;border-radius:0 0 10px 10px}

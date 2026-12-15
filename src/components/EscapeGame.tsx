@@ -580,7 +580,13 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
         <div className="stage-title" aria-hidden="true">
           <span className="mono">방 {room.id} · {room.guard}</span>
           <b>{room.name}</b>
-          <p>{room.how}</p>
+          <p>
+            {room.how.split(/(?<=[.!?])\s+/).map((sent, i) => (
+              <span key={i} className="sent">
+                {sent}{' '}
+              </span>
+            ))}
+          </p>
         </div>
       )}
 

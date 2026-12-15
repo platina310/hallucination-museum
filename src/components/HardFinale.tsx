@@ -12,28 +12,24 @@ const SCENE: Record<number, { img: string; alt: string; line: string; pos: strin
   5: { img: '/art/finale/booth.webp', alt: '초소 안 검은 그림자가 우는 얼굴의 새벽이 머리에 손을 얹고 있다', line: '새벽이는 이제 문을 열어 줘요. 저한테만.', pos: '44% 40%' },
 }
 
-// 쏟아지는 핏줄기: 위치, 굵기(px), 최종 길이, 쏟아지는 데 걸리는 시간(초), 시작 지연(초)
+// 쏟아지는 핏줄기: 위치, 굵기(px), 최종 길이, 쏟아지는 데 걸리는 시간(초), 시작 지연(초).
+// 처음에는 굵은 줄기 열한 개가 화면 끝까지 내려와 방을 다 덮었는데, 지나치다는 의견으로 줄기 수와 굵기, 길이를 절반쯤으로 줄였다
 const POUR: { x: number; w: number; len: number; dur: number; at: number }[] = [
-  { x: 1.2, w: 44, len: 100, dur: 2.4, at: 0 },
-  { x: 9.5, w: 22, len: 52, dur: 1.7, at: 0.5 },
-  { x: 18.6, w: 54, len: 92, dur: 2.5, at: 0.2 },
-  { x: 29.4, w: 18, len: 38, dur: 1.4, at: 0.9 },
-  { x: 38.2, w: 40, len: 78, dur: 2.1, at: 0.3 },
-  { x: 50.1, w: 58, len: 100, dur: 2.6, at: 0 },
-  { x: 61.7, w: 20, len: 46, dur: 1.6, at: 0.7 },
-  { x: 70.3, w: 46, len: 86, dur: 2.3, at: 0.2 },
-  { x: 81.6, w: 24, len: 58, dur: 1.8, at: 0.6 },
-  { x: 90.2, w: 50, len: 100, dur: 2.5, at: 0.3 },
-  { x: 98.4, w: 30, len: 70, dur: 2.0, at: 0.1 },
+  { x: 2, w: 22, len: 62, dur: 2.2, at: 0 },
+  { x: 16, w: 14, len: 34, dur: 1.6, at: 0.5 },
+  { x: 34, w: 24, len: 54, dur: 2.2, at: 0.2 },
+  { x: 55, w: 16, len: 40, dur: 1.7, at: 0.6 },
+  { x: 74, w: 26, len: 66, dur: 2.4, at: 0.1 },
+  { x: 93, w: 18, len: 46, dur: 1.9, at: 0.4 },
 ]
 
 // 핏물 막 아래 가장자리의 방울
-const BEADS: { x: number; r: number; dy: number }[] = Array.from({ length: 48 }, (_, i) => {
+const BEADS: { x: number; r: number; dy: number }[] = Array.from({ length: 30 }, (_, i) => {
   const rnd = (n: number) => {
     const k = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453
     return k - Math.floor(k)
   }
-  return { x: rnd(1) * 100, r: 5 + rnd(2) * rnd(3) * 30, dy: rnd(4) * 26 }
+  return { x: rnd(1) * 100, r: 4 + rnd(2) * rnd(3) * 14, dy: rnd(4) * 12 }
 })
 
 const POUR_MS = 3000
@@ -108,7 +104,7 @@ export default function HardFinale({ room, onDone }: { room: number; onDone: () 
           <i
             key={i}
             className="fin-drip"
-            style={{ left: `${d.x}%`, width: `calc(var(--k) * ${d.w}px)`, marginLeft: `calc(var(--k) * ${-d.w / 2}px)`, ['--len' as string]: `${d.len}vh`, animationDuration: `${d.dur}s`, animationDelay: `${d.at}s` }}
+            style={{ left: `${d.x}%`, width: `calc(var(--k) * ${d.w}px)`, marginLeft: `calc(var(--k) * ${-d.w / 2}px)`, ['--len' as string]: `${d.len}%`, animationDuration: `${d.dur}s`, animationDelay: `${d.at}s` }}
           >
             <b className="bd-stem" />
             <b className="bd-tip" style={{ width: `calc(var(--k) * ${d.w * 1.12}px)`, height: `calc(var(--k) * ${d.w * 1.4}px)` }} />

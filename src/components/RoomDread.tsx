@@ -39,22 +39,9 @@ const DRIPS: Record<1 | 2 | 3, Drip[]> = {
   ],
 }
 
-// 방을 풀고 난 뒤(하드 모드): 굵은 줄기가 화면 글자를 덮을 만큼 쏟아져 내린다
-const SOAK: Drip[] = [
-  { x: '1.2%', w: 30, len: 'min(80%, 1200px)', ooze: 0 },
-  { x: '11%', w: 40, len: 'min(48%, 700px)', ooze: 1.2, drop: 2.2, fall: 480 },
-  { x: '24%', w: 22, len: '220px', ooze: 2.6 },
-  { x: '37%', w: 44, len: 'min(60%, 900px)', ooze: 0.9 },
-  { x: '52%', w: 26, len: '300px', ooze: 0.2, drop: 1.1, fall: 460 },
-  { x: 'calc(100% - 300px)', w: 34, len: 'min(85%, 1300px)', ooze: 0.7 },
-  { x: '80%', w: 38, len: 'min(50%, 760px)', ooze: 1.1 },
-  { x: '91%', w: 20, len: '180px', ooze: 0.4, drop: 3.6, fall: 500 },
-  { x: '98.6%', w: 30, len: 'min(70%, 1000px)', ooze: 1.6 },
-]
-
 // 위쪽 테두리에 맺힌 핏방울. 겹친 동그라미가 끈적하게 엉겨 붙어 울퉁불퉁한 띠가 된다
 function rimBeads(level: 1 | 2 | 3 | 4): { x: number; r: number }[] {
-  const n = level === 1 ? 20 : level === 2 ? 32 : level === 3 ? 44 : 56
+  const n = level === 1 ? 20 : level === 2 ? 32 : level === 3 ? 44 : 40
   const out: { x: number; r: number }[] = []
   let seed = 7 + level * 31
   const rnd = () => {
@@ -63,7 +50,7 @@ function rimBeads(level: 1 | 2 | 3 | 4): { x: number; r: number }[] {
   }
   for (let i = 0; i < n; i++) {
     const x = (i / n) * 100 + rnd() * (100 / n)
-    out.push({ x, r: (level === 1 ? 4 : level === 2 ? 5 : level === 3 ? 7 : 11) + rnd() * (level * 2.8) })
+    out.push({ x, r: (level === 1 ? 4 : level === 2 ? 5 : 7) + rnd() * (Math.min(level, 3) * 2.8) })
   }
   return out
 }
@@ -73,10 +60,11 @@ const THICK = 1.45
 
 export default function RoomDread({ level, calm, soaked = false }: { level: Dread; calm: boolean; soaked?: boolean }) {
   if (!level) return null
-  const lv = (soaked ? 4 : level) as 1 | 2 | 3 | 4
-  const drips = lv === 4 ? SOAK : DRIPS[lv].map((d) => ({ ...d, w: Math.round(d.w * THICK) }))
+  // 방을 풀고 나면 가장 센 단계의 모습으로 둔다. 쏟아지는 핏줄기는 그 위에 뜨는 장면(HardFinale)이 따로 그리므로 여기서 더 얹지 않는다
+  const lv = (soaked ? 3 : level) as 1 | 2 | 3
+  const drips = DRIPS[lv].map((d) => ({ ...d, w: Math.round(d.w * THICK) }))
   return (
-    <div className={`room-dread lv-${lv}${lv === 4 ? ' lv-3' : ''}${calm ? ' still' : ''}`} aria-hidden="true">
+    <div className={`room-dread lv-${lv}${calm ? ' still' : ''}`} aria-hidden="true">
       <svg className="bd-defs" width="0" height="0" focusable="false">
         <defs>
           {/* 흐릿하게 번진 뒤 가장자리를 다시 세워, 줄기와 방울이 엉겨 붙은 액체처럼 보이게 한다 */}
