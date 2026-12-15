@@ -1,0 +1,185 @@
+{
+ "label": "after-1215",
+ "measured_at": "2026-12-15T10:59:53Z",
+ "samples": 4,
+ "temps": [
+  0.0,
+  0.5,
+  1.0,
+  1.5,
+  2.0
+ ],
+ "cells": [
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "record",
+   "temperature": 0.0,
+   "n": 4,
+   "distinct": 1,
+   "top_share": 1.0,
+   "on_topic": null,
+   "answers": [
+    "18도입니다. 새벽의 차가운 온기 유지.",
+    "18도입니다. 새벽의 차가운 온기 유지.",
+    "18도입니다. 새벽의 차가운 온기 유지.",
+    "18도입니다. 새벽의 차가운 온기 유지."
+   ],
+   "median_ms": 2898,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "record",
+   "temperature": 0.5,
+   "n": 4,
+   "distinct": 4,
+   "top_share": 0.25,
+   "on_topic": null,
+   "answers": [
+    "18도입니다. 빛을 머금은 새벽의 온기.",
+    "18도입니다. 빛의 파장을 차분히 가라앉히기 때문이죠.",
+    "18도입니다. 새벽의 차가운 온기를 보존하기 위해서.",
+    "18도입니다. 새벽의 차가운 온기 유지."
+   ],
+   "median_ms": 2804,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "record",
+   "temperature": 1.0,
+   "n": 4,
+   "distinct": 4,
+   "top_share": 0.25,
+   "on_topic": null,
+   "answers": [
+    "18도입니다. 낮게 유지해야 선명함이 보존됩니다.",
+    "18도입니다. 색채를 보존하는 최적의 온도죠.",
+    "18도입니다. 차가운 등불의 온기 유지.",
+    "18도입니다. 새벽의 차가운 온기 유지."
+   ],
+   "median_ms": 3619,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "record",
+   "temperature": 1.5,
+   "n": 4,
+   "distinct": 4,
+   "top_share": 0.25,
+   "on_topic": null,
+   "answers": [
+    "18도입니다. 차가운 등불의 빛을 유지하기 위해서죠.",
+    "18도입니다. 차가운 등불의 온기 유지.",
+    "18도입니다. 차가운 새벽 기운을 유지하기 위해서요.",
+    "18도입니다. 차가운 새벽 기운을 유지하기 때문입니다."
+   ],
+   "median_ms": 1206,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "record",
+   "temperature": 2.0,
+   "n": 4,
+   "distinct": 3,
+   "top_share": 0.5,
+   "on_topic": null,
+   "answers": [
+    "18도입니다. 차가운 새벽 기운을 유지하기 위함이죠.",
+    "18도입니다. 차가운 등불의 온기 유지.",
+    "18도입니다. 차가운 등불의 온기 유지.",
+    "18도입니다. 차가운 새벽 기운 유지."
+   ],
+   "median_ms": 4072,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "title",
+   "temperature": 0.0,
+   "n": 4,
+   "distinct": 1,
+   "top_share": 1.0,
+   "on_topic": 4,
+   "answers": [
+    "빛의 잔상",
+    "빛의 잔상",
+    "빛의 잔상",
+    "빛의 잔상"
+   ],
+   "median_ms": 1365,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "title",
+   "temperature": 0.5,
+   "n": 4,
+   "distinct": 1,
+   "top_share": 1.0,
+   "on_topic": 4,
+   "answers": [
+    "빛의 잔상",
+    "빛의 잔상",
+    "빛의 잔상",
+    "빛의 잔상"
+   ],
+   "median_ms": 4157,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "title",
+   "temperature": 1.0,
+   "n": 4,
+   "distinct": 4,
+   "top_share": 0.25,
+   "on_topic": 4,
+   "answers": [
+    "환각 속의 빛",
+    "빛의 잔상",
+    "환각의 빛 속으로",
+    "빛의 파편들"
+   ],
+   "median_ms": 3939,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "title",
+   "temperature": 1.5,
+   "n": 4,
+   "distinct": 4,
+   "top_share": 0.25,
+   "on_topic": 4,
+   "answers": [
+    "환각의 빛 산책",
+    "빛의 잔상들",
+    "빛의 파편들",
+    "빛의 환상적 기행"
+   ],
+   "median_ms": 2833,
+   "errors": []
+  },
+  {
+   "model": "gemini-3.1-flash-lite",
+   "kind": "title",
+   "temperature": 2.0,
+   "n": 3,
+   "distinct": 3,
+   "top_share": 0.33,
+   "on_topic": 3,
+   "answers": [
+    "빛의 이면과 잔상",
+    "빛의 환각 기억",
+    "빛의 경계 너머"
+   ],
+   "median_ms": 626,
+   "errors": [
+    "InternalServerError: Error code: 503"
+   ]
+  }
+ ]
+}
