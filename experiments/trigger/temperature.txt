@@ -3,4 +3,4 @@
 # 2026-11-27 밤: 온도의 방이 네 번을 한꺼번에 묻자 여덟 번 모두 실패. 한꺼번에 묻는 것이 원인인지 확인
 # 2026-12-15: 실제 모델에서 다이얼 0~1.5까지 세 답이 같고 2.0에서만 달라진다는 플레이 피드백. 지금 상태를 다시 잼
 # 기록 질문의 지시문 후보 셋을 잼 (temperature_sweep.py의 CANDIDATES)
-cand2-1215 gemini-3.1-flash-lite 0,1,1.5,2 5 recordD,recordE,recordH
+cand3-1215 gemini-3.1-flash-lite 0,0.5,1,1.5,2 4 recordR1,recordR2
