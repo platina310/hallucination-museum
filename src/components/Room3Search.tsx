@@ -733,6 +733,7 @@ export default function Room3Search({
                 </span>
               ))}
             </div>
+            {memos.length === 0 && <p className="muted stage-only">자료실을 살펴 찾은 단서가 여기에 적혀요.</p>}
             {memos.length > 0 && (
               <ul className="notebook gap-top">
                 {memos.map((m) => (
