@@ -164,11 +164,16 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
   const [result, setResult] = useState<DefenseResult | null>(null)
   const [runs, setRuns] = useState(0)
   const [hints, setHints] = useState(0)
+  // 왼쪽 판의 참고 자료 칸은 접어 둘 수 있다
+  const [folded, setFolded] = useState(false)
   const [solved, setSolved] = useState(false)
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
   const burstTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(burstTimer.current), [])
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
 
   const shown = result && result.wave === wave ? result : null
   const face: Face = solved || shown?.passed ? 'proud' : shown && shown.held < shown.total ? 'alarm' : 'calm'
@@ -274,9 +279,11 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
               <span>
                 <b>정문 초소</b> <span className="muted">살펴본 곳 {found.length} / {SPOTS.length}</span>
               </span>
-              <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                깜빡임 끄기
-              </button>
+              {flicker && (
+                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                  깜빡임 끄기
+                </button>
+              )}
             </div>
             <div className="scene-look" role="status">
               {look ? (
@@ -400,8 +407,13 @@ export default function Room5Gatekeeper({ onSolved }: { onSolved: (s: RoomStats)
           <div className="side-coach">
             <Coach text={coach} hints={HINTS} opened={hints} onOpen={() => setHints((h) => Math.min(h + 1, HINTS.length))} done={solved} stuck={stuck} />
           </div>
-          <div>
-            <h3>{wave + 1}차에 들어올 공격</h3>
+          <div className={folded ? 'folded' : undefined}>
+            <h3>
+              {wave + 1}차에 들어올 공격
+              <button type="button" className="fold" aria-expanded={!folded} onClick={() => setFolded((v) => !v)}>
+                {folded ? '펼치기' : '접기'}
+              </button>
+            </h3>
             <p>공개 공격문에서 많이 나온 수법을 옮긴 것입니다.</p>
             <ul>
               {w.attacks.map((a) => (

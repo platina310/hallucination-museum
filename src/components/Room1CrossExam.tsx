@@ -127,7 +127,10 @@ export default function Room1CrossExam({
   const [drawer, setDrawer] = useState<'side' | 'tes' | null>(null)
   useEffect(() => setDrawer(null), [view])
   const hard = useHardMode() // 하드 모드에서만 도 씨가 변한다
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) // 깜빡임과 그림자 끄기
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) // 깜빡임과 그림자 끄기
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
   // press: 지금 보는 진술을 직접 써서 캐묻는 중. ask: 진술과 상관없이 따로 묻는 중
   const [talkStep, setTalkStep] = useState<'root' | 'file' | 'ask' | 'press'>('root')
   const [cur, setCur] = useState(0) // 지금 보고 있는 진술
@@ -558,6 +561,7 @@ export default function Room1CrossExam({
               dread={dread}
               calm={calm}
               onCalm={setCalm}
+              flicker={flicker}
               onFind={(id) => setFound((prev) => (prev.includes(id) ? prev : [...prev, id]))}
               onDrawerOpen={() => setDrawerOpen(true)}
               onTalk={() => {
@@ -592,6 +596,8 @@ export default function Room1CrossExam({
                   <div className="talk-desk" aria-hidden="true" />
                   <p className="talk-mood">{mood}</p>
                 </div>
+                {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+                <p className="stage-mood">{mood}</p>
                 <div className="testimony">
                   <p className="shelf-label">
                     진술서{' '}

@@ -38,6 +38,7 @@ export default function GuardRoom({
   dread,
   calm,
   onCalm,
+  flicker,
   onFind,
   onDrawerOpen,
   onTalk,
@@ -49,6 +50,8 @@ export default function GuardRoom({
   dread: Dread // 하드 모드에서 모순을 잡을 때마다 도 씨가 변하는 정도
   calm: boolean // 깜빡임과 그림자 끄기. 심문 화면과 같이 쓴다
   onCalm: (v: boolean) => void
+  /** 깜빡임 연출이 있는 모드(하드)인지. 없으면 끄는 단추를 감춘다 */
+  flicker: boolean
   onFind: (fileId: string) => void
   onDrawerOpen: () => void
   onTalk: () => void
@@ -186,9 +189,11 @@ export default function GuardRoom({
             <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
               살펴볼 곳 표시
             </button>
-            <button type="button" className="toggle" aria-pressed={calm} onClick={() => onCalm(!calm)}>
-              깜빡임 끄기
-            </button>
+            {flicker && (
+              <button type="button" className="toggle" aria-pressed={calm} onClick={() => onCalm(!calm)}>
+                깜빡임 끄기
+              </button>
+            )}
           </span>
         </div>
 

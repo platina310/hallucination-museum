@@ -115,6 +115,11 @@ td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .side > div{padding:14px 16px;border-top:1px solid var(--rule)}
 .side > div:first-child{border-top:0}
 .side h3{font-size:.9rem;margin-bottom:6px}
+.side h3:has(.fold){display:flex;align-items:baseline;gap:8px}
+.side h3 .fold{margin-left:auto;flex:none;padding:2px 8px;font:inherit;font-size:.74rem;font-weight:500;color:var(--ink-soft);background:transparent;border:1px solid var(--rule);border-radius:4px;cursor:pointer}
+.side h3 .fold:hover,.side h3 .fold:focus-visible{color:var(--ink);border-color:var(--ink-soft)}
+.side > div.folded > :not(h3){display:none}
+.side > div.folded > h3{margin-bottom:0}
 .side p,.side li{font-size:.86rem}
 .side dl{margin:0;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:2px 8px;font-size:.86rem}
 .side dt{color:var(--ink-soft)} .side dd{margin:0}
@@ -1268,7 +1273,7 @@ footer .fold{margin-top:0}
    그림과 단추는 예전 배치보다 작아지지 않게 판의 폭을 잡았다(선택 판 500px 이상, 참고 판 300px, 진술서 530px) */
 /* 적용 범위: 가로로 긴 화면 가운데 (가) 가로 1000px, 세로 560px 이상인 PC와 가로로 눕힌 태블릿, (나) 그보다 낮은 화면인 가로로 눕힌 폰(가로 600px 이상. 아이폰은 눕히면 노치 여백만큼 폭이 줄어 734px쯤 된다).
    (나)에서는 자리가 좁아 증거 제출 칸과 진술서를 접어 두고 맨 위 줄의 단추로 펼친다. 세로로 든 폰과 좁은 창은 예전 배치 그대로다 */
-.stage-full,.stage-title,.stage-tabs,.look-close,.rotate-hint{display:none}
+.stage-full,.stage-title,.stage-tabs,.look-close,.rotate-hint,.stage-mood{display:none}
 .stage-probe{position:fixed;inset:0;pointer-events:none;background:transparent;z-index:-1}
 @media (max-width:1100px) and (orientation:portrait) and (pointer:coarse){
   .rotate-hint{display:block;align-self:stretch;margin:0 0 10px;padding:8px 12px;font-size:.88rem;line-height:1.5;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--mark);border-radius:4px}
@@ -1420,7 +1425,11 @@ footer .fold{margin-top:0}
 /* (가) 넓은 화면의 심문: 화면 가득 키운 도 씨가 너무 커 보여 조금 줄인다. 표정 설명은 머리 바로 위에 둔다 */
 @media (orientation:landscape) and (min-width:1000px) and (min-height:560px){
   .escape.stage.talk .talk-who{height:58%;bottom:7.5%}
-  .escape.stage.talk .talk-mood{top:max(calc(var(--bar) + 8px),calc(34.5% - 38px))}
+  .escape.stage.talk .stage-mood{top:max(calc(var(--bar) + 8px),calc(34.5% - 38px))}
+  /* 환각·온도의 방: 가운데 자리의 맨 아래. 서가의 방과 정문: 장면 그림의 아래쪽 가운데 */
+  .escape.stage.dock .stage-mood{display:block;left:var(--left);right:calc(var(--dock) + var(--gap) * 2);bottom:10px;width:fit-content;max-width:calc(var(--free) - 20px);margin:0 auto}
+  /* 서가의 방과 정문에서는 장면 아래 띠(.room-scene)가 기준이라, 띠 바로 위 = 장면 그림의 아래쪽 가운데에 둔다 */
+  .escape.stage.split .stage-mood{display:block;left:50%;bottom:calc(100% + 11px);transform:translateX(-50%);max-width:calc(var(--sw) * .72);font-size:.84rem}
   .escape.stage.talk .burst{top:24%}
 }
 /* (가) 그림이 화면을 채우는 방(환각, 온도, 문지기): 전시실이나 보존실이 화면을 덮고, 주인공은 가운데 빈 자리에 선다.
@@ -1566,7 +1575,7 @@ footer .fold{margin-top:0}
   .escape.stage .proto-body:has(.room-act.talk-cols):not(.drawer-side) .side{top:auto;bottom:var(--gap);left:var(--gap);width:calc(var(--vw) - var(--dock) - var(--gap) * 3);max-height:42%}
   .escape.stage .talk-cols > .testimony{display:none}
   .escape.stage .drawer-tes .talk-cols > .testimony{display:block;z-index:5;top:calc(var(--bar) + var(--gap));bottom:var(--gap);width:calc(var(--vw) - var(--dock) - var(--gap) * 3);max-height:none}
-  .escape.stage.talk .talk-mood{max-width:calc(var(--vw) - var(--dock) - 40px);font-size:.8rem}
+  .escape.stage.talk .stage-mood{top:calc(var(--bar) + 8px);font-size:.8rem}
   .escape.stage.talk .talk-who{height:68%;bottom:3%}
   .escape.stage .talk-cols > .dlg{margin:20px 12px 0}
   .escape.stage .talk-cols > .choices{padding:8px 12px 10px}
@@ -1617,6 +1626,7 @@ footer .fold{margin-top:0}
   /* 전시실, 보존실, 초소: 왼쪽 자리를 통째로 쓴다 */
   .escape.stage.dock .gallery{position:fixed;z-index:0;left:var(--gap);top:calc(var(--bar) + var(--gap));width:var(--lw);height:var(--lh);display:flex;flex-direction:column;justify-content:flex-end;padding:6px 6px 0;border:0;border-radius:6px}
   .escape.stage.dock .gallery .gallery-mood{display:none}
+  .escape.stage:is(.dock,.split) .stage-mood{display:none}
   .escape.stage.dock .gallery-stage{padding:0 4px}
   .escape.stage.dock .art-wall{padding:6px 4px 6px}
   .escape.stage.dock .art-frame svg{height:max(96px,calc(var(--lh) - 92px))}
@@ -1684,9 +1694,14 @@ footer .fold{margin-top:0}
   /* 서버 기록 안내 같은 부가 문구는 작고 흐리게 */
   .escape.stage .side p.fine{font-size:.74rem;line-height:1.45;color:var(--ink-soft);opacity:.75}
   /* 한글 이름표와 꼬리말은 고정폭 대신 본문 글꼴로(한글이 고정폭에서는 자간이 벌어져 어수선하다). 숫자 칸과 암호 입력만 고정폭을 쓴다 */
-  .escape.stage :is(.mono,.dlg-name,.coach p b,.cleared-lesson b,.cleared-clue b,.quiz-result b,.mission-goal b,.choices-q,.msg .who,.testimony .latest b,.wave-why b,.dial-ends,.eyebrow){font-family:var(--f-body);letter-spacing:0;font-variant-numeric:tabular-nums}
+  .escape.stage :is(.mono,.dlg-name,.coach p b,.cleared-lesson b,.cleared-clue b,.quiz-result b,.mission-goal b,.choices-q,.msg .who,.testimony .latest b,.wave-why b,.dial-ends,.eyebrow,.claim-list .d){font-family:var(--f-body);letter-spacing:0;font-variant-numeric:tabular-nums}
+  .escape.stage .claim-list .d{font-size:.8rem}
   /* 내가 한 일의 이름표: 밝은 바탕에 어두운 글(흰 바탕에 흰 글이라 보이지 않던 것) */
   .escape.stage .dlg-name.me{background:#e6e9ec;color:#18202b}
+  /* 표정 설명: 장면 안의 것은 감추고 장면 밖에 그린 것(.stage-mood)을 쓴다. 장면 위를 흐르는 핏물보다 위에 있어 글이 가려지지 않는다 */
+  .escape.stage :is(.talk-mood,.gallery-mood){display:none}
+  .escape.stage .stage-mood{display:block;position:absolute;z-index:2;margin:0;width:max-content;padding:4px 12px;border-radius:999px;background:rgba(7,9,12,.72);color:#fff;font-size:.86rem;line-height:1.4;text-align:center;pointer-events:none}
+  .escape.stage.talk .stage-mood{left:var(--fig-x);transform:translateX(-50%);max-width:300px}
   /* 하드 모드의 핏물은 장면 위, 판 뒤로 흐른다(글을 가리지 않는다). 방을 풀었을 때 쏟아지는 핏물만 화면 전체를 덮는다 */
   .escape.stage .room-dread:not(.lv-4){z-index:1}
 }
@@ -1703,9 +1718,14 @@ footer .fold{margin-top:0}
   .escape.stage.dock.play .side > div,.escape.stage.dock.play .scene-look{position:relative;z-index:2;flex:0 1 auto;min-height:0;width:var(--sidew);margin:0;overflow-y:auto;overscroll-behavior:contain;
     background:var(--glass);border:solid var(--glass-line);border-width:0 1px;border-radius:0;box-shadow:none;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
   .escape.stage.dock.play .side > div.side-coach{order:0;flex:none;border-top-width:1px;border-radius:10px 10px 0 0}
-  /* 살펴본 결과는 짧게(길면 그 칸 안에서 넘긴다). 자리가 모자라면 맨 아래 칸부터 줄어든다 */
-  .escape.stage.dock.play .scene-look{order:1;flex:none;max-height:min(24%,180px);border-top:1px solid var(--rule)}
-  .escape.stage.dock.play .side > div:not(.side-coach){order:2;min-height:64px;border-top:1px solid var(--rule)}
-  .escape.stage.dock.play .side > div:last-child{flex-shrink:50;border-bottom-width:1px;border-radius:0 0 10px 10px}
+  /* 칸마다 따로 잘리면 글이 겹친 것처럼 지저분해 보인다. 그래서 내용이 긴 칸 하나(환각의 방은 기록 카드, 나머지는 찾은 기록)만 그 안에서 넘기고,
+     나머지 칸은 제 높이를 다 쓴다. 살펴본 결과는 무엇을 찾았는지만 짧게 알리고, 찾은 것의 본문은 아래 목록에서 읽는다 */
+  .escape.stage.dock.play .scene-look{order:1;flex:none;max-height:none;overflow:visible;border-top:1px solid var(--rule)}
+  .escape.stage.dock.play .scene-look .found-card > span:not(.mono){display:none}
+  .escape.stage.dock.play .side > div:not(.side-coach){order:2;flex:none;overflow:visible;border-top:1px solid var(--rule)}
+  .escape.stage.dock.play.r2 .side > div:nth-child(2):not(.folded),.escape.stage.dock.play:not(.r2) .side > div:last-child{flex:0 1 auto;min-height:74px;overflow-y:auto}
+  .escape.stage.dock.play .side > div:not(.side-coach) > h3{position:sticky;top:-9px;z-index:1;margin:-9px -14px 6px;padding:9px 14px 5px;background:#14181e}
+  .escape.stage.dock.play .side > div.folded > h3{margin-bottom:-9px;padding-bottom:9px}
+  .escape.stage.dock.play .side > div:last-child{border-bottom-width:1px;border-radius:0 0 10px 10px}
   .escape.stage.dock.play .scene-bar{order:9;margin-top:auto;align-self:flex-start}
 }

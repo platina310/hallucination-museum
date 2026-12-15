@@ -1,5 +1,6 @@
 // 정문. 본관 세 방에서 얻은 단서를 조합해야 열린다. 방들과 같은 방식으로, 로비를 뒤지고 관장 AI와 대화한다.
 // 관장 AI는 2024년 규칙을 자신 있게 말한다. 게시판 포스터 뒤에 가려진 최근 공지를 찾아야 한다.
+import { useHardMode } from '../game/mode'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { checkFinalCode } from '../api'
@@ -71,7 +72,10 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
   const [open, setOpen] = useState(false)
   const [hints, setHints] = useState(0)
   const [showSpots, setShowSpots] = useState(false)
-  const [calm, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [calmPref, setCalm] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  // 깜빡임 연출은 하드 모드에만 있다. 일반 모드에서는 늘 꺼 두고 끄는 단추도 보이지 않는다
+  const flicker = useHardMode()
+  const calm = calmPref || !flicker
   const [shade, setShade] = useState(false)
   const [burst, setBurst] = useState<{ text: string; bad: boolean } | null>(null)
   const burstTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -314,6 +318,8 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
               <p className="talk-mood">{mood}</p>
               {burst && <span className={burst.bad ? 'burst' : 'burst ok'}>{burst.text}</span>}
             </div>
+            {/* 전체 화면 방식에서는 표정 설명을 장면 밖에 한 번 더 그린다. 장면 위를 흐르는 핏물이 글을 가리지 않게 판과 같은 높이에 띄운다 */}
+            <p className="stage-mood">{mood}</p>
 
             <div className="scene-bar">
               <span>
@@ -323,9 +329,11 @@ export default function FinalGate({ tries, onTry }: { tries: number; onTry: (cor
                 <button type="button" className="toggle" aria-pressed={showSpots} onClick={() => setShowSpots((v) => !v)}>
                   살펴볼 곳 표시
                 </button>
-                <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
-                  깜빡임 끄기
-                </button>
+                {flicker && (
+                  <button type="button" className="toggle" aria-pressed={calm} onClick={() => setCalm((v) => !v)}>
+                    깜빡임 끄기
+                  </button>
+                )}
               </span>
             </div>
 
