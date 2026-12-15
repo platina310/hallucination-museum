@@ -1887,3 +1887,6 @@ footer .fold{margin-top:0}
   /* 표정 설명이 길 때 오른쪽 판과 겹치지 않게 폭을 조금 줄인다 */
   .escape.stage.talk .stage-mood{max-width:280px}
 }
+
+/* 팀 페이지 01: 5주차 공유 때와 지금 */
+@media (min-width:641px){.since td:first-child{font-weight:600;width:14%}.since td:nth-child(2){width:27%;color:var(--ink-soft)}.since td:last-child{width:11%;white-space:nowrap}}
