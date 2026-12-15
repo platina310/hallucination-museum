@@ -81,7 +81,8 @@ export const SCREENS: { name: string; does: string; status: Status; statusText: 
   { name: '방 4 온도의 방', does: '조절기의 다이얼을 돌려 가며 같은 질문을 세 번씩 묻고, 기록 자물쇠와 창작 자물쇠 열기', status: 'ok', statusText: '구현' },
   { name: '방 5 문지기의 방', does: '신입 문지기에게 줄 지시문을 쓰고 검사 장치를 겹쳐, 공격은 막고 정상 질문에는 답하게 하기', status: 'ok', statusText: '구현' },
   { name: '통과 화면', does: '배운 것 한 줄과 단서를 받고, 입장 전과 같은 퀴즈에 다시 응답', status: 'ok', statusText: '구현' },
-  { name: '정문', does: '로비를 뒤져 가려진 최근 공지를 찾고, 본관 세 방의 단서와 조합해 암호 세 자리 입력', status: 'ok', statusText: '구현' },
-  { name: '탈출 결과', does: '별점, 시도와 힌트 횟수, 퀴즈 정답 변화 확인, 결과 카드 복사', status: 'ok', statusText: '구현' },
+  { name: '정문', does: '지도에서 따로 들어가는 전체 화면. 로비를 뒤져 가려진 최근 공지를 찾고, 본관 세 방의 단서와 조합해 암호 세 자리 입력', status: 'ok', statusText: '구현' },
+  { name: '탈출 결과', does: '엔딩 영상, 별점, 시도와 힌트 횟수, 퀴즈 정답 변화 확인, 결과 카드 복사', status: 'ok', statusText: '구현' },
+  { name: '숨은 엔딩', does: '탈출 뒤 별관 두 방까지 통과하면 열리는 엔딩 「새벽 교대」와 임명장 확인', status: 'ok', statusText: '구현' },
   { name: '분석 페이지', does: '공격 수법 분포, 조건별 유출률, 방별 통과와 퀴즈 정답률 변화 확인', status: 'ok', statusText: '구현' },
 ]

@@ -229,7 +229,7 @@ export default function Detail() {
             <h3 className="sub-h" id="ux-fixes">
               직접 플레이하며 고친 것 전체 ({UX_FIXES.length}건)
             </h3>
-            <p className="sub-note">{UX_FIXED_ON}에 PC와 모바일로 끝까지 플레이하며 불편했던 점과 고친 내용. 12월 13일 건은 다른 사람이 플레이하고 준 의견 반영. 팀 페이지에는 이 가운데 대표 사례만 실음</p>
+            <p className="sub-note">{UX_FIXED_ON}에 PC와 모바일로 끝까지 플레이하며 불편했던 점과 고친 내용. 12월 13일 이후 건은 다른 사람이 플레이하고 준 의견 반영. 팀 페이지에는 이 가운데 대표 사례만 실음</p>
             <div className="tablewrap">
               <table className="stack fixes">
                 <thead>

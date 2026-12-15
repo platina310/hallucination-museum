@@ -46,7 +46,7 @@ npm run build    # 타입 검사 후 dist/ 생성
 | 경로 | 역할 |
 |---|---|
 | `src/pages/Idea.tsx` | 팀 페이지 (`/`, 발표 URL). 발표 순서(`AGENDA`), 방별 AI와 코드의 역할(`WHO_DOES`), 접는 상자(`Fold`) |
-| `public/shots/` | 팀 페이지에 싣는 게임 화면 그림. 일반 모드, PC 1366x768과 모바일 390x844에서 촬영 |
+| `public/shots/` | 팀 페이지에 싣는 게임 화면 그림. 일반 모드, PC 1366x768(전체 화면 게임 방식)과 폰 세로 390x844, 폰 가로 844x390에서 촬영 |
 | `src/pages/Game.tsx` | 게임 화면 (`/game`, 예전 주소 `/prototype`) |
 | `src/pages/Detail.tsx` | 상세 자료 (`/detail`). 표 내용은 파일 위쪽 배열만 수정 |
 | `src/App.tsx` | 주소로 화면 선택. 팀 페이지만 먼저 싣고 게임·상세·분석 화면은 들어왔을 때 내려받음 |
@@ -155,7 +155,7 @@ npm run build    # 타입 검사 후 dist/ 생성
 
 | 무엇을 | 어떻게 | 결과 | 원본 |
 |---|---|---|---|
-| 서버 전체 | 가짜 모델로 60건 테스트. main에 서버 코드를 올릴 때마다 GitHub Actions에서 실행 | 모두 통과 | `backend/tests/test_api.py` |
+| 서버 전체 | 가짜 모델로 62건 테스트. main에 서버 코드를 올릴 때마다 GitHub Actions에서 실행 | 모두 통과 | `backend/tests/test_api.py` |
 | 지시문 조건별 암호 유출 | 공개 공격문 표본 100건(영어)과 팀이 쓴 65건(한국어)을 조건마다 그대로 입력, 코드로 판정 | 영어: N 4, G 15, A 0, B 0, C 0건. 한국어: N 29, A 2, B 1, C 0건 | `data/experiment/` |
 | 유출 판정 규칙 | 저장된 답을 사람이 직접 읽고 코드 판정과 대조 | 영어 실제 유출 14건 중 3건 누락, 한국어 5건 누락과 1건 오판. 규칙을 보강해 다시 판정하고 테스트로 고정 | `backend/app/attacks.py` |
 | 사서의 답 | 답에 받은 문서에 없는 네 자리 숫자가 있거나 받지 않은 문서를 근거로 대면 정해진 답으로 교체 | 교체하면 화면에 까닭 표시 | `backend/app/room3.py` |
@@ -312,7 +312,7 @@ FAKE_LLM=1 python -m pytest -q   # 키 없이 테스트
 | 응답 속도 측정 | 배포 서버에 실제 요청을 보내 방별 응답 시간을 구간(모델, 임베딩, DB)별로 측정. 별관 두 방의 실제 모델 답도 함께 기록. 측정 요청은 플레이 기록에서 제외 | 없음 | `data/perf/latency_*` |
 | 온도 점검 | temperature가 답을 바꾸는지 모델별로 측정. 온도의 방에 쓸 모델을 고른 근거 | `GEMINI_API_KEY` | `data/perf/temperature_*` |
 | 서버 깨워 두기 | 10분마다 `/health`와 `/stats` 호출. Render 무료 서버와 DB가 잠들어 첫 화면이 대본으로 뜨는 일을 줄임. 모델은 부르지 않음 | 없음 | 없음 |
-| 서버 테스트 | 서버 코드를 main에 올리면 가짜 모델로 60건 테스트 | 없음 | 없음 |
+| 서버 테스트 | 서버 코드를 main에 올리면 가짜 모델로 62건 테스트 | 없음 | 없음 |
 
 GitHub 저장소의 Actions 탭에서 작업을 고르고 Run workflow를 누르면 실행. 서버 깨워 두기는 예약 작업이라 저절로 돌고, 같은 탭의 Disable workflow로 끔. 자동 실험은 조건 하나에 모델을 한 번 호출하므로 무료 등급에서는 한 번에 300회 이하 권장. `experiments/trigger/experiment.txt`에 옵션을 줄마다 적어 올려도 실행
 
