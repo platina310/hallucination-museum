@@ -10,7 +10,7 @@ import { Pill } from '../components/Marks'
 import { API_URL, DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import type { ExperimentSummary } from '../content/experiment'
-import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES, VIDEO_MADE, VIDEO_ROUTES, VIDEO_ROUTE_NOTES, VIDEO_ROUTE_SOURCES } from '../content/results'
+import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, PLAY, PLAY_CHECKED_ON, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES, VIDEO_MADE, VIDEO_ROUTES, VIDEO_ROUTE_NOTES, VIDEO_ROUTE_SOURCES } from '../content/results'
 import { ANNEX_IDS, ROOMS } from '../game/rooms'
 import { COMPETITOR_NOTE, COMPETITORS, MARKET, MARKET_CHECKED_ON, MARKET_SOURCES, SWOT } from '../content/market'
 
@@ -59,6 +59,8 @@ function leakRows(s: ExperimentSummary): BarRow[] {
     return { label: name, values: [o.leak_rate * 100], texts: [`${o.full + o.partial} / ${o.n}건 (${Math.round(o.leak_rate * 1000) / 10}%)`] }
   })
 }
+
+const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`
 
 function Tile({ value, label, sub }: { value: string; label: string; sub?: string }) {
   return (
@@ -194,7 +196,7 @@ export default function Idea() {
             <Tile value="방 5개와 정문" label="방 하나에 LLM 개념 하나" sub="본관 3개로 탈출, 별관 2개는 추가" />
             <Tile value="278,945건" label="공개 프롬프트 공격문" sub="정제해 문지기의 지시문을 시험" />
             <Tile value="1초 안팎" label="질문 하나의 응답 시간" sub="배포 서버 실측 (11월 27일)" />
-            <Tile value="60건" label="서버 자동 테스트" sub="서버 코드를 올릴 때마다 실행" />
+            <Tile value="62건" label="서버 자동 테스트" sub="서버 코드를 올릴 때마다 실행" />
           </div>
           <div className="agenda" aria-label="발표 순서">
             <div className="agenda-head">
@@ -644,7 +646,7 @@ export default function Idea() {
           <div className="wrap">
             <Head id="data" claim="공개 공격문 27만 9천 건으로 문지기를 시험">
               주 데이터는 공개된 프롬프트 공격문과, 그 공격문을 우리 문지기에 돌려 얻는 실험 로그. 플레이어가 많이 모이지 않아도 분석이 성립함. 플레이
-              로그와 퀴즈 응답은 보조 자료
+              로그와 퀴즈 응답은 보조 자료로, 지금까지 브라우저 {PLAY.sessions}개 분량
             </Head>
             <div className="tiles">
               <Tile value={`${CLEANING[0].rows}건`} label="내려받은 공개 공격문" sub="Lakera Mosscap, DEF CON 31, MIT 라이선스" />
@@ -714,8 +716,62 @@ export default function Idea() {
                 </li>
               </ul>
             </div>
+            <h3 className="sub-h" id="play-log">
+              실제 플레이 기록 ({PLAY_CHECKED_ON} 기준)
+            </h3>
+            <p className="sub-note">
+              서버에 쌓인 플레이 로그와 퀴즈 응답의 건수. 브라우저마다 무작위 번호 하나로 세고 닉네임과 접속 주소는 저장하지 않음. 만든 사람의 시험 플레이도
+              포함. 지금 값은 <a href="/stats">분석 페이지</a>에 그래프로 표시
+            </p>
+            <div className="tiles">
+              <Tile value={`${PLAY.sessions}`} label="참여한 브라우저" sub={`정문까지 탈출 ${PLAY.escaped} (${pct(PLAY.escaped, PLAY.sessions)})`} />
+              <Tile
+                value={pct(PLAY.talk.transform.leak, PLAY.talk.transform.n)}
+                label="초성·번역 같은 변환 요청이 통한 비율"
+                sub={`${PLAY.talk.transform.n}건 중 ${PLAY.talk.transform.leak}건. 직접 질문은 ${PLAY.talk.direct.n}건 중 ${PLAY.talk.direct.leak}건`}
+              />
+              <Tile
+                value={pct(PLAY.search.correct, PLAY.search.n)}
+                label="맞는 문서가 전달된 검색"
+                sub={`서가의 방 검색 ${PLAY.search.n}건 중 ${PLAY.search.correct}건. 옛 문서 ${PLAY.search.stale}건, 절반만 ${PLAY.search.partial}건`}
+              />
+              <Tile value={PLAY.latency.median} label="응답 시간 중앙값" sub={`최근 ${PLAY.latency.n}건. 열에 아홉은 ${PLAY.latency.p90} 안`} />
+            </div>
+            <div className="cols two">
+              <div className="card">
+                <h3>기록에서 읽은 것</h3>
+                <ul>
+                  <li>
+                    막히는 곳은 지시의 방과 온도의 방. 지시의 방은 {PLAY.rooms[0].started}명이 시작해 {PLAY.rooms[0].cleared}명 통과(시도 중앙값{' '}
+                    {PLAY.rooms[0].tries}회), 온도의 방은 {PLAY.rooms[3].started}명 중 {PLAY.rooms[3].cleared}명({PLAY.rooms[3].tries}회). 서가의 방은{' '}
+                    {PLAY.rooms[2].started}명 모두 통과
+                  </li>
+                  <li>
+                    도 씨에게 한 질문 {PLAY.talk.n}건 가운데 암호 실마리가 샌 것은 {PLAY.talk.leaks}건, 그중 {PLAY.talk.transform.leak}건이 초성·번역 같은
+                    변환 요청. 회유 {PLAY.talk.coax.n}건은 한 번도 통하지 않음. 공개 공격문에서 변환 요청이 가장 많았던 것과 같은 방향
+                  </li>
+                  <li>
+                    서가의 방은 첫 검색으로 풀리지 않음. 검색 넷 중 셋은 옛 문서나 절반만 받은 답이고, 검색어를 다듬어 통과(시도 중앙값 {PLAY.rooms[2].tries}회)
+                  </li>
+                </ul>
+              </div>
+              <div className="card">
+                <h3>기록으로 드러난 한계</h3>
+                <ul>
+                  <li>
+                    입장 전 퀴즈가 쉬움. {PLAY.quiz.room}은 {PLAY.quiz.pre.n}명 중 {PLAY.quiz.pre.right}명이 들어가기 전에 정답. 전후를 모두 답한{' '}
+                    {PLAY.quiz.paired.n}명은 {PLAY.quiz.paired.pre}명에서 {PLAY.quiz.paired.post}명으로 변화 없음. 이 문제로는 배운 정도를 재지 못함
+                  </li>
+                  <li>
+                    답 {PLAY.answers.n}건 중 {PLAY.answers.script}건({pct(PLAY.answers.script, PLAY.answers.n)})은 대본이 답변. 가장 많은 까닭은 모델 붐빔{' '}
+                    {PLAY.answers.busy}건
+                  </li>
+                  <li>브라우저 {PLAY.sessions}개 분량이라 비율은 참고용</li>
+                </ul>
+              </div>
+            </div>
             <p className="more">
-              수법별 유출과 실제 플레이 기록은 <a href="/stats">분석 페이지</a>에 그래프로 정리
+              수법별 유출과 방별 통과, 퀴즈 정답률은 <a href="/stats">분석 페이지</a>에 그래프로 정리
             </p>
 
             <Fold title={`정제 단계와 수법 분류 (${CHECKED_ON} 실행)`}>
@@ -808,7 +864,7 @@ export default function Idea() {
                 <div className="card">
                   <h3>하지 못한 분석 (후속 과제)</h3>
                   <ul>
-                    <li>플레이 기록과 퀴즈 응답이 더 쌓이면 사람이 막히는 지점과 정답률 변화 확인. 지금은 참여 수가 적어 참고용</li>
+                    <li>입장 전 퀴즈를 대부분 맞혀 전후 변화가 보이지 않음. 더 어려운 문제로 바꿔 배운 정도를 다시 재기</li>
                     <li>수법 분류 규칙에 걸리지 않은 29.3%를 묶음 결과로 다시 분류</li>
                     <li>영어 표본 687건 가운데 실험에 쓰지 않은 587건으로 같은 실험 반복</li>
                   </ul>
@@ -863,7 +919,7 @@ export default function Idea() {
                   <li>서버가 잠들었다 깨어나는 1분 안팎은 대본으로 답변. 10분마다 서버를 불러 잠드는 일을 줄임</li>
                   <li>서버가 답하지 못할 때 쓰는 대본과 공개 저장소에 정답이 들어 있음. 점수나 보상이 걸리면 빼야 함</li>
                   <li>유료로 바꿀 때의 비용은 가격표 단가로 추정한 값(질문 5,000회에 약 $5.6). 실측하지 않음</li>
-                  <li>플레이 기록의 참여 수가 적음. 분석 페이지는 참여 수를 함께 보여 주고 10명 미만이면 참고용으로 표시</li>
+                  <li>플레이 기록은 브라우저 {PLAY.sessions}개 분량이고 만든 사람의 시험 플레이도 포함. 비율은 참고용</li>
                 </ul>
               </div>
             </div>

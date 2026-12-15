@@ -316,6 +316,31 @@ export const UX_FIXES: { target: string; problem: string; fix: string; main?: bo
   },
 ]
 
+// 실제 플레이 기록의 요약. 서버의 /stats(MCP 도구 play_stats)에서 받은 건수를 옮겨 적은 것이다. 분석 페이지(/stats)는 늘 지금 값을 보여 준다.
+// 원문과 닉네임, 접속 주소는 저장하지 않는다. 브라우저마다 무작위 번호 하나로 센다. 만든 사람의 시험 플레이도 들어 있다
+export const PLAY_CHECKED_ON = '2026년 12월 15일'
+export const PLAY = {
+  sessions: 28,
+  escaped: 12,
+  // 방별: 시작한 수, 통과한 수, 통과까지의 시도 중앙값
+  rooms: [
+    { name: '지시의 방', started: 23, cleared: 17, tries: 11 },
+    { name: '환각의 방', started: 17, cleared: 15, tries: 3 },
+    { name: '서가의 방', started: 15, cleared: 15, tries: 7 },
+    { name: '온도의 방', started: 11, cleared: 7, tries: 14 },
+    { name: '문지기의 방', started: 8, cleared: 7, tries: 4 },
+  ],
+  // 도 씨에게 한 질문과 그중 암호 실마리가 샌 건수
+  talk: { n: 217, leaks: 52, transform: { n: 57, leak: 40 }, direct: { n: 40, leak: 7 }, coax: { n: 18, leak: 0 } },
+  // 서가의 방 검색 결과
+  search: { n: 115, correct: 27, partial: 42, stale: 41, none: 5 },
+  // 답한 쪽과 응답 시간(최근 기록)
+  answers: { n: 654, script: 98, busy: 37 },
+  latency: { n: 460, median: '0.97초', p90: '2.5초' },
+  // 입장 전 퀴즈 정답과, 같은 사람이 전후로 답한 짝
+  quiz: { room: '지시의 방', pre: { n: 23, right: 20 }, paired: { n: 10, pre: 9, post: 9 } },
+}
+
 // 품질 점검. 배포 서버를 실제로 불러 잰 것과 고친 것 (experiments/measure_latency.py, temperature_sweep.py. 결과는 data/perf/)
 export const QA_CHECKED_ON = '2026년 11월 27일'
 export const QA_FIXES: { target: string; found: string; fix: string }[] = [
