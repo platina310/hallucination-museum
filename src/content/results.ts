@@ -502,3 +502,15 @@ export const VIDEO_ROUTE_SOURCES: { label: string; url: string }[] = [
   { label: 'ToolColumn, Seedance 2.5 구독과 API 경로', url: 'https://www.toolcolumn.com/tools/seedance' },
   { label: 'OpenAI 도움말, API 사용료는 ChatGPT 구독과 별도', url: 'https://help.openai.com/en/articles/8156019-is-api-usage-included-in-chatgpt-subscriptions' },
 ]
+
+// 5주차 아이디어 공유(프로토타입) 때 보여 준 것과 지금. 팀 페이지 01 구역의 표. 8주차 발표는 이 표의 "지금"을 중심으로 진행한다
+export const SINCE_W5: { what: string; then: string; now: string; to: string; toText: string }[] = [
+  { what: 'AI의 답', then: '정해진 대본. 서버 연결 전', now: 'Gemini가 답하고 서버 코드가 판정. 12초 안에 답하지 못하면 그 요청만 대본이 대신', to: '#ai', toText: '03 시스템' },
+  { what: '서가의 방 검색', then: '낱말이 들어 있는 문서 찾기', now: '임베딩 검색(Gemini Embedding 2, pgvector). 유사도 상위 3건만 사서에게 전달', to: '#ai', toText: '03 시스템' },
+  { what: '방', then: '본관 방 3개와 정문. 방 4·5는 일정이 밀리면 빼기로 함', now: '방 5개와 정문, 숨은 엔딩. 방 4·5는 탈출 뒤 열리는 별관', to: '#topic', toText: '01 무엇을' },
+  { what: '화면', then: '글과 단추로 푸는 화면', now: '방을 뒤지고 대화를 고르는 전체 화면 게임. 인트로 영상, 그림, 방마다 다른 음악, 하드 모드', to: '#play', toText: '04 사용성' },
+  { what: '데이터', then: '플레이 기록을 주 데이터로 모을 계획', now: '공개 공격문 278,945건을 정제해 자동 실험. 플레이 기록은 보조', to: '#data', toText: '05 데이터' },
+  { what: '에이전트·MCP', then: '적용 여부 미정', now: '읽기 전용 MCP 도구 5개. Claude가 게임 서버의 검색과 집계를 호출', to: '#ai', toText: '03 시스템' },
+  { what: '시장과 경쟁', then: '비슷한 게임 한 건과 비교', now: '경쟁·대체 서비스 비교 표, SWOT, 시장 자료', to: '#problem', toText: '02 왜' },
+  { what: '검증', then: '계획만 있음', now: '서버 자동 테스트 62건, 응답 속도와 보안 점검, 계획과 달랐던 것의 기록', to: '#trials', toText: '07 검증' },
+]

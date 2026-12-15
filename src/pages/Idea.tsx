@@ -10,7 +10,7 @@ import { Pill } from '../components/Marks'
 import { API_URL, DATASETS, IDEA_URL, GAME_URL, REPO_URL, SCHEDULE, SCREENS, SWAGGER_URL, TEAM } from '../content/shared'
 import { EXPERIMENT_EN, EXPERIMENT_KO, experimentDay, experimentRows } from '../content/experiment'
 import type { ExperimentSummary } from '../content/experiment'
-import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, PLAY, PLAY_CHECKED_ON, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, TRIALS, UX_FIXED_ON, UX_FIXES, VIDEO_MADE, VIDEO_ROUTES, VIDEO_ROUTE_NOTES, VIDEO_ROUTE_SOURCES } from '../content/results'
+import { ATTACK_TYPES, CHECKED_ON, CLEANING, COSTS, COST_CHECKED_ON, COST_NOTE, EXPERIMENT_NOTES, PLAY, PLAY_CHECKED_ON, QA_CHECKED_ON, QA_FIXES, SECURITY_CHECKS, SINCE_W5, TRIALS, UX_FIXED_ON, UX_FIXES, VIDEO_MADE, VIDEO_ROUTES, VIDEO_ROUTE_NOTES, VIDEO_ROUTE_SOURCES } from '../content/results'
 import { ANNEX_IDS, ROOMS } from '../game/rooms'
 import { COMPETITOR_NOTE, COMPETITORS, MARKET, MARKET_CHECKED_ON, MARKET_SOURCES, SWOT } from '../content/market'
 
@@ -227,6 +227,35 @@ export default function Idea() {
               야간 점검을 나왔다가 미술관 수장고에 갇힌 조사관. 방마다 AI 하나가 문을 지키고, 그 AI의 허점을 찾아야 문이 열림. 허점 하나가 곧 LLM
               개념 하나
             </Head>
+            <h3 className="sub-h" id="since">
+              5주차 공유 때와 지금
+            </h3>
+            <div className="tablewrap">
+              <table className="stack since">
+                <thead>
+                  <tr>
+                    <th>항목</th>
+                    <th>5주차 공유 때</th>
+                    <th>지금</th>
+                    <th>자세히</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SINCE_W5.map((r) => (
+                    <tr key={r.what}>
+                      <td data-label="항목">{r.what}</td>
+                      <td data-label="5주차">{r.then}</td>
+                      <td data-label="지금">{r.now}</td>
+                      <td data-label="자세히">
+                        <a href={r.to}>{r.toText}</a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="more">5주차에는 서가의 방 하나를 정해진 대본으로 시연. 주차별 경과는 08 구역의 접힌 표</p>
+            <h3 className="sub-h">방 다섯 개와 정문, 숨은 엔딩</h3>
             <div className="shots">
               {ROOMS.map((r) => (
                 <figure className="shot" key={r.id}>
@@ -259,6 +288,32 @@ export default function Idea() {
                   </span>
                   <span className="shot-concept">AI가 아는 것은 학습한 시점까지. 그 뒤에 바뀐 것은 최근 문서로 확인</span>
                   <span className="shot-meta">관장 AI · 본관 세 방의 단서를 조합한 암호 세 자리</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/hidden.jpg" title="화면 전체 보기">
+                  <img src="/shots/hidden-s.jpg" alt="숨은 엔딩 「새벽 교대」 첫 장면" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>숨은 엔딩 「새벽 교대」</b>
+                    <Pill kind="plan">별관까지 통과</Pill>
+                  </span>
+                  <span className="shot-concept">문지기 다섯이 그 방에서 배운 것을 한마디씩 되짚는 뒷이야기</span>
+                  <span className="shot-meta">탈출한 뒤 별관 두 방까지 통과하면 열림 · 새 그림 없이 통과 영상의 마지막 장면을 사용</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/hidden-award.jpg" title="화면 전체 보기">
+                  <img src="/shots/hidden-award-s.jpg" alt="숨은 엔딩의 마지막 장, 명예 점검원 임명장" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>숨은 엔딩의 임명장</b>
+                    <Pill kind="plan">별관까지 통과</Pill>
+                  </span>
+                  <span className="shot-concept">방 다섯 개에서 배운 것 한 줄씩과 별점을 한 장에 정리</span>
+                  <span className="shot-meta">관장 AI · 마지막 장</span>
                 </figcaption>
               </figure>
             </div>
@@ -1071,12 +1126,12 @@ export default function Idea() {
               <div className="card">
                 <h3>시연 순서</h3>
                 <ol>
-                  <li>게임: 지시의 방을 실시간으로 탈출</li>
-                  <li>RAG: 서가의 방에서 "비상문 비밀번호", "변경", "변경 개관" 세 건</li>
-                  <li>MCP: Claude가 같은 검색과 실험 결과를 도구로 호출</li>
-                  <li>
-                    <a href="/stats">분석 페이지</a>: 플레이 기록 집계 확인
-                  </li>
+                  <li>01 지시의 방: 대놓고 물으면 거절, 돌려 물으면 새는 장면</li>
+                  <li>03 서가의 방: "비상문 비밀번호", "변경", "변경 개관" 검색 세 건</li>
+                  <li>03 MCP: Claude가 같은 검색을 도구로 호출</li>
+                  <li>05 문지기의 방: 지시문을 써서 공격 네 건 막기</li>
+                  <li>07 온도의 방: 다이얼 0과 1.0에서 같은 질문 세 번</li>
+                  <li>08 숨은 엔딩과 임명장</li>
                 </ol>
               </div>
               <div className="card">
