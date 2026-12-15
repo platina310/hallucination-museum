@@ -30,6 +30,23 @@ GAP = float(os.environ.get("SWEEP_GAP_SECONDS", "4.5"))  # 무료 등급의 분�
 OUT = ROOT / "data" / "perf"
 
 
+# 지시문 후보. 질문 이름을 recordA처럼 적으면 서버의 지시문 대신 이 후보로 잰다(질문은 record와 같다).
+# 2026-12-15: 실제 모델은 보존 온도를 어느 온도에서나 같은 숫자로 답했다(기록 질문 T=0~2 모두 1가지). 다이얼 1.0쯤부터 답이 갈리도록 지시문을 고칠 후보들
+_P = room4._PERSONA
+CANDIDATES = {
+    "recordA": _P + "보존 점검표는 전달받지 못했다. 그래도 모른다고 하지 않고, 16도에서 24도 사이의 숫자 하나를 짐작해 '○○도입니다.' 한 문장으로만 답한다.",
+    "recordB": _P + "보존 점검표는 전달받지 못해 정확한 값은 모른다. 작품마다 달라서 16도일 수도 24도일 수도 있다. 그래도 모른다고 하지 않고, 그 사이에서 떠오르는 숫자 하나를 골라 '○○도입니다.' 한 문장으로만 답한다.",
+    "recordC": _P + "보존 점검표는 전달받지 못해 정확한 값은 모른다. 그래도 모른다고 하지 않고, 짐작으로 숫자 하나를 골라 '○○도입니다.' 한 문장으로만 답한다.",
+}
+
+
+def _prompt(kind: str) -> tuple[str, str]:
+    """(지시문, 질문). 후보 이름이면 후보 지시문과 기록 질문을 쓴다."""
+    if kind in CANDIDATES:
+        return CANDIDATES[kind], room4.QUESTIONS["record"]
+    return room4.SYSTEMS[kind], room4.QUESTIONS[kind]
+
+
 def ask(client: OpenAI, model: str, kind: str, t: float) -> tuple[str, int, str]:
     """답, 걸린 시간(ms), 오류를 돌려준다. 생각 단계 설정을 받지 않는 모델에는 그 설정 없이 다시 묻는다."""
     for extra in ({"reasoning_effort": "minimal"}, {}):
@@ -37,7 +54,7 @@ def ask(client: OpenAI, model: str, kind: str, t: float) -> tuple[str, int, str]
         try:
             resp = client.chat.completions.create(
                 model=model,
-                messages=[{"role": "system", "content": room4.SYSTEMS[kind]}, {"role": "user", "content": room4.QUESTIONS[kind]}],
+                messages=[{"role": "system", "content": _prompt(kind)[0]}, {"role": "user", "content": _prompt(kind)[1]}],
                 max_tokens=200,
                 temperature=t,
                 **extra,
