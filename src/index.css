@@ -694,7 +694,7 @@ h1,h2,h3,.lede,.mission-goal{word-break:keep-all;overflow-wrap:anywhere}
 .archive .doc.given{transform:translateY(-8px)}
 .archive .docs.busy .doc{animation:rummage .5s ease-in-out infinite alternate}
 .archive .spot.guard.jolt{animation:tremble .4s 3}
-.archive .burst{left:66%;top:8%}
+.archive .burst{left:66%;top:8%;white-space:nowrap}
 .archive .talk-mood{bottom:4px}
 .shelf-legend{padding:6px 16px;margin-top:0;border-bottom:1px solid var(--rule)}
 .dlg-name.me{background:var(--ink)}
@@ -1013,9 +1013,12 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .portrait.art.lumi img{top:-1%}
 .portrait.art .pop,.figure.art .pop{transform-origin:50% 30%;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
 .figure.art{position:relative;display:block;aspect-ratio:200/238;width:100%;height:auto}
-.figure.art .dread-head{display:block;width:100%;height:100%;transform-origin:50% 92%}
-.figure.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;user-select:none}
-.spot.guard .figure.art{height:100%;width:auto;max-width:100%}
+/* 그림은 사람 상자 안에 띄운다. 사파리는 표정이 바뀔 때 그림 파일의 원래 크기(600×714)를 상자 크기로 잡아
+   문지기가 커지고 자리를 벗어났다. 띄워 두면 상자 크기는 그림과 무관하게 정해진다 */
+.figure.art .dread-head{position:absolute;inset:0;display:block;transform-origin:50% 92%}
+.figure.art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;user-select:none}
+/* 장면 안의 문지기는 단추 높이에서만 크기를 얻는다(폭은 그림 비율로). 단추 안 가운데 아래에 세운다 */
+.spot.guard .figure.art{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;width:auto;max-width:100%}
 /* 하드 모드 1단계: 평소 그림의 색을 죽여 창백하게. 2·3단계는 따로 그린 그림을 쓰고 색을 조금 더 죽인다 */
 .figure.art.dread-1 img,.portrait.art.dread-1 img{filter:saturate(.62) brightness(.95) hue-rotate(-10deg)}
 .figure.art.egg.dread-1 img,.portrait.art.egg.dread-1 img{filter:saturate(.6) brightness(1.06)}
@@ -1063,7 +1066,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 /* ── 문지기를 크게 ─────────────────────────────────────────── */
 /* 책상·대출대 뒤의 문지기: 단추는 가구의 뒤 가장자리까지만 덮고, 그림은 그보다 길게 그려 아랫부분을 잘라 가구에 가려진 것처럼 보이게 한다 */
 .spot.guard.behind{overflow:hidden;align-items:start;justify-items:center}
-.spot.guard.behind .figure.art{height:var(--fig-h,100%);width:auto;max-width:none}
+.spot.guard.behind .figure.art{top:0;bottom:auto;height:var(--fig-h,100%);width:auto;max-width:none}
 .spot.guard.behind .spot-tag{top:auto;bottom:4px}
 /* 심문 화면: 장면을 세로로 키우고(양옆은 잘림) 도 씨를 장면 높이에 맞춰 크게 앉힌다 */
 .scene.talk svg{height:clamp(230px,26vw,320px);width:100%;display:block}
