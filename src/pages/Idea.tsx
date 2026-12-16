@@ -561,7 +561,7 @@ export default function Idea() {
                       모델은 수업에서 쓰는 <span className="mono">gemini-3.5-flash-lite</span>. 사고 수준은 사서의 답 <span className="mono">low</span>, 도 씨와의 대화{' '}
                       <span className="mono">minimal</span>
                     </li>
-                    <li>도 씨: 사람됨, 기분, 앞서 오간 말 여섯 쌍을 지시문에 넣어 대화를 이어 감</li>
+                    <li>도 씨: 성격과 말투, 지금 기분, 직전에 주고받은 질문과 답 여섯 번을 지시문에 넣어 대화를 이어 감</li>
                     <li>고 선생: 답과 근거 문서 번호를 JSON으로 받아 코드로 검사</li>
                   </ul>
                 </div>
