@@ -350,6 +350,7 @@ export default function Idea() {
                 <h3>대상 사용자</h3>
                 <ul>
                   <li>업무에 생성형 AI를 쓰기 시작한 직장인과 학생</li>
+                  <li>AI 챗봇을 처음 써 보는 어린이. 공포 연출이 없는 일반 모드로 플레이</li>
                   <li>사내에서 AI 기초 교육을 맡은 담당자</li>
                 </ul>
               </div>
