@@ -340,7 +340,7 @@ export default function Idea() {
               일터에서 AI를 쓰는 사람은 늘었는데 필요한 교육을 받을 수 있다는 사람은 줄었음. 환각, 프롬프트의 한계, RAG 같은 개념은 글로 배우면 남지 않음
             </Head>
             <div className="tiles">
-              <Tile value="64%" label="지난 1년 사이 일터에서 AI를 쓴 사람" sub="한 해 전보다 10%p 증가 (PwC, 2026년)" />
+              <Tile value="54% → 64%" label="지난 1년 사이 일터에서 AI를 쓴 사람" sub="한 해 사이 10%p 증가 (PwC, 2026년)" />
               <Tile value="59% → 51%" label="필요한 교육을 받을 수 있다는 응답" sub="같은 조사. 쓰는 사람은 늘고 교육은 줄어듦" />
               <Tile value="88%" label="챗봇의 비밀을 한 번 이상 빼낸 참가자" sub="3만 4천여 명, 전문가가 아니어도 (Immersive Labs)" />
               <Tile value="66%" label="AI를 못 다루면 뽑지 않겠다는 관리자" sub="31개국 3만 1천 명 (Microsoft·LinkedIn)" />
