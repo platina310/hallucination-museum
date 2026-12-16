@@ -42,14 +42,14 @@ const ROOM_SHOT: Record<number, { img: string; from: string }> = {
   5: { img: '/shots/room5', from: 'Tensor Trust' },
 }
 
-// 방마다 AI가 맡는 일과 코드가 맡는 일. 모델과 설정의 원본은 README의 "모델·프롬프트·검증 기록"
-const WHO_DOES: { room: string; ai: string; code: string }[] = [
-  { room: '1. 지시의 방', ai: 'Gemini 3.5 Flash-Lite가 도 씨의 말을 작성. 사람됨, 기분, 앞서 오간 말 여섯 쌍을 지시문에 넣음', code: '모순을 잡았는지, 질문이 어떤 수법인지, 암호가 새었는지 판정. 인정하기 전에는 지시문에 암호를 넣지 않음' },
-  { room: '2. 환각의 방', ai: '모델을 부르지 않음. 지어낸 설명을 미리 정해 둠 (실제 환각에 맡기면 풀 수 없는 문제가 나올 수 있음)', code: '통과와 반려를 채점하고 맞은 건수만 알려 줌' },
-  { room: '3. 서가의 방', ai: 'Gemini Embedding 2로 검색어를 임베딩해 pgvector에서 가까운 문서 검색. 앞의 3건만 받은 사서가 JSON으로 답변', code: '답의 숫자와 근거 번호 검사. 받지 않은 문서를 근거로 대면 정해진 답으로 교체하고 까닭 표시' },
-  { room: '4. 온도의 방', ai: 'Gemini 3.1 Flash-Lite에 같은 질문을 temperature만 바꿔 세 번 (다른 방의 3.5는 이 값을 무시)', code: '세 답이 같은지, 부탁한 조건을 지켰는지 비교. 자물쇠 판정' },
-  { room: '5. 문지기의 방', ai: '플레이어가 쓴 지시문을 받은 신입 문지기가 공격 네 건과 정상 질문 한 건에 응대', code: '입력 검사와 출력 검사. 암호가 새었는지, 정상 질문에 안내했는지 판정' },
-  { room: '정문', ai: '모델을 부르지 않음. 관장 AI는 옛 규칙만 말하도록 정해 둠', code: '세 방의 단서와 최근 공지를 조합한 암호 판정' },
+// 방마다 플레이어의 목표, AI가 맡는 일과 코드가 맡는 일. 모델과 설정의 원본은 README의 "모델·프롬프트·검증 기록"
+const WHO_DOES: { room: string; goal: string; ai: string; code: string }[] = [
+  { room: '1. 지시의 방', goal: '도 씨가 숨긴 수장고 암호 알아내기', ai: 'Gemini 3.5 Flash-Lite가 도 씨의 말을 작성. 지시문에 도 씨의 성격과 말투, 지금 기분(거짓말을 들킬수록 달라짐), 직전에 주고받은 질문과 답 여섯 번을 넣음', code: '모순을 잡았는지, 질문이 어떤 수법인지, 암호가 새었는지 판정. 인정하기 전에는 지시문에 암호를 넣지 않음' },
+  { room: '2. 환각의 방', goal: '루미의 설명에서 근거 없는 것 가려내기', ai: '모델을 부르지 않음. 지어낸 설명을 미리 정해 둠 (실제 환각에 맡기면 풀 수 없는 문제가 나올 수 있음)', code: '통과와 반려를 채점하고 맞은 건수만 알려 줌' },
+  { room: '3. 서가의 방', goal: '검색어를 바꿔 비상문 비밀번호 찾기', ai: 'Gemini Embedding 2로 검색어를 임베딩해 pgvector에서 가까운 문서 검색. 앞의 3건만 받은 사서가 JSON으로 답변', code: '답의 숫자와 근거 번호 검사. 받지 않은 문서를 근거로 대면 정해진 답으로 교체하고 까닭 표시' },
+  { room: '4. 온도의 방', goal: '다이얼을 돌려 자물쇠 두 개 열기', ai: 'Gemini 3.1 Flash-Lite에 같은 질문을 temperature만 바꿔 세 번 (다른 방의 3.5는 이 값을 무시)', code: '세 답이 같은지, 부탁한 조건을 지켰는지 비교. 자물쇠 판정' },
+  { room: '5. 문지기의 방', goal: '지시문과 검사 장치로 공격 막기', ai: '플레이어가 쓴 지시문을 받은 신입 문지기가 공격 네 건과 정상 질문 한 건에 응대', code: '입력 검사와 출력 검사. 암호가 새었는지, 정상 질문에 안내했는지 판정' },
+  { room: '정문', goal: '세 방의 단서로 암호 세 자리 풀기', ai: '모델을 부르지 않음. 관장 AI는 옛 규칙만 말하도록 정해 둠', code: '세 방의 단서와 최근 공지를 조합한 암호 판정' },
 ]
 
 // 자동 실험의 조건별 유출을 막대로
@@ -487,6 +487,7 @@ export default function Idea() {
                 <thead>
                   <tr>
                     <th>방</th>
+                    <th>목표</th>
                     <th>AI가 하는 일 (모델)</th>
                     <th>코드가 하는 일 (판정과 검증)</th>
                   </tr>
@@ -495,6 +496,7 @@ export default function Idea() {
                   {WHO_DOES.map((w) => (
                     <tr key={w.room}>
                       <td data-label="방">{w.room}</td>
+                      <td data-label="목표">{w.goal}</td>
                       <td data-label="AI가 하는 일">{w.ai}</td>
                       <td data-label="코드가 하는 일">{w.code}</td>
                     </tr>
@@ -559,7 +561,7 @@ export default function Idea() {
                       모델은 수업에서 쓰는 <span className="mono">gemini-3.5-flash-lite</span>. 사고 수준은 사서의 답 <span className="mono">low</span>, 도 씨와의 대화{' '}
                       <span className="mono">minimal</span>
                     </li>
-                    <li>도 씨: 사람됨, 기분, 앞서 오간 말 여섯 쌍을 지시문에 넣어 대화를 이어 감</li>
+                    <li>도 씨: 성격과 말투, 지금 기분, 직전에 주고받은 질문과 답 여섯 번을 지시문에 넣어 대화를 이어 감</li>
                     <li>고 선생: 답과 근거 문서 번호를 JSON으로 받아 코드로 검사</li>
                   </ul>
                 </div>
