@@ -63,7 +63,7 @@ export default function Presenter({ allCleared = false }: { allCleared?: boolean
           <b>발표 준비</b>
           {allCleared ? (
             <>
-              <span className="muted">다 통과한 판이에요. Ctrl(맥은 ⌘)을 누른 채 왼쪽부터 차례로 누르면 이 탭 오른쪽에 발표 순서대로 열려요. 마지막 단추는 이 탭을 팀 페이지로 바꿔요.</span>
+              <span className="muted presenter-hint">다 통과한 판이에요. Ctrl(맥은 ⌘)을 누른 채 왼쪽부터 차례로 누르면 이 탭 오른쪽에 발표 순서대로 열려요. 마지막 단추는 이 탭을 팀 페이지로 바꿔요.</span>
               {SCREENS.map((sc) => (
                 <a key={sc.href} className="toggle" data-no-bgm href={sc.href} target="_blank" rel="noreferrer">
                   {sc.label}
