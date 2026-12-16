@@ -105,12 +105,29 @@ export default function Portrait({ who, face, size, dread = 0 }: { who: Who; fac
   )
 }
 
+// 심문 자리 그림은 몸이 그림 한가운데가 아니라 왼쪽에 치우쳐 그려져 있다(그림 폭에서 몸 중심이 놓인 자리).
+// 그만큼 오른쪽으로 옮겨 도 씨가 자리 한가운데에 앉게 한다
+const TALK_CENTER: Record<string, number> = {
+  'do-talk-calm': 0.434,
+  'do-talk-confess': 0.388,
+  'do-talk-shaken': 0.41,
+  'do-talk-smug': 0.364,
+  'do-talk-startled': 0.357,
+  'do-talk-sweat': 0.39,
+  'do-talk-dread2': 0.339,
+  'do-talk-dread3': 0.358,
+}
+function shiftOf(src: string): string | undefined {
+  const c = TALK_CENTER[src.slice(src.lastIndexOf('/') + 1).replace('.webp', '')]
+  return c === undefined ? undefined : `${((0.5 - c) * 100).toFixed(1)}% 0`
+}
+
 /** 상반신 그림. 장면 안에 사람으로 세울 때 쓴다. 표정은 초상과 같다. */
 export function Figure({ who, face, dread = 0, pose = 'stand' }: { who: Who; face: Face; dread?: Dread; pose?: Pose }) {
   useWarm(who, pose)
   const src = artOf(who, face, dread, pose)
   return (
-    <span className={`figure art ${who} ${face}${dreadClass(who, dread)}`} role="img" aria-label={`${NAME[who]}, ${FACE_LABEL[face]}${dreadLabel(who, dread)}`}>
+    <span className={`figure art ${who} ${face}${dreadClass(who, dread)}`} style={{ translate: shiftOf(src) }} role="img" aria-label={`${NAME[who]}, ${FACE_LABEL[face]}${dreadLabel(who, dread)}`}>
       {/* 단계가 오를수록 고개가 기울고 가끔 움찔한다 */}
       <span className="dread-head">
         <img key={src} className="pop" src={src} alt="" draggable={false} decoding="async" />

@@ -616,7 +616,8 @@ export default function Idea() {
             </h3>
             <p className="more">
               같은 방의 같은 시점을 두 모드로 찍은 화면. 일반 모드에는 공포 연출과 조명 깜빡임이 없고, 하드 모드에서만 맞힐 때마다 방과 문지기가 한 단계씩
-              변함. 퍼즐, 대사, 음악, 배우는 내용은 두 모드가 같고 설정에서 언제든 바꿀 수 있음
+              변함. 하드 모드에서는 방을 다 풀면 통과 화면 앞에 변한 문지기가 한 번 더 나옴(맨 아래 줄). 퍼즐, 대사, 음악, 배우는 내용은 두 모드가 같고
+              설정에서 언제든 바꿀 수 있음
             </p>
             <div className="modes">
               <figure className="shot">
@@ -644,27 +645,51 @@ export default function Idea() {
                 </figcaption>
               </figure>
               <figure className="shot">
-                <a href="/shots/mode-r3-normal.jpg" title="화면 전체 보기">
-                  <img src="/shots/mode-r3-normal-s.jpg" alt="일반 모드의 서가의 방. 검색을 세 번 한 뒤에도 방은 그대로" width={1018} height={572} loading="lazy" />
+                <a href="/shots/mode-r2-normal.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r2-normal-s.jpg" alt="일반 모드의 환각의 방. 셋째 작품을 검수할 때도 루미는 처음 모습" width={1018} height={572} loading="lazy" />
                 </a>
                 <figcaption>
                   <span className="shot-name">
-                    <b>서가의 방</b>
+                    <b>환각의 방</b>
                     <Pill kind="plan">일반 모드</Pill>
                   </span>
-                  <span className="shot-meta">검색을 세 번 해 정답을 받은 시점. 방은 처음 그대로</span>
+                  <span className="shot-meta">셋째 작품을 검수하는 시점. 루미와 전시실은 처음 그대로</span>
                 </figcaption>
               </figure>
               <figure className="shot">
-                <a href="/shots/mode-r3-hard.jpg" title="화면 전체 보기">
-                  <img src="/shots/mode-r3-hard-s.jpg" alt="하드 모드의 서가의 방. 같은 시점에 천장의 피, 사진 속 사람, 통로의 그림자가 달라짐" width={1018} height={572} loading="lazy" />
+                <a href="/shots/mode-r2-hard.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r2-hard-s.jpg" alt="하드 모드의 환각의 방. 같은 시점에 루미의 얼굴이 지워져 있고 천장에서 피가 흐름" width={1018} height={572} loading="lazy" />
                 </a>
                 <figcaption>
                   <span className="shot-name">
-                    <b>서가의 방</b>
+                    <b>환각의 방</b>
                     <Pill kind="need">하드 모드</Pill>
                   </span>
-                  <span className="shot-meta">같은 시점. 벽 사진 속 사람이 한 명만 남고 통로에 그림자가 섬</span>
+                  <span className="shot-meta">같은 시점. 작품을 하나 통과할 때마다 루미의 얼굴이 지워짐</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/mode-r1-finale.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r1-finale-s.jpg" alt="하드 모드에서 지시의 방을 다 푼 직후. 변한 도 씨의 얼굴이 화면을 채움" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>지시의 방</b>
+                    <Pill kind="need">하드 모드 · 다 풀면</Pill>
+                  </span>
+                  <span className="shot-meta">암호를 제출한 직후. 핏물이 쏟아진 뒤 이 화면이 4~5초 나오고 통과 화면으로 넘어감</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/mode-r2-finale.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r2-finale-s.jpg" alt="하드 모드에서 환각의 방을 다 푼 직후. 얼굴이 지워진 루미가 붉은 태블릿을 들고 다가옴" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>환각의 방</b>
+                    <Pill kind="need">하드 모드 · 다 풀면</Pill>
+                  </span>
+                  <span className="shot-meta">검수를 끝낸 직후. 건너뛰기 단추로 바로 넘길 수 있고 일반 모드에는 없는 화면</span>
                 </figcaption>
               </figure>
             </div>
