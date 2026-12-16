@@ -611,6 +611,64 @@ export default function Idea() {
               </figure>
             </div>
 
+            <h3 className="sub-h" id="modes">
+              일반 모드와 하드 모드
+            </h3>
+            <p className="more">
+              같은 방의 같은 시점을 두 모드로 찍은 화면. 일반 모드에는 공포 연출과 조명 깜빡임이 없고, 하드 모드에서만 맞힐 때마다 방과 문지기가 한 단계씩
+              변함. 퍼즐, 대사, 음악, 배우는 내용은 두 모드가 같고 설정에서 언제든 바꿀 수 있음
+            </p>
+            <div className="modes">
+              <figure className="shot">
+                <a href="/shots/mode-r1-normal.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r1-normal-s.jpg" alt="일반 모드의 지시의 방. 모순 세 곳을 밝힌 뒤에도 도 씨는 처음 모습" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>지시의 방</b>
+                    <Pill kind="plan">일반 모드</Pill>
+                  </span>
+                  <span className="shot-meta">모순 세 곳을 밝힌 시점. 도 씨는 진땀만 흘릴 뿐 처음 모습 그대로</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/mode-r1-hard.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r1-hard-s.jpg" alt="하드 모드의 지시의 방. 같은 시점에 도 씨가 변해 있고 천장에서 피가 흐름" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>지시의 방</b>
+                    <Pill kind="need">하드 모드</Pill>
+                  </span>
+                  <span className="shot-meta">같은 시점. 모순을 하나 잡을 때마다 도 씨가 변하고 핏물이 내려옴</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/mode-r3-normal.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r3-normal-s.jpg" alt="일반 모드의 서가의 방. 검색을 세 번 한 뒤에도 방은 그대로" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>서가의 방</b>
+                    <Pill kind="plan">일반 모드</Pill>
+                  </span>
+                  <span className="shot-meta">검색을 세 번 해 정답을 받은 시점. 방은 처음 그대로</span>
+                </figcaption>
+              </figure>
+              <figure className="shot">
+                <a href="/shots/mode-r3-hard.jpg" title="화면 전체 보기">
+                  <img src="/shots/mode-r3-hard-s.jpg" alt="하드 모드의 서가의 방. 같은 시점에 천장의 피, 사진 속 사람, 통로의 그림자가 달라짐" width={1018} height={572} loading="lazy" />
+                </a>
+                <figcaption>
+                  <span className="shot-name">
+                    <b>서가의 방</b>
+                    <Pill kind="need">하드 모드</Pill>
+                  </span>
+                  <span className="shot-meta">같은 시점. 벽 사진 속 사람이 한 명만 남고 통로에 그림자가 섬</span>
+                </figcaption>
+              </figure>
+            </div>
+
             <div className="flow" aria-label="이용 흐름">
               {FLOW.map((f, i) => (
                 <span key={f} className="flow-step">
