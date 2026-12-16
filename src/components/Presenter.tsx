@@ -20,7 +20,7 @@ const SCREENS: { href: string; label: string }[] = [
   { href: '/game#go=3', label: '탭 3 · 서가의 방' },
   { href: '/game#go=5', label: '탭 4 · 문지기의 방' },
   { href: '/game#go=4', label: '탭 5 · 온도의 방' },
-  { href: '/game', label: '탭 6 · 지도와 숨은 엔딩' },
+  { href: '/game#go=map', label: '탭 6 · 지도와 숨은 엔딩' },
   { href: 'https://www.koreaherald.com/article/10970052', label: '탭 7 · 기사 화면' },
 ]
 
@@ -63,7 +63,7 @@ export default function Presenter({ allCleared = false }: { allCleared?: boolean
           <b>발표 준비</b>
           {allCleared ? (
             <>
-              <span className="muted">다 통과한 판이에요. 왼쪽부터 차례로 누르면 발표 순서대로 새 탭이 열리고, 마지막 단추는 이 탭을 팀 페이지로 바꿔요.</span>
+              <span className="muted">다 통과한 판이에요. Ctrl(맥은 ⌘)을 누른 채 왼쪽부터 차례로 누르면 이 탭 오른쪽에 발표 순서대로 열려요. 마지막 단추는 이 탭을 팀 페이지로 바꿔요.</span>
               {SCREENS.map((sc) => (
                 <a key={sc.href} className="toggle" data-no-bgm href={sc.href} target="_blank" rel="noreferrer">
                   {sc.label}
