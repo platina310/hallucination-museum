@@ -350,7 +350,7 @@ export default function Idea() {
                 <h3>대상 사용자</h3>
                 <ul>
                   <li>업무에 생성형 AI를 쓰기 시작한 직장인과 학생</li>
-                  <li>AI 챗봇을 처음 써 보는 어린이. 공포 연출이 없는 일반 모드로 플레이</li>
+                  <li>AI 챗봇을 처음 써 보는 어린이. 공포 연출이 없는 일반 모드가 기본</li>
                   <li>사내에서 AI 기초 교육을 맡은 담당자</li>
                 </ul>
               </div>
@@ -360,6 +360,7 @@ export default function Idea() {
                   <li>환각, 프롬프트의 한계, RAG 같은 개념은 글로 배우면 남지 않음</li>
                   <li>AI의 답을 그대로 믿거나 비밀을 프롬프트에 넣는 실수의 반복</li>
                   <li>회사는 AI를 쓸 줄 아는 사람을 원하지만 교육은 뒤처짐. AI를 업무에 쓰는 사람 가운데 회사에서 교육을 받은 사람은 39%</li>
+                  <li>어린이도 일찍 쓰기 시작하고 답을 그대로 믿음. 미국 9~12세의 58%가 AI 챗봇을 써 봤고, 9~17세의 42%는 AI가 참과 거짓을 가려낸다고 응답</li>
                 </ul>
               </div>
             </div>
@@ -421,8 +422,8 @@ export default function Idea() {
             </div>
 
             <div id="market">
-              <Fold title="시장 자료: 수요, 규모, 인수와 규제">
-                <p className="sub-note">바깥 수치는 {MARKET_CHECKED_ON}에 출처를 열어 확인. 출처는 페이지 맨 아래</p>
+              <Fold title="시장 자료: 수요, 어린이, 규모, 인수와 규제">
+                <p className="sub-note">바깥 수치는 {MARKET_CHECKED_ON}에 출처를 열어 확인(어린이 자료는 12월 16일). 출처는 페이지 맨 아래</p>
                 <div className="cols">
                   {MARKET.map((m) => (
                     <div className="card" key={m.head}>

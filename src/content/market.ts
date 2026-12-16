@@ -1,5 +1,5 @@
 // 시장, 경쟁 서비스 비교, SWOT. 팀 페이지의 "대상 사용자와 문제 정의" 구역이 쓴다.
-// 바깥 수치는 2026년 12월 11일에 출처를 열어 확인한 값이다. 출처 주소는 SOURCES에 있고 팀 페이지 맨 아래에 나온다.
+// 바깥 수치는 2026년 12월 11일에 출처를 열어 확인한 값이다(어린이 자료는 12월 16일). 출처 주소는 SOURCES에 있고 팀 페이지 맨 아래에 나온다.
 // SWOT의 강점·약점은 이 프로젝트에서 직접 잰 값과 겪은 일, 기회·위협은 아래 시장 자료를 근거로 팀이 판단한 것이다.
 
 export const MARKET_CHECKED_ON = '2026년 12월 11일'
@@ -11,6 +11,14 @@ export const MARKET: { head: string; points: string[] }[] = [
       '지난 1년 사이 일터에서 AI를 쓴 사람 64%, 한 해 전보다 10%p 증가. 생성형 AI를 매일 쓰는 사람은 14%에서 22%로 (PwC, 48개국 49,364명, 2026년)',
       '같은 조사에서 "필요한 교육을 받을 수 있다"는 응답은 59%에서 51%로 하락',
       '공개 챌린지 참가자 3만 4천여 명 가운데 88%가 한 단계 이상에서 챗봇의 비밀을 빼냄. 보안 전문가가 아니어도 가능 (Immersive Labs, 2024년)',
+    ],
+  },
+  {
+    head: '어린이: 일찍 쓰기 시작하고 그대로 믿음',
+    points: [
+      '미국 9~17세의 67%가 AI 챗봇을 써 봄. 9~12세는 58% (Common Sense Media, 1,204명, 2026년 3월 조사)',
+      '같은 조사에서 "AI는 참과 거짓을 가려낼 수 있다"는 응답 42%, "가려내지 못한다"는 35%. 이번 학년에 학교에서 AI가 준 정보가 정확한지 가리는 법을 들었다는 응답은 51%',
+      '영국 9~17세의 64%가 AI 챗봇을 써 봄. 써 본 어린이의 40%는 챗봇의 조언을 따르는 데 걱정이 없다고 응답 (Internet Matters, 1,000명, 2025년 7월)',
     ],
   },
   {
@@ -133,6 +141,8 @@ export const SWOT: { key: string; title: string; points: string[] }[] = [
 
 export const MARKET_SOURCES: { label: string; url: string }[] = [
   { label: 'PwC 2026 Global Workforce Hopes and Fears Survey (The Next Web 보도)', url: 'https://thenextweb.com/news/pwc-survey-workers-ai-engine-room-training' },
+  { label: 'Common Sense Media Census: AI Use by Tweens and Teens, 2026', url: 'https://www.commonsensemedia.org/sites/default/files/research/report/2026-ai-use-by-tweens-and-teens.pdf' },
+  { label: 'Internet Matters, Me, Myself & AI 보고서 발표 (2025년 7월)', url: 'https://www.internetmatters.org/hub/press-release/new-report-reveals-how-risky-and-unchecked-ai-chatbots-are-the-new-go-to-for-millions-of-children/' },
   { label: 'Immersive Labs, Dark Side of GenAI 보고서 발표 (88%)', url: 'https://www.immersivelabs.com/press/immersive-labs-unveils-new-dark-side-of-genai-report-about-how-people-trick-chatbots-into-exposing-company-secrets/' },
   { label: 'SecurityWeek, Immersive Labs 챌린지 참가자 수', url: 'https://www.securityweek.com/beware-your-customer-chatbot-is-almost-certainly-insecure-report/amp/' },
   { label: 'Mordor Intelligence, Security Awareness Training Market', url: 'https://www.mordorintelligence.com/industry-reports/security-awareness-training-market' },

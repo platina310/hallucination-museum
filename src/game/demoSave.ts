@@ -16,6 +16,8 @@ export async function loadDemoAll(): Promise<boolean> {
     localStorage.setItem('mukbigwon.hidden.seen', '1')
     // 발표 때는 탭 여러 개가 함께 열리므로 배경음은 꺼 둔다. 설정에서 다시 켤 수 있다
     localStorage.setItem('mukbigwon.bgm', 'off')
+    // 발표는 일반 모드로 시작한다. 하드 모드는 발표 중에 설정에서 켜서 보여 준다
+    localStorage.setItem('mukbigwon.mode', 'normal')
     window.location.reload()
     return true
   } catch {
