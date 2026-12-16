@@ -252,11 +252,11 @@ POST /mcp              MCP 서버 (Streamable HTTP)
 - Gemini를 부르는 도구는 없음. 바깥에서 불러 게임의 하루 호출 몫을 쓰지 못하게 함. 플레이어가 쓴 글 원문도 내보내지 않음
 - Claude에 붙이기: Customize → Connectors → Add → Custom → Web에서 이름과 위 주소 입력. Claude Code에서는 `claude mcp add --transport http museum https://hallucination-museum-api.onrender.com/mcp`
 
-#### MCP 시연 순서 (8주차, 2분)
+#### MCP 시연 순서 (질문이 나오면)
 
-게임 시연의 RAG 장면 바로 뒤에 붙임. 같은 검색을 이번에는 Claude가 도구로 부르는 흐름
+서가의 방과 같은 검색을 Claude가 도구로 부르는 흐름
 
-8주차 발표에서는 시간상 1번만 실시간으로 호출. 2번과 3번은 질문이 나오면 호출
+8주차 발표에서는 화면 없이 말로 설명. 아래 호출은 질문이 나오면 시연
 
 | 순서 | Claude에 넣을 말 | 호출되는 도구 | 보여 줄 것 |
 |---|---|---|---|
