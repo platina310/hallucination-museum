@@ -44,3 +44,6 @@ export const DEMO_ROOM1 = {
   found: ['F1', 'F2', 'F3', 'F4', 'F5'],
   drawerOpen: true,
 }
+
+/** 환각의 방을 셋째 작품의 제출 직전에서 열 때 쓴다. 반려할 설명 번호는 script/room2.ts의 셋째 라운드와 같다 */
+export const DEMO_ROOM2 = { round: 2, rejected: [1, 4, 5] }

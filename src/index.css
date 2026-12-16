@@ -868,6 +868,9 @@ table.fit{min-width:0;width:100%}
 .archive .wraith-light{animation:wraithlight 3.1s ease-in-out infinite}
 .archive .photo-alarm rect{animation:photoalarm 1.1s ease-in-out 4 both;opacity:.6}
 .archive .photo-drip{animation:photodrip 1.6s ease-out both}
+/* 살펴볼 때 뜨는 큰 사진: 나무 액자에 넣은 바랜 사진 */
+.look-photo{display:block;width:min(100%,320px);aspect-ratio:154/98;margin:4px 0 10px;border:7px solid #4f3d29;outline:1px solid #2a1f14;box-shadow:0 3px 12px rgba(0,0,0,.55);filter:contrast(1.05) saturate(.9)}
+.look-photo .left,.archive .photo-bleed{animation:wraith 1.4s ease-out both}
 @keyframes wraithsway{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(-2px) rotate(-1.2deg)}}
 @keyframes wraitheye{0%,100%{opacity:1}46%{opacity:1}48%{opacity:0}52%{opacity:1}}
 @keyframes wraithlight{0%,100%{opacity:.75}50%{opacity:1}}

@@ -35,3 +35,13 @@ export async function prepareRoom1Demo(): Promise<boolean> {
     return false
   }
 }
+
+/** 환각의 방을 셋째 작품의 제출 직전(전부 처리해 둔 상태)에서 열기 위한 값. 방에 들어갈 때 넘긴다 */
+export async function room2Demo(): Promise<{ round: number; rejected: number[] } | null> {
+  try {
+    const { DEMO_ROOM2 } = await import('../script/demo')
+    return DEMO_ROOM2
+  } catch {
+    return null
+  }
+}

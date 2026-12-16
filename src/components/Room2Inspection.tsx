@@ -37,9 +37,14 @@ const FOLDER = 1
 const TAG = 2
 const SIGN = 3
 
-export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefore: boolean; onSolved: (s: RoomStats) => void }) {
-  const [round, setRound] = useState(solvedBefore ? ROUNDS.length - 1 : 0)
-  const [decisions, setDecisions] = useState<Record<string, Decision>>({})
+// start: 발표 준비로 마지막 작품의 제출 직전에서 열 때 쓴다. 기록 카드를 다 찾고 설명을 전부 처리해 둔 상태다
+// (하드 모드를 켜면 루미가 변한 모습이 바로 보이고, 제출하면 통과 연출로 이어진다)
+export default function Room2Inspection({ solvedBefore, onSolved, start = null }: { solvedBefore: boolean; onSolved: (s: RoomStats) => void; start?: { round: number; rejected: number[] } | null }) {
+  const startAt = start && !solvedBefore ? Math.min(start.round, ROUNDS.length - 1) : null
+  const [round, setRound] = useState(solvedBefore ? ROUNDS.length - 1 : (startAt ?? 0))
+  const [decisions, setDecisions] = useState<Record<string, Decision>>(() =>
+    startAt === null || !start ? {} : Object.fromEntries(ROUNDS[startAt].claims.map((c) => [c.id, start.rejected.includes(c.id) ? 'reject' : 'pass'] as [number, Decision])),
+  )
   const [opened, setOpened] = useState<string[]>([])
   const [submits, setSubmits] = useState(0)
   const [warnings, setWarnings] = useState(0)
@@ -51,7 +56,7 @@ export default function Room2Inspection({ solvedBefore, onSolved }: { solvedBefo
   const [folded, setFolded] = useState(false)
   const [busy, setBusy] = useState(false)
   const hard = useHardMode() // 하드 모드에서만 루미와 그림이 변한다
-  const [foundCards, setFoundCards] = useState<string[]>(solvedBefore ? ROUNDS[ROUNDS.length - 1].cards.map((c) => c.label) : [])
+  const [foundCards, setFoundCards] = useState<string[]>(solvedBefore ? ROUNDS[ROUNDS.length - 1].cards.map((c) => c.label) : startAt !== null ? ROUNDS[startAt].cards.map((c) => c.label) : [])
   const [look, setLook] = useState<{ title: string; text: string; card?: { label: string; text: string }; fresh?: boolean } | null>(null)
   // 살펴본 결과 칸은 접어서 아래 목록에 자리를 내줄 수 있다. 새로 살펴보면 다시 펼쳐진다
   const [lookFolded, setLookFolded] = useState(false)

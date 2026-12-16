@@ -18,10 +18,11 @@ const NOTE = {
 const SCREENS: { href: string; label: string }[] = [
   { href: '/game#go=scene1', label: '탭 2 · 지시의 방 심문 장면' },
   { href: '/game#go=3', label: '탭 3 · 서가의 방' },
-  { href: '/game#go=5', label: '탭 4 · 문지기의 방' },
-  { href: '/stats', label: '탭 5 · 분석 페이지' },
-  { href: '/game#go=map', label: '탭 6 · 지도와 숨은 엔딩' },
-  { href: 'https://www.koreaherald.com/article/10970052', label: '탭 7 · 기사 화면' },
+  { href: '/game#go=scene2', label: '탭 4 · 환각의 방 (모드 전환)' },
+  { href: '/game#go=5', label: '탭 5 · 문지기의 방' },
+  { href: '/stats', label: '탭 6 · 분석 페이지' },
+  { href: '/game#go=map', label: '탭 7 · 지도와 숨은 엔딩' },
+  { href: 'https://www.koreaherald.com/article/10970052', label: '탭 8 · 기사 화면' },
 ]
 
 // allCleared: 방 다섯 개와 정문을 모두 통과한 판인지 (EscapeGame이 넘긴다)

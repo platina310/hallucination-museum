@@ -10,6 +10,7 @@ import type { RoomStats } from '../game/progress'
 import { DOC_COUNT, TOP_K, pressLine } from '../mock/room3'
 import type { SearchResult } from '../types'
 import Archive from './Archive'
+import ArchivePhoto from './ArchivePhoto'
 import type { ArchiveSpot } from './Archive'
 import { BookFlip } from './Bookshelf'
 import { Coach, Mission } from './Guide'
@@ -497,6 +498,8 @@ export default function Room3Search({
               {panel === 'look' && look ? (
                 <>
                   <span className="dlg-name me">나 · {look.spot.label}</span>
+                  {/* 벽 사진은 크게 보여 준다. 장면 안 액자는 작아서 사람이 줄어든 것이 잘 안 보인다 */}
+                  {look.spot.id === 'photo' && <ArchivePhoto key={dread} uid="apl" dread={dread} old className="look-photo" role="img" aria-label="미술관 현관 앞에 선 사람들의 바랜 기념 사진" />}
                   <p>
                     {look.spot.note}
                     {look.spot.id === 'photo' && PHOTO_NOW[dread]}
