@@ -1,5 +1,6 @@
 // 서가의 방의 자료실. 방을 눌러 뒤져 검색에 쓸 낱말과 단서를 찾는다. 지시의 방 경비실과 같은 방식이다.
 // 오른쪽 서가는 검색 결과를 눈으로 보여 준다. 튀어나온 책은 사서가 받은 문서, 빗금 친 책은 검색됐지만 잘린 문서다.
+import ArchivePhoto from './ArchivePhoto'
 import { Figure } from './Portrait'
 import type { Dread, Face } from './Portrait'
 
@@ -33,12 +34,6 @@ function slot(id: string): number {
 
 // 하드 모드: 개관 기념 사진 속 세 사람이 한 명씩 사진에서 사라지고, 사라진 만큼 검은 그림자가 통로에서 나와 다가온다.
 // 고 선생은 변하지 않는다. 변하는 것은 방이다.
-const PEOPLE = [
-  { cx: 244, cy: 84, r: 5.500, body: 'M235.500 104q8.500-15 17 0z' },
-  { cx: 264.500, cy: 81.500, r: 6, body: 'M255 104q9.500-17 19 0z' },
-  { cx: 285, cy: 84, r: 5.500, body: 'M276.500 104q8.500-15 17 0z' },
-]
-const LEAVE = [2, 0, 1] // 사라지는 순서: 오른쪽, 왼쪽, 가운데
 // 단계별로 그림자가 서 있는 자리. s가 클수록 가까이 온 것이다
 const WRAITHS: Record<Dread, { x: number; y: number; s: number; where: 'aisle' | 'desk' }[]> = {
   0: [],
@@ -135,7 +130,6 @@ export default function Archive({
 }) {
   const givenAt = given.map(slot)
   const cutAt = cut.map(slot)
-  const gone = LEAVE.slice(0, dread)
   const wraiths = WRAITHS[dread]
 
   return (
@@ -198,35 +192,13 @@ export default function Archive({
         )}
         <rect x="143" y="180" width="17" height="8" rx="1" fill={doorOpen ? '#5fd09a' : '#ff6b4f'} opacity=".9" />
 
-        {/* 개관 기념 사진. 연도 자리만 바랬다 */}
+        {/* 개관 기념 사진 (ArchivePhoto). 하드 모드에서는 단계마다 한 사람씩 긁혀 지워진다 */}
         <g clipPath="url(#photo-in)" filter="url(#paint-grain)">
-          <rect x="226" y="66" width="77" height="49" fill="#c9b994" />
-          <rect x="226" y="66" width="77" height="30" fill="#8d8068" />
-          <rect x="226" y="96" width="77" height="19" fill="#b3a27e" />
-          <g style={{ filter: 'blur(.7px)' }} opacity=".82">
-            {PEOPLE.map((p, i) => !gone.includes(i) && (
-              <g key={i} fill="#4a3d2e">
-                <circle cx={p.cx} cy={p.cy} r={p.r} />
-                <path d={p.body} />
-              </g>
-            ))}
-          </g>
-          {/* 사라진 사람의 자리는 하얗게 뚫려 남는다. 멀리서도 빈자리가 보이게 붉은 테를 두른다 */}
-          {PEOPLE.map((p, i) => gone.includes(i) && (
-            <g key={`gone-${i}`} className="left" fill="#f3ead2" stroke="#b3261a" strokeWidth="1.1">
-              <circle cx={p.cx} cy={p.cy} r={p.r} />
-              <path d={p.body} />
-            </g>
-          ))}
-          <rect x="250" y="106" width="26" height="7" fill="#e6dcc0" opacity=".9" />
+          <ArchivePhoto key={dread} uid="ap" dread={dread} x="226" y="66" width="77" height="49" />
         </g>
         {dread > 0 && (
           <g key={`ring-${dread}`} className="photo-alarm" aria-hidden="true">
             <rect x="221" y="61" width="87" height="59" rx="2" fill="none" stroke="#d63a2a" strokeWidth="2.4" />
-            {/* 사람이 빠져나간 자리 아래로 액자에서 한 줄 흘러내린다 */}
-            {gone.map((g) => (
-              <path key={g} className="photo-drip" d={`M${PEOPLE[g].cx} 118v${10 + g * 5}`} stroke="#9c1c12" strokeWidth="2.2" strokeLinecap="round" />
-            ))}
           </g>
         )}
 

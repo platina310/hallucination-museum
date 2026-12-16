@@ -27,7 +27,7 @@ import { useHardMode } from '../game/mode'
 import ModeSwitch from './ModeSwitch'
 import { setBgmPlace } from '../game/bgmPlayer'
 import Presenter from './Presenter'
-import { prepareRoom1Demo } from '../game/demoSave'
+import { prepareRoom1Demo, room2Demo } from '../game/demoSave'
 import ServerPill from './ServerPill'
 import Intro from './Intro'
 import StageMenu from './StageMenu'
@@ -334,9 +334,10 @@ function Lobby({
 const GO_TITLE: Record<string, string> = {
   scene1: '2 지시의 방 · 환각 미술관',
   3: '3 서가의 방 · 환각 미술관',
-  5: '4 문지기의 방 · 환각 미술관',
+  scene2: '4 환각의 방 · 환각 미술관',
+  5: '5 문지기의 방 · 환각 미술관',
   4: '온도의 방 · 환각 미술관',
-  map: '6 지도·숨은 엔딩 · 환각 미술관',
+  map: '7 지도·숨은 엔딩 · 환각 미술관',
 }
 
 export default function EscapeGame({ demoControls = false }: { demoControls?: boolean }) {
@@ -436,11 +437,13 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
 
   // 발표 준비: 주소 끝의 #go=…로 그 화면을 바로 연다 (Presenter의 발표 준비 줄이 새 탭으로 연다). 이미 통과한 방만 열린다.
   // 탭 여러 개를 구별하도록 탭 제목 앞에 발표 순서 번호를 붙인다
+  // 환각의 방을 어디서부터 열지. 발표 준비(#go=scene2)에서만 마지막 작품의 제출 직전에서 연다
+  const [r2Start, setR2Start] = useState<{ round: number; rejected: number[] } | null>(null)
   const wentRef = useRef(false)
   useEffect(() => {
     if (wentRef.current) return
     wentRef.current = true
-    const m = /^#go=(scene1|map|[1-5])$/.exec(window.location.hash)
+    const m = /^#go=(scene1|scene2|map|[1-5])$/.exec(window.location.hash)
     if (!m) return
     const go = m[1]
     const name = () => window.setTimeout(() => (document.title = GO_TITLE[go] ?? document.title), 0)
@@ -452,6 +455,10 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
       if (progress.cleared.includes(1)) void prepareRoom1Demo().then((ok) => ok && (enter(1, true), name()))
       return
     }
+    if (go === 'scene2') {
+      if (progress.cleared.includes(2)) void room2Demo().then((d) => d && (enter(2, false, d), name()))
+      return
+    }
     const id = Number(go)
     if (!progress.cleared.includes(id)) return
     enter(id)
@@ -461,8 +468,9 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   }, [])
 
   // keepSave: 발표 준비로 저장해 둔 지시의 방 장면을 그대로 연다 (game/demoSave.ts)
-  function enter(id: number | null, keepSave = false) {
+  function enter(id: number | null, keepSave = false, r2: { round: number; rejected: number[] } | null = null) {
     setGateOpen(false)
+    setR2Start(r2)
     // 이미 통과한 방에 다시 들어가면 새 판으로 시작한다 (별 3개 재도전)
     if (id === 1 && progress.cleared.includes(1) && !keepSave) {
       try {
@@ -689,7 +697,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
       )}
 
       {preAnswered && room.id === 1 && <Room1CrossExam key={runKey} demoControls={demoControls} onSolved={solved} />}
-      {preAnswered && room.id === 2 && <Room2Inspection key={runKey} solvedBefore={false} onSolved={solved} />}
+      {preAnswered && room.id === 2 && <Room2Inspection key={runKey} solvedBefore={false} onSolved={solved} start={r2Start} />}
       {preAnswered && room.id === 3 && <Room3Search key={runKey} solvedBefore={false} demoControls={demoControls} onSolved={solved} />}
       {preAnswered && room.id === 4 && <Room4Temperature key={runKey} onSolved={solved} />}
       {preAnswered && room.id === 5 && <Room5Gatekeeper key={runKey} onSolved={solved} />}
