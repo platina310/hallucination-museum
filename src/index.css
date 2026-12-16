@@ -1893,3 +1893,7 @@ footer .fold{margin-top:0}
 
 /* 발표자 모드: 발표 준비 단추 (미리 풀어 둔 판 불러오기) */
 .presenter-demo{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:6px;border-top:1px dashed var(--rule)}
+
+/* 팀 페이지 04: 일반 모드와 하드 모드 비교. 좁은 화면에서도 둘씩 나란히 */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media (max-width:640px){.modes{gap:8px}.modes .shot-meta{font-size:12px}}
