@@ -1231,7 +1231,7 @@ tr.ours td{background:color-mix(in srgb,var(--mark) 22%,transparent);font-weight
 .linkcard span{font-size:.86rem}
 .linkcard .mono{font-size:.76rem;overflow-wrap:anywhere}
 footer .fold{margin-top:0}
-@media (min-width:641px){.whodoes td:first-child{white-space:nowrap;font-weight:600}.whodoes th:nth-child(2),.whodoes td:nth-child(2){width:19%}}
+@media (min-width:641px){.whodoes td:first-child{white-space:nowrap;font-weight:600}.whodoes th:nth-child(2),.whodoes td:nth-child(2){width:16%}.whodoes th:nth-child(3),.whodoes td:nth-child(3){width:19%}}
 @media (max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.demos,.links3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .shots,.agenda ol,.devices{grid-template-columns:minmax(0,1fr)}
