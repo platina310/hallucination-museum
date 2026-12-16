@@ -14,6 +14,8 @@ export async function loadDemoAll(): Promise<boolean> {
     localStorage.setItem('mukbigwon.intro.seen', '1')
     localStorage.setItem('mukbigwon.ending.seen', '1')
     localStorage.setItem('mukbigwon.hidden.seen', '1')
+    // 발표 때는 탭 여러 개가 함께 열리므로 배경음은 꺼 둔다. 설정에서 다시 켤 수 있다
+    localStorage.setItem('mukbigwon.bgm', 'off')
     window.location.reload()
     return true
   } catch {
