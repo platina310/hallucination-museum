@@ -1,6 +1,6 @@
 // 배경음 켜기·끄기. 끄지 않았다면 첫 조작 때부터 나오고, 끈 사람은 다음에 와도 꺼져 있다. 곡은 장소에 따라 바뀐다.
 import { useEffect, useState } from 'react'
-import { armBgm, bgmPlayer, bgmTrack, bgmWanted, setBgmWanted } from '../game/bgmPlayer'
+import { armBgm, BGM_CHANGED, bgmPlayer, bgmTrack, bgmWanted, setBgmWanted } from '../game/bgmPlayer'
 
 export default function Bgm() {
   const [wanted, setWanted] = useState(bgmWanted)
@@ -17,7 +17,12 @@ export default function Bgm() {
     // 곡이 바뀌면 emptied가 온다
     const events = ['play', 'pause', 'emptied']
     events.forEach((e) => p.addEventListener(e, sync))
-    return () => events.forEach((e) => p.removeEventListener(e, sync))
+    const onChanged = () => setWanted(bgmWanted())
+    window.addEventListener(BGM_CHANGED, onChanged)
+    return () => {
+      events.forEach((e) => p.removeEventListener(e, sync))
+      window.removeEventListener(BGM_CHANGED, onChanged)
+    }
   }, [])
 
   function toggle() {

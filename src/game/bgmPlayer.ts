@@ -18,6 +18,7 @@ const ROOM_TRACKS: Record<number, Track> = {
 }
 
 const KEY = 'mukbigwon.bgm'
+export const BGM_CHANGED = 'mukbigwon:bgm'
 const VOLUME = 0.35
 const FADE_STEPS = 8
 const FADE_STEP_MS = 60
@@ -61,6 +62,8 @@ export function setBgmWanted(on: boolean) {
   } catch {
     // 저장하지 못해도 이번에는 그대로 동작한다
   }
+  // 설정 단추가 아닌 곳(발표자 모드)에서 바꿔도 단추의 표시가 따라오게 알린다
+  window.dispatchEvent(new Event(BGM_CHANGED))
 }
 
 function start() {

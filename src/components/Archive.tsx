@@ -42,10 +42,10 @@ const LEAVE = [2, 0, 1] // 사라지는 순서: 오른쪽, 왼쪽, 가운데
 // 단계별로 그림자가 서 있는 자리. s가 클수록 가까이 온 것이다
 const WRAITHS: Record<Dread, { x: number; y: number; s: number; where: 'aisle' | 'desk' }[]> = {
   0: [],
-  1: [{ x: 780, y: 196, s: 0.8, where: 'aisle' }],
+  1: [{ x: 772, y: 206, s: 1.05, where: 'aisle' }],
   2: [
-    { x: 771, y: 286, s: 1.3, where: 'aisle' },
-    { x: 786, y: 172, s: 0.7, where: 'aisle' },
+    { x: 762, y: 262, s: 1.5, where: 'aisle' },
+    { x: 782, y: 182, s: 0.85, where: 'aisle' },
   ],
   3: [
     { x: 174, y: 150, s: 1.6, where: 'desk' },
@@ -60,24 +60,34 @@ const DREAD_SCENE = [
   ' 벽 사진은 비어 있고, 검은 그림자 셋이 고 선생 바로 뒤에 서 있다.',
 ]
 
-// 그림자 그림 세 가지(ChatGPT Images 2.0으로 그려 회색 바탕을 투명으로 바꿈). 가로세로 비율과 머리 위치
+// 그림자 그림 세 가지(ChatGPT Images 2.0으로 그려 회색 바탕을 투명으로 바꿈). 가로세로 비율과 눈의 자리(그림 안에서의 비율)
 const WRAITH_ART = [
-  { src: '/art/fx/wraith-1.webp', ratio: 205 / 914 },
-  { src: '/art/fx/wraith-2.webp', ratio: 313 / 963 },
-  { src: '/art/fx/wraith-3.webp', ratio: 206 / 948 },
+  { src: '/art/fx/wraith-1.webp', ratio: 205 / 914, eyes: [0.36, 0.45], eyeY: 0.046 },
+  { src: '/art/fx/wraith-2.webp', ratio: 313 / 963, eyes: [0.29, 0.385], eyeY: 0.093 },
+  { src: '/art/fx/wraith-3.webp', ratio: 206 / 948, eyes: [0.38, 0.475], eyeY: 0.076 },
 ]
 
-/** 검은 사람 그림자. 발밑이 아니라 어깨가 (x, y)다. 아랫몸은 연기처럼 흩어지고 눈만 희미하게 빛난다. */
+/** 검은 사람 그림자. 발밑이 아니라 어깨가 (x, y)다. 아랫몸은 연기처럼 흩어진다.
+ *  어두운 통로에 묻히지 않게 뒤에서 찬 빛이 비치고 눈이 빛난다 */
 function Wraith({ x, y, s, look }: { x: number; y: number; s: number; look: number }) {
   const art = WRAITH_ART[look % WRAITH_ART.length]
   const h = 160 * s
   const w = h * art.ratio
+  const left = x - w / 2
+  const top = y - 24 * s
   return (
     <g className="wraith">
-      <image href={art.src} x={x - w / 2} y={y - 24 * s} width={w} height={h} preserveAspectRatio="none" style={{ filter: 'brightness(.5) contrast(1.25)' }} />
+      <ellipse className="wraith-light" cx={x} cy={top + h * 0.36} rx={w * 0.95} ry={h * 0.5} fill="url(#wraith-glow)" />
+      <g className="wraith-body">
+        <image href={art.src} x={left} y={top} width={w} height={h} preserveAspectRatio="none" style={{ filter: 'brightness(.55) contrast(1.25)' }} />
+        {art.eyes.map((ex) => (
+          <circle key={ex} className="wraith-eye" cx={left + w * ex} cy={top + h * art.eyeY} r={Math.max(0.9, 1.15 * s)} fill="#ffe9a8" />
+        ))}
+      </g>
     </g>
   )
 }
+
 
 function describe(count: number, given: number[], cut: number[], dread: Dread): string {
   const room = `형광등이 켜진 누런 자료실. 왼쪽에 비상문과 키패드, 가운데에 고 선생이 선 대출대, 오른쪽에 서가가 있다.${DREAD_SCENE[dread]}`
@@ -161,6 +171,11 @@ export default function Archive({
         <mask id="desk-fade-m" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="450">
           <rect width="800" height="450" fill="url(#desk-fade)" />
         </mask>
+        <radialGradient id="wraith-glow">
+          <stop offset="0" stopColor="#cfe3ea" stopOpacity=".72" />
+          <stop offset=".55" stopColor="#cfe3ea" stopOpacity=".3" />
+          <stop offset="1" stopColor="#cfe3ea" stopOpacity="0" />
+        </radialGradient>
         <clipPath id="photo-in">
           <rect x="226" y="66" width="77" height="49" />
         </clipPath>
@@ -189,15 +204,31 @@ export default function Archive({
           <rect x="226" y="66" width="77" height="30" fill="#8d8068" />
           <rect x="226" y="96" width="77" height="19" fill="#b3a27e" />
           <g style={{ filter: 'blur(.7px)' }} opacity=".82">
-            {PEOPLE.map((p, i) => (
-              <g key={`${i}-${gone.includes(i)}`} className={gone.includes(i) ? 'left' : undefined} fill={gone.includes(i) ? '#a89a7c' : '#4a3d2e'}>
+            {PEOPLE.map((p, i) => !gone.includes(i) && (
+              <g key={i} fill="#4a3d2e">
                 <circle cx={p.cx} cy={p.cy} r={p.r} />
                 <path d={p.body} />
               </g>
             ))}
           </g>
+          {/* 사라진 사람의 자리는 하얗게 뚫려 남는다. 멀리서도 빈자리가 보이게 붉은 테를 두른다 */}
+          {PEOPLE.map((p, i) => gone.includes(i) && (
+            <g key={`gone-${i}`} className="left" fill="#f3ead2" stroke="#b3261a" strokeWidth="1.1">
+              <circle cx={p.cx} cy={p.cy} r={p.r} />
+              <path d={p.body} />
+            </g>
+          ))}
           <rect x="250" y="106" width="26" height="7" fill="#e6dcc0" opacity=".9" />
         </g>
+        {dread > 0 && (
+          <g key={`ring-${dread}`} className="photo-alarm" aria-hidden="true">
+            <rect x="221" y="61" width="87" height="59" rx="2" fill="none" stroke="#d63a2a" strokeWidth="2.4" />
+            {/* 사람이 빠져나간 자리 아래로 액자에서 한 줄 흘러내린다 */}
+            {gone.map((g) => (
+              <path key={g} className="photo-drip" d={`M${PEOPLE[g].cx} 118v${10 + g * 5}`} stroke="#9c1c12" strokeWidth="2.2" strokeLinecap="round" />
+            ))}
+          </g>
+        )}
 
         {/* 그림자 셋이 고 선생 뒤에 선다. 대출대가 아랫몸을 가린다 */}
         <g mask="url(#desk-fade-m)">

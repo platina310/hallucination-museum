@@ -330,6 +330,15 @@ function Lobby({
   )
 }
 
+// #go=… 로 연 탭의 제목. 번호는 발표 때의 탭 순서 (Presenter의 SCREENS와 같다)
+const GO_TITLE: Record<string, string> = {
+  scene1: '2 지시의 방 · 환각 미술관',
+  3: '3 서가의 방 · 환각 미술관',
+  5: '4 문지기의 방 · 환각 미술관',
+  4: '5 온도의 방 · 환각 미술관',
+  map: '6 지도·숨은 엔딩 · 환각 미술관',
+}
+
 export default function EscapeGame({ demoControls = false }: { demoControls?: boolean }) {
   const { progress, answerPre, answerPost, clearRoom, tryFinal, resetAll } = useProgress()
   const clues = useClues()
@@ -425,6 +434,32 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
   // 방 안에서는 방 제목부터, 지도에서는 이용 흐름 표시줄부터 보이게 한다
   const toTop = () => setTimeout(() => (topRef.current?.querySelector('.room-head') ?? topRef.current)?.scrollIntoView({ block: 'start' }), 0)
 
+  // 발표 준비: 주소 끝의 #go=…로 그 화면을 바로 연다 (Presenter의 발표 준비 줄이 새 탭으로 연다). 이미 통과한 방만 열린다.
+  // 탭 여러 개를 구별하도록 탭 제목 앞에 발표 순서 번호를 붙인다
+  const wentRef = useRef(false)
+  useEffect(() => {
+    if (wentRef.current) return
+    wentRef.current = true
+    const m = /^#go=(scene1|map|[1-5])$/.exec(window.location.hash)
+    if (!m) return
+    const go = m[1]
+    const name = () => window.setTimeout(() => (document.title = GO_TITLE[go] ?? document.title), 0)
+    if (go === 'map') {
+      name()
+      return
+    }
+    if (go === 'scene1') {
+      if (progress.cleared.includes(1)) void prepareRoom1Demo().then((ok) => ok && (enter(1, true), name()))
+      return
+    }
+    const id = Number(go)
+    if (!progress.cleared.includes(id)) return
+    enter(id)
+    name()
+    // 처음 열릴 때 한 번만 본다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // keepSave: 발표 준비로 저장해 둔 지시의 방 장면을 그대로 연다 (game/demoSave.ts)
   function enter(id: number | null, keepSave = false) {
     setGateOpen(false)
@@ -516,10 +551,7 @@ export default function EscapeGame({ demoControls = false }: { demoControls?: bo
               <button type="button" className="toggle intro-again" onClick={() => setShowIntro(true)}>
                 인트로 다시 보기
               </button>
-              <Presenter
-                allCleared={progress.escaped && ROOMS.every((r) => !r.playable || progress.cleared.includes(r.id))}
-                onRoom1Demo={() => void prepareRoom1Demo().then((ok) => ok && enter(1, true))}
-              />
+              <Presenter allCleared={progress.escaped && ROOMS.every((r) => !r.playable || progress.cleared.includes(r.id))} />
             </div>
             {!usingMock && <p className="privacy-note">퀴즈 응답과 통과 기록은 이름 없이 모아 <a href="/stats">분석 페이지</a>의 통계에만 써요.</p>}
           </>
